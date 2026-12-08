@@ -1,55 +1,21 @@
-﻿$(document).ready(function () {
+/*
+ * Login and registration forms.
+ */
+$(function () {
     $('#registerForm').on('submit', function (e) {
-        e.preventDefault(); // Prevent default form submission
-
-        const formData = $(this).serialize(); // Serialize form data
-
-        $.ajax({
-            url: $(this).attr('action'),
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                    $.growl.notice({ title: "Success", message: response.responseText });
-                    if (response.responseReload) {
-                        setTimeout(() => location.reload(), 2000); // Reload the page after 2 seconds
-                    }
-                } else {
-                    $.growl.error({ title: "Error", message: response.responseText });
-                }
-            },
-            error: function () {
-                $.growl.error({ title: "Error", message: "An unexpected error occurred." });
+        e.preventDefault();
+        GL.submitForm($(this), {
+            onSuccess: function () {
+                // Registered: send them to the login page with a success message
+                GL.flash('success', 'Account created. You can now log in.');
+                window.location.href = $('#registerForm').data('login-url') || '/Account/Login';
             }
         });
     });
-});
 
-$(document).ready(function () {
     $('#loginForm').on('submit', function (e) {
-        e.preventDefault(); // Prevent default form submission
-
-        const formData = $(this).serialize(); // Serialize form data
-
-        $.ajax({
-            url: $(this).attr('action'),
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                    $.growl.notice({ title: "Success", message: response.responseText });
-
-                    setTimeout(function () {
-                        window.location.href = response.redirectUrl;
-                    }, 2000); 
-                } else {
-                    $.growl.error({ title: "Error", message: response.responseText });
-                }
-            },
-            error: function () {
-                $.growl.error({ title: "Error", message: "An unexpected error occurred." });
-            }
-        });
+        e.preventDefault();
+        // On success the server returns redirectUrl; GL navigates straight there
+        GL.submitForm($(this), { successMessage: 'Welcome back!' });
     });
 });
-

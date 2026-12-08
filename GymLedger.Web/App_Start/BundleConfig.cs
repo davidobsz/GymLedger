@@ -27,6 +27,10 @@ namespace GymLedger.Web
                       "~/Content/site.css",
                       "~/Content/bootstrap-table.min.css"));
 
+            // Shared UI helpers (toasts, confirm dialogs, AJAX forms). Must load before account/site scripts.
+            bundles.Add(new ScriptBundle("~/bundles/ui").Include(
+                "~/Scripts/Site/ui.js"));
+
             bundles.Add(new ScriptBundle("~/bundles/account").Include(
                 "~/Scripts/Site/Account/Account.js"
                 ));

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -17,10 +18,9 @@ namespace GymLedger.Helpers.PasswordHelper
         private const string Prefix = "PBKDF2";
         private const int SaltSize = 16;      // 128 bit
         private const int HashSize = 32;      // 256 bit
-        // About 0.5 s per hash on .NET Framework 4.8. OWASP's current figure for PBKDF2-HMAC-SHA256 is 600,000,
-        // but .NET Framework's implementation is slow and change-password verifies up to 5 old hashes.
-        // Raising this later is safe: NeedsRehash upgrades stored hashes on the next login.
-        private const int Iterations = 310000;
+        // OWASP's recommendation for PBKDF2-HMAC-SHA256. About 0.1 s per hash with the native
+        // implementation below. Changing this is safe: NeedsRehash upgrades stored hashes on the next login.
+        private const int Iterations = 600000;
 
         /// <summary>Creates a new salted hash for storing in the database.</summary>
         public static string HashPassword(string password)
@@ -109,9 +109,64 @@ namespace GymLedger.Helpers.PasswordHelper
 
         private static byte[] Derive(string password, byte[] salt, int iterations, int length)
         {
-            using (var pbkdf2 = new Rfc2898DeriveBytes(Encoding.UTF8.GetBytes(password), salt, iterations, HashAlgorithmName.SHA256))
+            byte[] passwordBytes = Encoding.UTF8.GetBytes(password);
+
+            // Windows' native CNG implementation is roughly 10x faster than .NET Framework's managed
+            // Rfc2898DeriveBytes, which is what made logins slow. The output is identical.
+            byte[] native = NativePbkdf2.TryDerive(passwordBytes, salt, iterations, length);
+            if (native != null)
+            {
+                return native;
+            }
+
+            using (var pbkdf2 = new Rfc2898DeriveBytes(passwordBytes, salt, iterations, HashAlgorithmName.SHA256))
             {
                 return pbkdf2.GetBytes(length);
+            }
+        }
+
+        /// <summary>PBKDF2-HMAC-SHA256 through bcrypt.dll (Windows CNG). Returns null if unavailable.</summary>
+        private static class NativePbkdf2
+        {
+            private const int BCRYPT_ALG_HANDLE_HMAC_FLAG = 0x00000008;
+            private static volatile bool unavailable;
+
+            [DllImport("bcrypt.dll", CharSet = CharSet.Unicode)]
+            private static extern int BCryptOpenAlgorithmProvider(out IntPtr phAlgorithm, string pszAlgId, string pszImplementation, int dwFlags);
+
+            [DllImport("bcrypt.dll")]
+            private static extern int BCryptCloseAlgorithmProvider(IntPtr hAlgorithm, int dwFlags);
+
+            [DllImport("bcrypt.dll")]
+            private static extern int BCryptDeriveKeyPBKDF2(IntPtr hPrf, byte[] pbPassword, int cbPassword, byte[] pbSalt, int cbSalt,
+                ulong cIterations, byte[] pbDerivedKey, int cbDerivedKey, int dwFlags);
+
+            public static byte[] TryDerive(byte[] password, byte[] salt, int iterations, int length)
+            {
+                if (unavailable) return null;
+
+                IntPtr alg = IntPtr.Zero;
+                try
+                {
+                    if (BCryptOpenAlgorithmProvider(out alg, "SHA256", null, BCRYPT_ALG_HANDLE_HMAC_FLAG) != 0)
+                    {
+                        unavailable = true;
+                        return null;
+                    }
+
+                    var output = new byte[length];
+                    int status = BCryptDeriveKeyPBKDF2(alg, password, password.Length, salt, salt.Length, (ulong)iterations, output, length, 0);
+                    return status == 0 ? output : null;
+                }
+                catch (Exception ex) when (ex is DllNotFoundException || ex is EntryPointNotFoundException)
+                {
+                    unavailable = true;
+                    return null;
+                }
+                finally
+                {
+                    if (alg != IntPtr.Zero) BCryptCloseAlgorithmProvider(alg, 0);
+                }
             }
         }
 

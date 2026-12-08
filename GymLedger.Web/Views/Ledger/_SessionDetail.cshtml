@@ -32,28 +32,58 @@
                     </div>
 
                     <hr />
-                    <h6 class="fw-bold">Sets</h6>
-                    <div id="setsContainer">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0">Sets</h6>
+                        <button type="button" class="btn btn-outline-primary btn-sm add-set" data-target="#editSetsContainer" data-template="#edit-set-template">
+                            <i class="fa-solid fa-plus"></i> Add set
+                        </button>
+                    </div>
+                    <div id="editSetsContainer" class="sets-container">
                         @for (int i = 0; i < Model.Sets.Count; i++)
                         {
                             <div class="set-entry border rounded p-3 mb-3 bg-light position-relative">
                                 <div class="row">
                                     <div class="col-md-4">
-                                        @Html.LabelFor(m => m.Sets[i].SetNumber, new { @class = "form-label fw-semibold" })
-                                        @Html.TextBoxFor(m => m.Sets[i].SetNumber, new { @class = "form-control" })
+                                        <label class="form-label fw-semibold">Set #</label>
+                                        <input type="number" min="1" class="form-control" name="Sets[@i].SetNumber" value="@Model.Sets[i].SetNumber" required />
                                     </div>
                                     <div class="col-md-4">
-                                        @Html.LabelFor(m => m.Sets[i].Reps, new { @class = "form-label fw-semibold" })
-                                        @Html.TextBoxFor(m => m.Sets[i].Reps, new { @class = "form-control" })
+                                        <label class="form-label fw-semibold">Reps</label>
+                                        <input type="number" min="0" class="form-control" name="Sets[@i].Reps" value="@Model.Sets[i].Reps" required />
                                     </div>
                                     <div class="col-md-4">
-                                        @Html.LabelFor(m => m.Sets[i].Weight, new { @class = "form-label fw-semibold" })
-                                        @Html.TextBoxFor(m => m.Sets[i].Weight, new { @class = "form-control" })
+                                        <label class="form-label fw-semibold">Weight</label>
+                                        <input type="number" min="0" class="form-control" name="Sets[@i].Weight" value="@Model.Sets[i].Weight" required />
                                     </div>
                                 </div>
+                                <button type="button" class="btn btn-outline-danger btn-sm position-absolute top-0 end-0 m-2 remove-set" title="Remove set" aria-label="Remove set">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
                             </div>
                         }
                     </div>
+
+                    <template id="edit-set-template">
+                        <div class="set-entry border rounded p-3 mb-3 bg-light position-relative">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Set #</label>
+                                    <input type="number" min="1" class="form-control set-number" name="Sets[0].SetNumber" required />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Reps</label>
+                                    <input type="number" min="0" class="form-control" name="Sets[0].Reps" required />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold">Weight</label>
+                                    <input type="number" min="0" class="form-control" name="Sets[0].Weight" required />
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-outline-danger btn-sm position-absolute top-0 end-0 m-2 remove-set" title="Remove set" aria-label="Remove set">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </template>
 
                     <p class="text-muted">Date Added: @Model.DateAdded</p>
 

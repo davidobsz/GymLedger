@@ -128,3 +128,17 @@ footer {
         width: 40%;
     }
 }
+
+/* ---------- Toasts (GL.toast) ---------- */
+.toast-container { z-index: 1090; }
+.gl-toast { color: #fff; min-width: 280px; box-shadow: 0 .5rem 1.25rem rgba(0, 0, 0, .15); }
+.gl-toast .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+.gl-toast-success { background-color: #198754; }
+.gl-toast-error { background-color: #dc3545; }
+.gl-toast-warning { background-color: #b7791f; }
+.gl-toast-info { background-color: #0d6efd; }
+.gl-confirm-icon { width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(13, 110, 253, .08); }
+.gl-confirm-icon.text-danger { background: rgba(220, 53, 69, .1); }
+/* Confirm dialog opened on top of another modal: keep it and its backdrop above the first one */
+#glConfirmModal { z-index: 1070; }
+.modal-backdrop + .modal-backdrop { z-index: 1065; }

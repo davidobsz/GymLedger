@@ -1,841 +1,235 @@
-﻿$(document).ready(function () {
-    // Check if BootstrapTable is available
-    if (typeof $ !== 'undefined' && $.fn.bootstrapTable) {
-        console.log("Initializing Bootstrap Tables...");
+﻿/*
+ * GymLedger site scripts. Shared helpers (toasts, confirm dialogs, AJAX forms) live in ui.js (window.GL).
+ */
+
+// ---------------------------------------------------------------------------
+// Tables
+// ---------------------------------------------------------------------------
+$(function () {
+    if ($.fn.bootstrapTable) {
         $(".bootstrap-table").bootstrapTable();
-    } else {
-        console.error("BootstrapTable library is not loaded.");
     }
 });
 
-
-$(document).ready(function () {
-    $(document).on('submit', '#addSessionForm', function (e) {
-        e.preventDefault();
-
-        const $form = $(this);
-        const $submitButton = $form.find('button[type="submit"]');
-
-        $submitButton.prop('disabled', true); // Disable button to prevent multiple clicks
-
-        const formData = $form.serialize();
-        const addSessionUrl = $('#AddSessionUrl').val(); // Get the correct URL from the hidden input
-
-        $.ajax({
-            url: addSessionUrl, // Use the hidden input value as the URL
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                    // Close the modal before showing Growl
-                    var modalEl = document.getElementById('sessionModal');
-                    var modal = bootstrap.Modal.getInstance(modalEl);
-                    if (modal) {
-                        modal.hide();
-                    }
-                    setTimeout(() => {
-                        $.growl.notice({ title: "Success", message: response.responseText });
-                    }, 200); // Delay slightly to allow modal animation to complete
-
-                    if (response.responseReload) {
-                        setTimeout(() => location.reload(), 2000);
-                    }
-                } else {
-                    $.growl.error({ title: "Error", message: response.responseText });
-                    $submitButton.prop('disabled', false); // Re-enable button if error
-                }
-            },
-            error: function () {
-                $.growl.error({ title: "Error", message: "An unexpected error occurred." });
-                $submitButton.prop('disabled', false);
+// ---------------------------------------------------------------------------
+// AJAX forms: every create / edit / delete form on the site
+// ---------------------------------------------------------------------------
+(function () {
+    var forms = {
+        '#addSessionForm': {},
+        '#addExerciseForm': {},
+        '#addOneRepMaxForm': {},
+        '#editSessionForm': {},
+        '#editExerciseForm': {},
+        '#editOneRepMaxForm': {},
+        '#changePasswordForm': {},
+        '#deleteExerciseForm': {
+            confirm: {
+                title: 'Delete this exercise?',
+                message: 'The exercise will be removed from your ledger. This cannot be undone.',
+                confirmText: 'Delete exercise',
+                danger: true
             }
+        },
+        '#deleteSessionForm': {
+            confirm: {
+                title: 'Delete this session?',
+                message: 'The session and all of its sets will be permanently deleted.',
+                confirmText: 'Delete session',
+                danger: true
+            }
+        },
+        '#deleteOneRepMaxForm': {
+            confirm: {
+                title: 'Delete this one rep max?',
+                message: 'This entry will be permanently deleted.',
+                confirmText: 'Delete',
+                danger: true
+            }
+        },
+        '#deleteUserForm': {
+            confirm: {
+                title: 'Delete your account?',
+                message: 'Your account and all of your training data will be permanently deleted. This cannot be undone.',
+                confirmText: 'Delete my account',
+                danger: true
+            }
+        },
+        '#calculateOneRepMaxForm': {
+            successMessage: 'One rep max calculated',
+            onSuccess: function (response) {
+                var value = response.Data && response.Data.OneRepMax;
+                $('#oneRepMaxResult').html(
+                    '<div class="alert alert-primary d-flex align-items-center gap-2 mb-0">' +
+                    '<i class="fa-solid fa-trophy"></i> Estimated 1RM: <strong>' + GL.escapeHtml(value) + ' kg</strong></div>');
+            }
+        }
+    };
+
+    $.each(forms, function (selector, options) {
+        $(document).on('submit', selector, function (e) {
+            e.preventDefault();
+            GL.submitForm($(this), options);
         });
     });
+})();
 
-    $(document).on('submit', '#addExerciseForm', function (e) {
-        e.preventDefault();
+// ---------------------------------------------------------------------------
+// Sets: add / remove rows in the add-session and edit-session forms
+// ---------------------------------------------------------------------------
+function glAddSetRow($container, templateHtml) {
+    var index = $container.find('.set-entry').length;
+    var $row = $(templateHtml.replace(/Sets\[0\]/g, 'Sets[' + index + ']'));
+    $container.append($row);
 
-        const $form = $(this);
-        const $submitButton = $form.find('button[type="submit"]');
-
-        $submitButton.prop('disabled', true); // Disable button to prevent multiple clicks
-
-        const formData = $form.serialize();
-        const addExerciseUrl = $('#AddExerciseUrl').val(); // Get the correct URL from the hidden input
-
-        $.ajax({
-            url: addExerciseUrl, // Use the hidden input value as the URL
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                    // Close the modal before showing Growl
-                    var modalEl = document.getElementById('modalModal');
-                    var modal = bootstrap.Modal.getInstance(modalEl);
-                    if (modal) {
-                        modal.hide();
-                    }
-                    setTimeout(() => {
-                        $.growl.notice({ title: "Success", message: response.responseText });
-                    }, 200); // Delay slightly to allow modal animation to complete
-
-                    if (response.responseReload) {
-                        setTimeout(() => location.reload(), 2000);
-                    }
-                } else {
-                    $.growl.error({ title: "Error", message: response.responseText });
-                    $submitButton.prop('disabled', false); // Re-enable button if error
-                }
-            },
-            error: function () {
-                $.growl.error({ title: "Error", message: "An unexpected error occurred." });
-                $submitButton.prop('disabled', false);
-            }
-        });
+    // Suggest the next set number
+    var max = 0;
+    $container.find('input[name$=".SetNumber"]').each(function () {
+        var n = parseInt(this.value, 10);
+        if (!isNaN(n) && n > max) max = n;
     });
+    $row.find('input[name$=".SetNumber"]').val(max + 1);
+    $row.find('input[name$=".Reps"], input[name$=".Weight"]').first().trigger('focus');
+}
+
+// Add-session modal
+$(document).on('click', '#add-set', function () {
+    glAddSetRow($('#sets-container'), $('#set-template').html());
 });
 
-$(document).ready(function () {
-    // Delegate the form submission event to the document to handle dynamically loaded content
-    $(document).on('submit', '#deleteExerciseForm', function (e) {
-        e.preventDefault(); // Prevent the default form submission
-
-        const $form = $(this);
-        const $submitButton = $form.find('button[type="submit"]');
-
-        $submitButton.prop('disabled', true); // Disable button to prevent multiple clicks
-
-        const formData = $form.serialize(); // Serialize the form data
-        $.ajax({
-            url: $form.attr('action'),
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-
-
-                if (response.success) {
-                    $.growl.notice({ title: "Success", message: response.responseText });
-                    if (response.responseReload) {
-                        setTimeout(() => location.reload(), 2000); // Reload after success
-                    }
-                } else {
-                    $.growl.error({ title: "Error", message: response.responseText });
-                    $submitButton.prop('disabled', false); // Re-enable button if error occurs
-                }
-            },
-            error: function (xhr, status, error) {
-                $.growl.error({ title: "Error", message: "An unexpected error occurred." });
-                $submitButton.prop('disabled', false); // Re-enable button if error occurs
-            }
-        });
-    });
+// Edit-session modal (and any other .add-set button with data-target / data-template)
+$(document).on('click', '.add-set', function () {
+    var $btn = $(this);
+    var template = document.querySelector($btn.data('template'));
+    glAddSetRow($($btn.data('target')), template ? template.innerHTML : '');
 });
 
-$(document).ready(function () {
-    // Delegate the form submission event to the document to handle dynamically loaded content
-    $(document).on('submit', '#deleteSessionForm', function (e) {
-        e.preventDefault(); // Prevent the default form submission
-
-        const $form = $(this);
-        const $submitButton = $form.find('button[type="submit"]');
-
-        $submitButton.prop('disabled', true); // Disable button to prevent multiple clicks
-
-        const formData = $form.serialize(); // Serialize the form data
-        $.ajax({
-            url: $form.attr('action'),
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-
-
-                if (response.success) {
-                    $.growl.notice({ title: "Success", message: response.responseText });
-                    if (response.responseReload) {
-                        setTimeout(() => location.reload(), 2000); // Reload after success
-                    }
-                } else {
-                    $.growl.error({ title: "Error", message: response.responseText });
-                    $submitButton.prop('disabled', false); // Re-enable button if error occurs
-                }
-            },
-            error: function (xhr, status, error) {
-                $.growl.error({ title: "Error", message: "An unexpected error occurred." });
-                $submitButton.prop('disabled', false); // Re-enable button if error occurs
-            }
-        });
-    });
+$(document).on('click', '.remove-set', function () {
+    var $container = $(this).closest('.sets-container, #sets-container');
+    $(this).closest('.set-entry').remove();
+    GL.reindexSets($container);
 });
 
-$(document).ready(function () {
-    // Delegate the form submission event to the document to handle dynamically loaded content
-    $(document).on('submit', '#editSessionForm', function (e) {
-        e.preventDefault();
-
-        const $form = $(this);
-        const $submitButton = $form.find('button[type="submit"]');
-
-        $submitButton.prop('disabled', true); // Disable button to prevent multiple clicks
-
-        const formData = $form.serialize();
-        $.ajax({
-            url: $form.attr('action'),
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                    $.growl.notice({ title: "Success", message: response.responseText });
-                    if (response.responseReload) {
-                        setTimeout(() => location.reload(), 2000);
-                    }
-                } else {
-                    $.growl.error({ title: "Error", message: response.responseText });
-                    $submitButton.prop('disabled', false); // Re-enable button if error
-                }
-            },
-            error: function () {
-                $.growl.error({ title: "Error", message: "An unexpected error occurred." });
-                $submitButton.prop('disabled', false);
+// ---------------------------------------------------------------------------
+// Modals loaded from the server
+// ---------------------------------------------------------------------------
+function glLoadModal(url, data, modalId, failMessage, $target) {
+    $.ajax({ url: url, type: 'GET', data: data })
+        .done(function (html) {
+            $('#' + modalId).remove();
+            if ($target && $target.length) {
+                $target.html(html);
+            } else {
+                $('body').append(html);
             }
-        });
-    });
-});
-
-
-$(document).ready(function () {
-    // Delegate the form submission event to the document to handle dynamically loaded content
-    $(document).on('submit', '#editExerciseForm', function (e) {
-        e.preventDefault();
-
-        const $form = $(this);
-        const $submitButton = $form.find('button[type="submit"]');
-
-        $submitButton.prop('disabled', true); // Disable button to prevent multiple clicks
-
-        const formData = $form.serialize();
-        $.ajax({
-            url: $form.attr('action'),
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                    $.growl.notice({ title: "Success", message: response.responseText });
-                    if (response.responseReload) {
-                        setTimeout(() => location.reload(), 2000);
-                    }
-                } else {
-                    $.growl.error({ title: "Error", message: response.responseText });
-                    $submitButton.prop('disabled', false); // Re-enable button if error
-                }
-            },
-            error: function () {
-                $.growl.error({ title: "Error", message: "An unexpected error occurred." });
-                $submitButton.prop('disabled', false);
+            var el = document.getElementById(modalId);
+            if (el) {
+                new bootstrap.Modal(el).show();
             }
+        })
+        .fail(function () {
+            GL.toast('error', failMessage);
         });
-    });
-});
+}
 
-$(document).ready(function () {
+$(function () {
     $('#exerciseTable').on('click', 'tbody tr', function () {
-        var uniqueId = $(this).attr("data-uniqueid");
-        var url = $('#exerciseTableContainer').data('url');
-
+        var uniqueId = $(this).attr('data-uniqueid');
         if (uniqueId) {
-            $.ajax({
-                url: url,
-                type: 'GET',
-                data: { uniqueId: uniqueId },
-                success: function (response) {
-
-                    // Check if the modal already exists and remove it if so
-                    var existingModal = $('#exerciseModal');
-                    if (existingModal.length) {
-                        existingModal.remove();  // Remove the existing modal content
-                    }
-
-                    // Append the new modal content to the body
-                    $("body").append(response);
-
-                    // Ensure modal is initialized and shown
-                    var modal = new bootstrap.Modal(document.getElementById('exerciseModal'));
-                    modal.show();
-                },
-                error: function (xhr, status, error) {
-                    alert("Error loading exercise details.");
-                }
-            });
-        } else {
-            console.log("UniqueId not found!");
+            glLoadModal($('#exerciseTableContainer').data('url'), { uniqueId: uniqueId }, 'exerciseModal', 'Could not load this exercise.');
         }
     });
-});
 
-$(document).ready(function () {
     $('#OneRepMaxesTable').on('click', 'tbody tr', function () {
-        var uniqueId = $(this).attr("data-uniqueid");
-        var url = $('#oneRepMaxTableContainer').data('url');
-
+        var uniqueId = $(this).attr('data-uniqueid');
         if (uniqueId) {
-            $.ajax({
-                url: url,
-                type: 'GET',
-                data: { uniqueId: uniqueId },
-                success: function (response) {
-
-                    // Check if the modal already exists and remove it if so
-                    var existingModal = $('#oneRepMaxModal');
-                    if (existingModal.length) {
-                        existingModal.remove();  // Remove the existing modal content
-                    }
-
-                    // Append the new modal content to the body
-                    $("body").append(response);
-
-                    // Ensure modal is initialized and shown
-                    var modal = new bootstrap.Modal(document.getElementById('oneRepMaxModal'));
-                    modal.show();
-                },
-                error: function (xhr, status, error) {
-                    alert("Error loading one rep max details.");
-                }
-            });
-        } else {
-            console.log("UniqueId not found!");
+            glLoadModal($('#oneRepMaxTableContainer').data('url'), { uniqueId: uniqueId }, 'oneRepMaxModal', 'Could not load this one rep max.');
         }
     });
-});
 
-$(document).ready(function () {
-    // Delegate the form submission event to the document to handle dynamically loaded content
-    $(document).on('submit', '#editOneRepMaxForm', function (e) {
-        e.preventDefault();
-
-        const $form = $(this);
-        const $submitButton = $form.find('button[type="submit"]');
-
-        $submitButton.prop('disabled', true); // Disable button to prevent multiple clicks
-
-        const formData = $form.serialize();
-        $.ajax({
-            url: $form.attr('action'),
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                    $.growl.notice({ title: "Success", message: response.responseText });
-                    if (response.responseReload) {
-                        setTimeout(() => location.reload(), 2000);
-                    }
-                } else {
-                    $.growl.error({ title: "Error", message: response.responseText });
-                    $submitButton.prop('disabled', false); // Re-enable button if error
-                }
-            },
-            error: function () {
-                $.growl.error({ title: "Error", message: "An unexpected error occurred." });
-                $submitButton.prop('disabled', false);
-            }
-        });
-    });
-});
-
-$(document).ready(function () {
-    // Delegate the form submission event to the document to handle dynamically loaded content
-    $(document).on('submit', '#deleteOneRepMaxForm', function (e) {
-        e.preventDefault();
-
-        const $form = $(this);
-        const $submitButton = $form.find('button[type="submit"]');
-
-        $submitButton.prop('disabled', true); // Disable button to prevent multiple clicks
-
-        const formData = $form.serialize();
-        $.ajax({
-            url: $form.attr('action'),
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-                if (response.success) {
-                    $.growl.notice({ title: "Success", message: response.responseText });
-                    if (response.responseReload) {
-                        setTimeout(() => location.reload(), 2000);
-                    }
-                } else {
-                    $.growl.error({ title: "Error", message: response.responseText });
-                    $submitButton.prop('disabled', false); // Re-enable button if error
-                }
-            },
-            error: function () {
-                $.growl.error({ title: "Error", message: "An unexpected error occurred." });
-                $submitButton.prop('disabled', false);
-            }
-        });
-    });
-});
-
-// gets the sessionDetails
-$(document).ready(function () {
     $('#sessionTable').on('click', 'tbody tr', function () {
-        var uniqueId = $(this).attr("data-uniqueid");
-        var url = $('#sessionTableContainer').data('url');
-        console.log(url);
+        var uniqueId = $(this).attr('data-uniqueid');
         if (uniqueId) {
-            $.ajax({
-                url: url,
-                type: 'GET',
-                data: { uniqueId: uniqueId },
-                success: function (response) {
-
-                    // Check if the modal already exists and remove it if so
-                    var existingModal = $('#sessionDetailModal');
-                    if (existingModal.length) {
-                        existingModal.remove();  // Remove the existing modal content
-                    }
-
-                    // Append the new modal content to the body
-                    $("body").append(response);
-
-                    // Ensure modal is initialized and shown
-                    var modal = new bootstrap.Modal(document.getElementById('sessionDetailModal'));
-                    modal.show();
-                },
-                error: function (xhr, status, error) {
-                    alert("Error loading modal details.");
-                }
-            });
-        } else {
-            console.log("UniqueId not found!");
+            glLoadModal($('#sessionTableContainer').data('url'), { uniqueId: uniqueId }, 'sessionDetailModal', 'Could not load this session.');
         }
     });
-});
 
-$(document).ready(function () {
-    // Bind click event to the addExercise button
     $('#addExercise').on('click', function (e) {
-        e.preventDefault();  // Prevent default link behavior
-        
-        var url = $('#addExerciseContainer').data('url');
-
-        $.ajax({
-            url: url,
-            type: 'GET',
-            success: function (response) {
-                // Remove existing modal if any
-                $('#modalModal').remove();
-
-                // Append new modal content to body
-                $("body").append(response);
-
-                // Initialize and show modal
-                var modal = new bootstrap.Modal(document.getElementById('modalModal'));
-                modal.show();
-            },
-            error: function (xhr, status, error) {
-                $.growl.error({ message: "Error loading modal details." }); // Use $.growl instead of alert
-            }
-        });
+        e.preventDefault();
+        glLoadModal($('#addExerciseContainer').data('url'), null, 'modalModal', 'Could not load the add exercise form.');
     });
 });
 
 $(document).on('click', '#addOneRepMax', function (e) {
-    e.preventDefault(); // Prevent any unwanted navigation
-
-    const modalUrl = $('#addOneRepMaxContainer').data('url'); // URL for the partial view
-    $.ajax({
-        url: modalUrl,
-        type: 'GET',
-        success: function (response) {
-            $('#addOneRepMaxContainer').html(response); // Load the modal content
-            const sessionModal = new bootstrap.Modal(document.getElementById('addOneRepMaxModal'));
-            sessionModal.show(); // Open the modal
-        },
-        error: function () {
-            $.growl.error({ title: "Error", message: "Failed to load Add One Rep Max form." });
-        }
-    });
-});
-
-$(document).ready(function () {
-    // Delegate the form submission event to the document to handle dynamically loaded content
-    $(document).on('submit', '#addOneRepMaxForm', function (e) {
-        e.preventDefault(); // Prevent the default form submission
-
-        const $form = $(this);
-        const $submitButton = $form.find('button[type="submit"]');
-
-        $submitButton.prop('disabled', true); // Disable button to prevent multiple clicks
-
-        const formData = $form.serialize(); // Serialize the form data
-        $.ajax({
-            url: $form.attr('action'),
-            type: 'POST',
-            data: formData,
-            success: function (response) {
-
-
-                if (response.success) {
-                    $.growl.notice({ title: "Success", message: response.responseText });
-                    if (response.responseReload) {
-                        setTimeout(() => location.reload(), 2000); // Reload after success
-                    }
-                } else {
-                    $.growl.error({ title: "Error", message: response.responseText });
-                    $submitButton.prop('disabled', false); // Re-enable button if error occurs
-                }
-            },
-            error: function (xhr, status, error) {
-                $.growl.error({ title: "Error", message: "An unexpected error occurred." });
-                $submitButton.prop('disabled', false); // Re-enable button if error occurs
-            }
-        });
-    });
-});
-
-
-$(document).on('submit', '#calculateOneRepMaxForm', function (e) {
-    e.preventDefault(); // Prevent the default form submission
-
-    const $form = $(this);
-    const $submitButton = $form.find('button[type="submit"]');
-
-    $submitButton.prop('disabled', true); // Disable button to prevent multiple clicks
-
-    const formData = $form.serialize(); // Serialize the form data
-    $.ajax({
-        url: $form.attr('action'),
-        type: 'POST',
-        data: formData,
-        success: function (response) {
-            if (response.success) {
-                $.growl.notice({ title: "Success", message: response.responseText });
-                if (response.responseReload) {
-                    setTimeout(() => location.reload(), 2000); // Reload after success
-                }
-                $('#oneRepMaxResult').html(`<div class="alert alert-primary">Estimated 1RM: <strong>${response.Data.OneRepMax} kg</strong></div>`);
-
-            } else {
-                $.growl.error({ title: "Error", message: response.responseText });
-                $submitButton.prop('disabled', false); // Re-enable button if error occurs
-            }
-        },
-        error: function (xhr, status, error) {
-            $.growl.error({ title: "Error", message: "An unexpected error occurred." });
-            $submitButton.prop('disabled', false); // Re-enable button if error occurs
-        }
-    });
-
-    $submitButton.prop('disabled', false);
+    e.preventDefault();
+    glLoadModal($('#addOneRepMaxContainer').data('url'), null, 'addOneRepMaxModal', 'Could not load the add one rep max form.', $('#addOneRepMaxContainer'));
 });
 
 $(document).on('click', '#addSession', function (e) {
-    e.preventDefault(); // Prevent any unwanted navigation
-
-    const modalUrl = $('#addSessionContainer').data('url'); // URL for the partial view
-    $.ajax({
-        url: modalUrl,
-        type: 'GET',
-        success: function (response) {
-            $('#addSessionContainer').html(response); // Load the modal content
-            const sessionModal = new bootstrap.Modal(document.getElementById('sessionModal'));
-            sessionModal.show(); // Open the modal
-        },
-        error: function () {
-            $.growl.error({ title: "Error", message: "Failed to load Add Session form." });
-        }
-    });
+    e.preventDefault();
+    glLoadModal($('#addSessionContainer').data('url'), null, 'sessionModal', 'Could not load the add session form.', $('#addSessionContainer'));
 });
-
-
-
-// add set
-$(document).ready(function () {
-    var setIndex = 0;
-
-    // Handle add set button click
-    $(document).on('click', '#add-set', function () {
-        var setTemplate = $('#set-template').html();
-        var setIndex = $('#sets-container .set-entry').length; // Count current sets
-        var newSet = setTemplate.replace(/Sets\[0\]/g, 'Sets[' + setIndex + ']');
-        $('#sets-container').append(newSet);
-    });
-
-
-    // Handle remove set button click
-    $(document).on('click', '.remove-set', function () {
-        $(this).closest('.set-entry').remove();
-    });
-
-    $('form').submit(function () {
-        var exerciseValue = $('#addSessionForm').val();
-        // Make sure the dropdown's value is sent
-        $('<input />').attr('type', 'hidden')
-            .attr('name', 'ExerciseName')
-            .attr('value', exerciseValue)
-            .appendTo('form');
-    });
-});
-
 
 function toggleSidebar() {
-    const sidebar = document.getElementById('sidebar');
-    sidebar.classList.toggle('open');
+    document.getElementById('sidebar').classList.toggle('open');
 }
 
-
-// download all sessions to csv
-$('#sessionTable').on('load-success.bs.table', function () {
-    $('#downloadallSessions').click(function () {
-        var titles = [];
-        var data = [];
-
-        // get the table headers for CSV headers
-        $('#sessionTable th').each(function () {
-            titles.push($(this).text());
-        });
-
-        // het the actual data from table rows
-        $('#sessionTable tbody tr').each(function () {
-            var rowData = [];
-            $(this).find('td').each(function () {
-                rowData.push($(this).text());
-            });
-            data.push(rowData); 
-        });
-
-        // convert the data to CSV string
-        var CSVString = prepCSVRow(titles, titles.length, '');
-        CSVString = prepCSVRow(data.flat(), titles.length, CSVString);
-
-        // make CSV downloadable
-        var downloadLink = document.createElement("a");
-        var blob = new Blob(["\ufeff", CSVString]);
-        var url = URL.createObjectURL(blob);
-        downloadLink.href = url;
-        downloadLink.download = "allSessions.csv";
-
-        // actually download
-        document.body.appendChild(downloadLink);
-        downloadLink.click();
-        document.body.removeChild(downloadLink);
-    });
-});
-
-$('#sessionTable').on('load-success.bs.table', function () {
-    $('#downloadSessions').click(function () {
-        var titles = [];
-        var data = [];
-
-        // get the table headers for CSV headers
-        $('#sessionTable th').each(function () {
-            titles.push($(this).text());
-        });
-
-        // het the actual data from table rows
-        $('#sessionTable tbody tr').each(function () {
-            var rowData = [];
-            $(this).find('td').each(function () {
-                rowData.push($(this).text());
-            });
-            data.push(rowData);
-        });
-
-        // convert the data to CSV string
-        var CSVString = prepCSVRow(titles, titles.length, '');
-        CSVString = prepCSVRow(data.flat(), titles.length, CSVString);
-
-        // make CSV downloadable
-        var downloadLink = document.createElement("a");
-        var blob = new Blob(["\ufeff", CSVString]);
-        var url = URL.createObjectURL(blob);
-        downloadLink.href = url;
-        downloadLink.download = "allSessions.csv";
-
-        // actually download
-        document.body.appendChild(downloadLink);
-        downloadLink.click();
-        document.body.removeChild(downloadLink);
-    });
-});
-
-
-$('#exerciseTable').on('load-success.bs.table', function () {
-    $('#downloadAllExercises').click(function () {
-        var titles = [];
-        var data = [];
-
-        // get the table headers for CSV headers
-        $('#exerciseTable th').each(function () {
-            titles.push($(this).text());
-        });
-
-        // het the actual data from table rows
-        $('#exerciseTable tbody tr').each(function () {
-            var rowData = [];
-            $(this).find('td').each(function () {
-                rowData.push($(this).text());
-            });
-            data.push(rowData);
-        });
-
-        // convert the data to CSV string
-        var CSVString = prepCSVRow(titles, titles.length, '');
-        CSVString = prepCSVRow(data.flat(), titles.length, CSVString);
-
-        // make CSV downloadable
-        var downloadLink = document.createElement("a");
-        var blob = new Blob(["\ufeff", CSVString]);
-        var url = URL.createObjectURL(blob);
-        downloadLink.href = url;
-        downloadLink.download = "allExercises.csv";
-
-        // actually download
-        document.body.appendChild(downloadLink);
-        downloadLink.click();
-        document.body.removeChild(downloadLink);
-    });
-});
-
-$('#OneRepMaxesTable').on('load-success.bs.table', function () {
-    $('#downloadallOneRepMaxes').click(function () {
-        var titles = [];
-        var data = [];
-
-        // get the table headers for CSV headers
-        $('#OneRepMaxesTable th').each(function () {
-            titles.push($(this).text());
-        });
-
-        // het the actual data from table rows
-        $('#OneRepMaxesTable tbody tr').each(function () {
-            var rowData = [];
-            $(this).find('td').each(function () {
-                rowData.push($(this).text());
-            });
-            data.push(rowData);
-        });
-
-        // convert the data to CSV string
-        var CSVString = prepCSVRow(titles, titles.length, '');
-        CSVString = prepCSVRow(data.flat(), titles.length, CSVString);
-
-        // make CSV downloadable
-        var downloadLink = document.createElement("a");
-        var blob = new Blob(["\ufeff", CSVString]);
-        var url = URL.createObjectURL(blob);
-        downloadLink.href = url;
-        downloadLink.download = "allOneRepMaxes.csv";
-
-        // actually download
-        document.body.appendChild(downloadLink);
-        downloadLink.click();
-        document.body.removeChild(downloadLink);
-    });
-});
-
-// function to prepare CSV rows
-function prepCSVRow(arr, columnCount, initial) {
-    var row = '';
-    var delimeter = ','; 
-    var newLine = '\r\n';
-
-    // Split the array into chunks of the column count (for rows)
-    function splitArray(_arr, _count) {
-        var splitted = [];
-        var result = [];
-        _arr.forEach(function (item, idx) {
-            if ((idx + 1) % _count === 0) {
-                splitted.push(item);
-                result.push(splitted);
-                splitted = [];
-            } else {
-                splitted.push(item);
-            }
-        });
-        return result;
-    }
-
-    var plainArr = splitArray(arr, columnCount);
-
-    // Convert array to CSV string
-    plainArr.forEach(function (arrItem) {
-        arrItem.forEach(function (item, idx) {
-            row += item + ((idx + 1) === arrItem.length ? '' : delimeter);
-        });
-        row += newLine;
-    });
-    return initial + row;
+// ---------------------------------------------------------------------------
+// CSV export of the visible table rows
+// ---------------------------------------------------------------------------
+function glCsvCell(value) {
+    var text = String(value == null ? '' : value).trim();
+    return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
 }
 
-// chart download functionality 
-$(document).ready(function () {
-    $("#downloadExercisesPieChart").click(function () {
-        var canvas = document.getElementById("exercisesPieChart");
-        var image = canvas.toDataURL("image/png"); // Convert canvas to image URL
+function glDownloadTableCsv(tableSelector, fileName) {
+    var lines = [];
+    var header = [];
+    $(tableSelector + ' thead th').each(function () { header.push(glCsvCell($(this).text())); });
+    lines.push(header.join(','));
 
-        var link = document.createElement("a");
-        link.href = image;
-        link.download = "exercises_pie_chart.png";
-        link.click();
+    $(tableSelector + ' tbody tr').each(function () {
+        var cells = $(this).find('td');
+        if (cells.length === 1 && cells.first().attr('colspan')) return; // "No matching records"
+        var row = [];
+        cells.each(function () { row.push(glCsvCell($(this).text())); });
+        lines.push(row.join(','));
     });
-});
 
-$(document).ready(function () {
-    $("#downloadSessionsLineChart").click(function () {
-        var canvas = document.getElementById("sessionsLineChart");
-        var image = canvas.toDataURL("image/png"); // Convert canvas to image URL
+    var blob = new Blob(['﻿', lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
 
-        var link = document.createElement("a");
-        link.href = image;
-        link.download = "sessions_line_chart.png"; 
-        link.click();
+$(document).on('click', '#downloadallSessions, #downloadSessions', function () { glDownloadTableCsv('#sessionTable', 'sessions.csv'); });
+$(document).on('click', '#downloadAllExercises', function () { glDownloadTableCsv('#exerciseTable', 'exercises.csv'); });
+$(document).on('click', '#downloadallOneRepMaxes', function () { glDownloadTableCsv('#OneRepMaxesTable', 'one-rep-maxes.csv'); });
+
+// ---------------------------------------------------------------------------
+// Chart image downloads
+// ---------------------------------------------------------------------------
+(function () {
+    var charts = {
+        '#downloadExercisesPieChart': ['exercisesPieChart', 'exercises_pie_chart.png'],
+        '#downloadSessionsLineChart': ['sessionsLineChart', 'sessions_line_chart.png'],
+        '#downloadSetsBarChart': ['setsLineChart', 'sets_bar_chart.png'],
+        '#downloadSetsProgressChart': ['setsBarchartExercise', 'sets_progress_chart.png'],
+        '#downloadORMChart': ['oneRepMaxChart', 'one_rep_max_chart.png'],
+        '#downloadVolumeChart': ['volumePerSessionChart', 'volume_chart.png']
+    };
+
+    $.each(charts, function (selector, chart) {
+        $(document).on('click', selector, function () {
+            var canvas = document.getElementById(chart[0]);
+            if (!canvas) return;
+            var link = document.createElement('a');
+            link.href = canvas.toDataURL('image/png');
+            link.download = chart[1];
+            link.click();
+        });
     });
-});
-
-$(document).ready(function () {
-    $("#downloadSetsBarChart").click(function () {
-        var canvas = document.getElementById("setsLineChart");
-        var image = canvas.toDataURL("image/png"); // Convert canvas to image URL
-
-        var link = document.createElement("a");
-        link.href = image;
-        link.download = "sets_bar_chart.png";
-        link.click();
-    });
-});
-
-$(document).ready(function () {
-    $("#downloadSetsProgressChart").click(function () {
-        var canvas = document.getElementById("setsBarchartExercise");
-        var image = canvas.toDataURL("image/png"); // Convert canvas to image URL
-
-        var link = document.createElement("a");
-        link.href = image;
-        link.download = "sets_progress_chart.png";
-        link.click();
-    });
-});
-
-$(document).ready(function () {
-    $("#downloadORMChart").click(function () {
-        var canvas = document.getElementById("oneRepMaxChart");
-        var image = canvas.toDataURL("image/png"); // Convert canvas to image URL
-
-        var link = document.createElement("a");
-        link.href = image;
-        link.download = "one_rep_max_chart.png";
-        link.click();
-    });
-});
-
-$(document).ready(function () {
-    $("#downloadVolumeChart").click(function () {
-        var canvas = document.getElementById("volumePerSessionChart");
-        var image = canvas.toDataURL("image/png"); // Convert canvas to image URL
-
-        var link = document.createElement("a");
-        link.href = image;
-        link.download = "volume_chart.png";
-        link.click();
-    });
-});
+})();

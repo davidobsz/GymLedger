@@ -10,7 +10,7 @@
         <h3 class="text-primary text-center">Register</h3>
         <hr />
 
-        @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { @class = "needs-validation d-flex flex-column align-items-center", novalidate = "true", id = "registerForm" }))
+        @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { @class = "needs-validation d-flex flex-column align-items-center", novalidate = "true", id = "registerForm", data_login_url = Url.Action("Login", "Account") }))
         {
             <div class="mb-3 w-100">
                 @Html.LabelFor(model => model.Username, new { @class = "form-label" })

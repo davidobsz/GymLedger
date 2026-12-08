@@ -62,7 +62,22 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 session.DateModified = DateTime.UtcNow;
                 session.ExerciseId = db.Exercises.FirstOrDefault(e => e.Name == this.Command.View.Exercise && e.UserId == user.Id)?.Id ?? session.ExerciseId;
 
-                foreach (var set in this.Command.View.Sets)
+                var postedSets = (this.Command.View.Sets ?? new List<SetView>()).Where(s => s != null).ToList();
+
+                if (!postedSets.Any())
+                {
+                    throw new Exception("A session needs at least one set");
+                }
+
+                // Sets the user removed in the form: delete them (Remove on the DbSet, not the
+                // collection, otherwise EF tries to null the required SessionId and fails)
+                var postedNumbers = new HashSet<int>(postedSets.Select(s => s.SetNumber));
+                foreach (var removed in session.Sets.Where(s => !postedNumbers.Contains(s.SetNumber)).ToList())
+                {
+                    db.Sets.Remove(removed);
+                }
+
+                foreach (var set in postedSets)
                 {
                     // Check if the set exists in the current session
                     var existingSet = session.Sets.FirstOrDefault(s => s.SetNumber == set.SetNumber);
@@ -81,7 +96,7 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                             Reps = set.Reps,
                             SetNumber = set.SetNumber,
                             Weight = set.Weight,
-                            UniqueId = set.UniqueId, // Make sure to preserve UniqueId for the new set
+                            UniqueId = Guid.NewGuid().ToString("N"), // new set: UniqueId is required and must be unique
                             SessionId = session.Id
                         };
                         session.Sets.Add(newSet);
