@@ -1,59 +1,59 @@
 ﻿@model GymLedger.Views.Areas.Ledger.OneRepMaxView
 
-
 <div class="modal fade" id="oneRepMaxModal" tabindex="-1" aria-labelledby="oneRepMaxModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content shadow-lg rounded-4 border-0">
-            <!-- Modal Header -->
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold" id="oneRepMaxModalLabel">One Rep Max Details</h5>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-header-icon"><i class="fa-solid fa-trophy"></i></span>
+                <div class="me-auto">
+                    <h5 class="modal-title" id="oneRepMaxModalLabel">@Model.Exercise</h5>
+                    <div class="modal-subtitle">One rep max</div>
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <!-- Modal Body -->
             <div class="modal-body">
-                <p class="text-muted mb-3">You are able to edit the one rep max below.</p>
-
-                @using (Html.BeginForm("EditOneRepMax", "Ledger", FormMethod.Post, new { @class = "needs-validation", role = "form", id = "editOneRepMaxForm", novalidate = "novalidate" }))
+                @using (Html.BeginForm("EditOneRepMax", "Ledger", FormMethod.Post, new { role = "form", id = "editOneRepMaxForm", novalidate = "novalidate" }))
                 {
                     @Html.HiddenFor(m => m.UniqueId)
 
-                    <div class="mb-3">
-                        @Html.LabelFor(m => m.Exercise, new { @class = "form-label fw-semibold" })
-                        @Html.TextBoxFor(m => m.Exercise, new { @class = "form-control", placeholder = Model.Exercise, disabled = true })
-                        @Html.ValidationMessageFor(m => m.Exercise, "", new { @class = "text-danger small" })
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label for="Weight" class="form-label">Weight</label>
+                            <div class="input-group">
+                                @Html.TextBoxFor(m => m.Weight, new { @class = "form-control", type = "number", min = "0", step = "any", required = "required" })
+                                <span class="input-group-text">kg</span>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Weight, "", new { @class = "text-danger small" })
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="Date" class="form-label">Date</label>
+                            @Html.TextBoxFor(m => m.Date, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", required = "required" })
+                            @Html.ValidationMessageFor(m => m.Date, "", new { @class = "text-danger small" })
+                        </div>
                     </div>
 
-                    <div class="mb-3">
-                        @Html.LabelFor(m => m.Weight, new { @class = "form-label fw-semibold" })
-                        @Html.TextBoxFor(m => m.Weight, new { @class = "form-control", placeholder = Model.Weight.ToString("F1") })
-                        @Html.ValidationMessageFor(m => m.Weight, "", new { @class = "text-danger small" })
-                    </div>
+                    if (Model.DateAdded.HasValue)
+                    {
+                        <p class="text-muted small mt-3 mb-0">Logged on @Model.DateAdded.Value.ToString("d MMMM yyyy")</p>
+                    }
+                }
 
-                    <div class="mb-3">
-                        @Html.LabelFor(m => m.Date, new { @class = "form-label fw-semibold" })
-                        @Html.TextBoxFor(m => m.Date, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
-                        @Html.ValidationMessageFor(m => m.Date, "", new { @class = "text-danger small" })
-                    </div>
-
-                    <div class="modal-footer">
-                        <button type="submit" class="btn btn-success px-4">
-                            <i class="fa-solid fa-check"></i> Save Changes
-                        </button>
-                    </div>
+                @using (Html.BeginForm("DeleteOneRepMax", "Ledger", FormMethod.Post, new { id = "deleteOneRepMaxForm" }))
+                {
+                    @Html.HiddenFor(m => m.UniqueId, new { id = "deleteOneRepMaxUniqueId" })
                 }
             </div>
 
-            <!-- Delete Exercise -->
-            @using (Html.BeginForm("DeleteOneRepMax", "Ledger", FormMethod.Post, new { id = "deleteOneRepMaxForm" }))
-            {
-                @Html.HiddenFor(m => m.UniqueId)
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-danger">
-                        <i class="fa-solid fa-trash fa-lg"></i> Delete One Rep Max
-                    </button>
+            <div class="modal-footer justify-content-between">
+                <button type="submit" form="deleteOneRepMaxForm" class="btn btn-outline-danger">
+                    <i class="fa-solid fa-trash-can me-1"></i> Delete
+                </button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="editOneRepMaxForm" class="btn btn-primary px-4">Save changes</button>
                 </div>
-            }
+            </div>
         </div>
     </div>
 </div>

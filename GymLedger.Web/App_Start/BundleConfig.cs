@@ -19,8 +19,9 @@ namespace GymLedger.Web
             bundles.Add(new ScriptBundle("~/bundles/modernizr").Include(
                         "~/Scripts/modernizr-*"));
 
+            // The bundle build includes Popper, which dropdowns and tooltips need
             bundles.Add(new Bundle("~/bundles/bootstrap").Include(
-                      "~/Scripts/bootstrap.js"));
+                      "~/Scripts/bootstrap.bundle.js"));
 
             bundles.Add(new StyleBundle("~/Content/css").Include(
                       "~/Content/bootstrap.css",
@@ -35,17 +36,12 @@ namespace GymLedger.Web
                 "~/Scripts/Site/Account/Account.js"
                 ));
             bundles.Add(new ScriptBundle("~/bundles/site").Include(
-                "~/Scripts/Site/site.js",
                 "~/Scripts/bootstrap-table.min.js",
+                "~/Scripts/Site/site.js",
                 "~/Scripts/Ledger/chart.js",
+                "~/Scripts/Site/dashboard.js",
                 "~/Scripts/Site/Profile/profile.js"
                 ));
-
-            bundles.Add(new ScriptBundle("~/bundles/growl").Include(
-                "~/Scripts/jquery.growl.js"));
-
-            bundles.Add(new StyleBundle("~/Content/growl").Include(
-            "~/Content/jquery.growl.css"));
         }
     }
 }

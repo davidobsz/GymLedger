@@ -1,484 +1,304 @@
-﻿// ledger home pie chart
-$(document).ready(function () {
-    // Get the URL from the data attribute of the hidden div
-    var chartDataUrl = $('#chartDataUrl').data('url');
+﻿/*
+ * Charts on the Progress page and on each exercise's page.
+ * Every chart is described once in the table below; a chart only loads when its canvas is on the page.
+ */
+(function ($) {
+    'use strict';
 
-    // Function to load the pie chart with optional date range
-    function loadPieChart(datesReport = null) {
-        $.ajax({
-            url: chartDataUrl,        
-            method: 'GET',            
-            data: datesReport,        
-            dataType: 'json',          
-            success: function (data) {
-                // Check if the response was successful
-                if (data.success) {
-                    // Get the chart context
-                    var ctx = $('#exercisesPieChart')[0].getContext('2d');
+    if (typeof Chart === 'undefined') return;
 
-                    if (window.exercisesChart) {
-                        window.exercisesChart.destroy();
-                    }
+    var palette = ['#2563eb', '#16a34a', '#f59e0b', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#475467', '#dc2626'];
 
-                    window.exercisesChart = new Chart(ctx, {
-                        type: 'doughnut',
-                        data: {
-                            labels: data.Data.Exercise,  
-                            datasets: [{
-                                label: 'Sessions',
-                                data: data.Data.Sessions,  
-                                borderWidth: 1
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            plugins: {
-                                legend: {
-                                    position: 'top',
-                                },
-                                tooltip: {
-                                    callbacks: {
-                                        label: function (tooltipItem) {
-                                            return tooltipItem.label + ": " + tooltipItem.raw;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    });
-                } else {
-                    console.error('Error fetching chart data:', data.responseText);
-                }
+    function alpha(hex, a) {
+        var n = parseInt(hex.slice(1), 16);
+        return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+    }
+
+    function colours(count) {
+        var out = [];
+        for (var i = 0; i < count; i++) out.push(palette[i % palette.length]);
+        return out;
+    }
+
+    // /Date(1733616000000)/ -> "8 Dec"
+    function shortDate(value) {
+        var ms = parseInt(String(value).replace(/[^\d-]/g, ''), 10);
+        if (isNaN(ms)) return value;
+        var d = new Date(ms);
+        // The server serialises its local midnight; reading it back in local time gives the same calendar day
+        return d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
+    }
+
+    function fixed(n, digits) {
+        return Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: digits });
+    }
+
+    // Shared look
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.color = '#667085';
+    Chart.defaults.borderColor = '#eaecf0';
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.legend.labels.boxWidth = 8;
+    Chart.defaults.plugins.tooltip.backgroundColor = '#101828';
+    Chart.defaults.plugins.tooltip.padding = 10;
+    Chart.defaults.plugins.tooltip.cornerRadius = 8;
+    Chart.defaults.maintainAspectRatio = false;
+
+    // White background so downloaded PNGs aren't transparent
+    Chart.register({
+        id: 'glWhiteBackground',
+        beforeDraw: function (chart) {
+            var ctx = chart.ctx;
+            ctx.save();
+            ctx.globalCompositeOperation = 'destination-over';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, chart.width, chart.height);
+            ctx.restore();
+        }
+    });
+
+    function barOptions(unit) {
+        return {
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: function (c) { return ' ' + fixed(c.raw, 2) + unit; } } }
             },
-            error: function (xhr, status, error) {
-                console.error('Error fetching chart data:', error);
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, ticks: { callback: function (v) { return fixed(v, 1) + unit; } } }
             }
-        });
+        };
     }
 
-    loadPieChart();
-
-    // Run Report button event
-    $('#runReportExercises').click(function () {
-        // Get the values of start and end date inputs
-        var startDate = $('#startDate').val();
-        var endDate = $('#endDate').val();
-
-        var datesReport = {
-            StartDate: startDate ? startDate : null, 
-            EndDate: endDate ? endDate : null         
+    function lineDataset(label, values, colour) {
+        return {
+            label: label,
+            data: values,
+            borderColor: colour,
+            backgroundColor: alpha(colour, .12),
+            fill: true,
+            borderWidth: 2,
+            tension: .35,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            pointBackgroundColor: colour
         };
+    }
 
-        loadPieChart(datesReport);
-    });
-});
-
-
-$(document).ready(function () {
-    function loadChart(datesReport = null) {
-        var url = $('#sessionDataUrl').data('url');
-        $.ajax({
-            url: url,
-            method: 'GET',
-            data: datesReport, 
-            dataType: 'json',
-            success: function (data) {
-                if (data.success) {
-                    var ctx = $('#sessionsLineChart')[0].getContext('2d');
- 
-                    if (window.sessionsChart) {
-                        window.sessionsChart.destroy();
-                    }
-
-                    // Create new chart
-                    window.sessionsChart = new Chart(ctx, {
-                        type: 'line',
-                        data: {
-                            labels: data.Data.Exercises,
-                            datasets: [{
-                                label: 'Exercises Progress',
-                                data: data.Data.Progress,
-                                borderWidth: 1
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            plugins: {
-                                legend: { position: 'top' },
-                                tooltip: {
-                                    callbacks: {
-                                        label: function (tooltipItem) {
-                                            return tooltipItem.label + ": " + tooltipItem.raw;
-                                        }
-                                    }
-                                }
-                            }
+    var charts = [
+        {
+            canvas: 'exercisesPieChart',
+            url: '#chartDataUrl',
+            start: '#startDate', end: '#endDate', run: '#runReportExercises',
+            empty: function (d) { return !d.Sessions || !d.Sessions.length; },
+            build: function (d) {
+                return {
+                    type: 'doughnut',
+                    data: {
+                        labels: d.Exercise,
+                        datasets: [{ label: 'Sessions', data: d.Sessions, backgroundColor: colours(d.Sessions.length), borderColor: '#fff', borderWidth: 2 }]
+                    },
+                    options: {
+                        cutout: '62%',
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: { callbacks: { label: function (c) { return ' ' + c.label + ': ' + c.raw + (c.raw === 1 ? ' session' : ' sessions'); } } }
                         }
-                    });
-                } else {
-                    console.error('Error fetching chart data:', data.responseText);
-                }
-            },
-            error: function (xhr, status, error) {
-                console.error('Error fetching chart data:', error);
-            }
-        });
-    }
-
-    loadChart();
-
-    $('#runReportSessions').click(function () { 
-        var startDate = $('#startDate2').val();
-        var endDate = $('#endDate2').val();
-
-        var datesReport = {
-            StartDate: startDate ? startDate : null, 
-            EndDate: endDate ? endDate : null
-        };
-
-        loadChart(datesReport);
-    });
-});
-
-$(document).ready(function () {
-    function loadChart(datesReport = null) {
-        var url = $('#setsDataUrl').data('url');
-
-        $.ajax({
-            url: url,
-            method: 'GET',
-            data: datesReport,
-            dataType: 'json',
-            success: function (data) {
-                if (data.success) {
-                    var ctx = $('#setsLineChart')[0].getContext('2d');
-
-                    if (window.setsChart) {
-                        window.setsChart.destroy();
                     }
-
-                    // Create new chart
-                    window.setsChart = new Chart(ctx, {
-                        type: 'bar',
-                        data: {
-                            labels: data.Data.Exercise,
-                            datasets: [{
-                                label: 'Sets Count',
-                                data: data.Data.Sets,
-                                borderWidth: 1
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            plugins: {
-                                legend: { position: 'top' },
-                                tooltip: {
-                                    callbacks: {
-                                        label: function (tooltipItem) {
-                                            return tooltipItem.label + ": " + tooltipItem.raw;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    });
-                } else {
-                    console.error('Error fetching chart data:', data.responseText);
-                }
-            },
-            error: function (xhr, status, error) {
-                console.error('Error fetching chart data:', error);
+                };
             }
-        });
-    }
-
-    loadChart();
-
-    $('#runReportSets').click(function () {
-        var startDate = $('#startDate3').val();
-        var endDate = $('#endDate3').val();
-
-        var datesReport = {
-            StartDate: startDate ? startDate : null,
-            EndDate: endDate ? endDate : null
-        };
-        console.log(datesReport);
-
-        loadChart(datesReport);
-    });
-});
-
-$(document).ready(function () {
-    function loadChart(datesReport = null) {
-        var url = $('#setsBarchartDataUrlExercise').data('url');
-
-        $.ajax({
-            url: url,
-            method: 'GET',
-            data: datesReport,
-            dataType: 'json',
-            success: function (data) {
-                if (data.success && data.Data && data.Data.GetExercisesSetsBarchartDetailViews) {
-                    var ctx = $('#setsBarchartExercise')[0].getContext('2d');
-
-
-                    // Extract SetNumber for X-axis labels and SetProgress for Y-axis data
-                    var labels = data.Data.GetExercisesSetsBarchartDetailViews.map(item => "Set " + item.SetNumber);
-                    var setProgressData = data.Data.GetExercisesSetsBarchartDetailViews.map(item => item.SetProgress);
-
-                    if (window.setsChartGetExercises && typeof window.setsChartGetExercises.destroy === 'function') {
-                        window.setsChartGetExercises.destroy();
+        },
+        {
+            canvas: 'sessionsLineChart',
+            url: '#sessionDataUrl',
+            start: '#startDate2', end: '#endDate2', run: '#runReportSessions',
+            empty: function (d) { return !d.Progress || !d.Progress.length; },
+            build: function (d) {
+                var options = barOptions('%');
+                return {
+                    type: 'bar',
+                    data: {
+                        labels: d.Exercises,
+                        datasets: [{
+                            label: 'Volume progress',
+                            data: d.Progress,
+                            backgroundColor: d.Progress.map(function (v) { return v < 0 ? alpha('#dc2626', .8) : alpha('#16a34a', .8); }),
+                            borderRadius: 6,
+                            maxBarThickness: 48
+                        }]
+                    },
+                    options: options
+                };
+            }
+        },
+        {
+            canvas: 'setsLineChart',
+            url: '#setsDataUrl',
+            start: '#startDate3', end: '#endDate3', run: '#runReportSets',
+            empty: function (d) { return !d.Sets || !d.Sets.length; },
+            build: function (d) {
+                var options = barOptions('');
+                options.plugins.tooltip.callbacks.label = function (c) { return ' ' + c.raw + (c.raw === 1 ? ' set' : ' sets'); };
+                return {
+                    type: 'bar',
+                    data: {
+                        labels: d.Exercise,
+                        datasets: [{ label: 'Sets', data: d.Sets, backgroundColor: alpha('#2563eb', .85), borderRadius: 6, maxBarThickness: 48 }]
+                    },
+                    options: options
+                };
+            }
+        },
+        {
+            canvas: 'setsBarchartExercise',
+            url: '#setsBarchartDataUrlExercise',
+            start: '#startDate4', end: '#endDate4', run: '#runReportSetsExercise',
+            empty: function (d) { return !d.GetExercisesSetsBarchartDetailViews || !d.GetExercisesSetsBarchartDetailViews.length; },
+            build: function (d) {
+                var rows = d.GetExercisesSetsBarchartDetailViews;
+                var values = rows.map(function (r) { return r.SetProgress; });
+                return {
+                    type: 'bar',
+                    data: {
+                        labels: rows.map(function (r) { return 'Set ' + r.SetNumber; }),
+                        datasets: [{
+                            label: 'Progress per set',
+                            data: values,
+                            backgroundColor: values.map(function (v) { return v < 0 ? alpha('#dc2626', .8) : alpha('#16a34a', .8); }),
+                            borderRadius: 6,
+                            maxBarThickness: 48
+                        }]
+                    },
+                    options: barOptions('%')
+                };
+            }
+        },
+        {
+            canvas: 'oneRepMaxChart',
+            url: '#oneRepMaxDataUrlExercise',
+            start: '#startDate5', end: '#endDate5', run: '#runReportOneRepMax',
+            empty: function (d) { return !d.DataPoints || !d.DataPoints.length; },
+            build: function (d) {
+                return {
+                    type: 'line',
+                    data: {
+                        labels: d.DataPoints.map(function (p) { return shortDate(p.Date); }),
+                        datasets: [lineDataset('Estimated 1RM', d.DataPoints.map(function (p) { return p.EstimatedOneRepMax; }), '#7c3aed')]
+                    },
+                    options: {
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: function (c) { return ' ' + fixed(c.raw, 1) + ' kg'; } } }
+                        },
+                        scales: {
+                            x: { grid: { display: false } },
+                            y: { beginAtZero: false, ticks: { callback: function (v) { return fixed(v, 0) + ' kg'; } } }
+                        }
                     }
-
-                    // Create new chart
-                    window.setsChartGetExercises = new Chart(ctx, {
-                        type: 'bar',
-                        data: {
-                            labels: labels,
-                            datasets: [{
-                                label: 'Total Progress Per Set',
-                                data: setProgressData,
-                                backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                                borderColor: 'rgba(75, 192, 192, 1)',
-                                borderWidth: 1
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            plugins: {
-                                legend: { position: 'top' },
-                                tooltip: {
-                                    callbacks: {
-                                        label: function (tooltipItem) {
-                                            return tooltipItem.label + ": " + tooltipItem.raw;
-                                        }
-                                    }
-                                }
-                            },
-                            scales: {
-                                y: { beginAtZero: true }
-                            }
-                        }
-                    });
-                } else {
-                    console.error('Error: Invalid response structure', data);
-                }
-            },
-            error: function (xhr, status, error) {
-                console.error('Error fetching chart data:', error);
+                };
             }
-        });
-    }
-
-    loadChart();
-
-    $('#runReportSetsExercise').click(function () {
-        var startDate = $('#startDate4').val();
-        var endDate = $('#endDate4').val();
-
-        var datesReport = {
-            StartDate: startDate ? startDate : null,
-            EndDate: endDate ? endDate : null
-        };
-        console.log(datesReport);
-
-        loadChart(datesReport);
-    });
-});
-
-$(document).ready(function () {
-    function loadOneRepMaxChart(datesReport = null) {
-        var url = $('#oneRepMaxDataUrlExercise').data('url');
-
-        $.ajax({
-            url: url,
-            method: 'GET',
-            data: datesReport,
-            dataType: 'json',
-            success: function (data) {
-                if (data.success && data.Data && data.Data.DataPoints) {
-                    var ctx = $('#oneRepMaxChart')[0].getContext('2d');
-                    console.log(data.Data.DataPoints);
-
-                    var labels = data.Data.DataPoints.map(item => formatDate(item.Date));
-                    var oneRepMaxData = data.Data.DataPoints.map(item => item.EstimatedOneRepMax);
-
-                    if (window.oneRepMaxChart && typeof window.oneRepMaxChart.destroy === 'function') {
-                        window.oneRepMaxChart.destroy();
+        },
+        {
+            canvas: 'volumePerSessionChart',
+            url: '#volumePerSessionDataUrlExercise',
+            start: '#startDateVolume', end: '#endDateVolume', run: '#runReportVolume',
+            empty: function (d) { return !d.DataPoints || !d.DataPoints.length; },
+            build: function (d) {
+                return {
+                    type: 'line',
+                    data: {
+                        labels: d.DataPoints.map(function (p) { return shortDate(p.Date); }),
+                        datasets: [lineDataset('Total volume', d.DataPoints.map(function (p) { return p.TotalVolume; }), '#0891b2')]
+                    },
+                    options: {
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { callbacks: { label: function (c) { return ' ' + fixed(c.raw, 0) + ' kg'; } } }
+                        },
+                        scales: {
+                            x: { grid: { display: false } },
+                            y: { beginAtZero: true, ticks: { callback: function (v) { return fixed(v, 0) + ' kg'; } } }
+                        }
                     }
+                };
+            }
+        }
+    ];
 
-                    window.oneRepMaxChart = new Chart(ctx, {
-                        type: 'line',
-                        data: {
-                            labels: labels,
-                            datasets: [{
-                                label: 'Estimated One-Rep Max',
-                                data: oneRepMaxData,
-                                borderColor: 'rgba(255, 99, 132, 1)',
-                                backgroundColor: 'rgba(255, 99, 132, 0.2)',
-                                borderWidth: 2,
-                                tension: 0.4,
-                                pointRadius: 4
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            plugins: {
-                                legend: { position: 'top' },
-                                tooltip: {
-                                    callbacks: {
-                                        label: function (tooltipItem) {
-                                            return tooltipItem.label + ": " + tooltipItem.raw.toFixed(2) + " kg";
-                                        }
-                                    }
-                                }
-                            },
-                            scales: {
-                                y: { beginAtZero: true }
-                            }
-                        }
-                    });
-                } else {
-                    console.error('Error: Invalid response structure', data);
+    var lastData = {};
+
+    function setState($wrap, state, message) {
+        $wrap.toggleClass('is-loading', state === 'loading');
+        $wrap.toggleClass('is-empty', state === 'empty');
+        if (message) $wrap.find('.chart-empty-text').text(message);
+    }
+
+    function load(def, dates) {
+        var canvas = document.getElementById(def.canvas);
+        var $wrap = $(canvas).closest('.chart-wrap');
+        setState($wrap, 'loading');
+
+        $.ajax({ url: $(def.url).data('url'), method: 'GET', data: dates, dataType: 'json' })
+            .done(function (response) {
+                var existing = Chart.getChart(canvas);
+                if (existing) existing.destroy();
+
+                var data = response && response.success ? response.Data : null;
+                if (!data || def.empty(data)) {
+                    delete lastData[def.canvas];
+                    var message = response && !response.success && response.responseText
+                        ? response.responseText
+                        : (dates ? 'No data in this date range.' : 'Log some sessions to see this chart.');
+                    setState($wrap, 'empty', message);
+                    return;
                 }
-            },
-            error: function (xhr, status, error) {
-                console.error('Error fetching One-Rep Max chart data:', error);
-            }
-        });
+
+                lastData[def.canvas] = data;
+                setState($wrap, 'ready');
+                new Chart(canvas, def.build(data));
+            })
+            .fail(function () {
+                setState($wrap, 'empty', 'Could not load this chart. Please try again.');
+            });
     }
 
-    function formatDate(dotNetDate) {
-        var timestamp = parseInt(dotNetDate.replace(/\D/g, '')); // Extract numbers from /Date(XXXXXXXXXXXX)/
-        var date = new Date(timestamp); // Convert to JavaScript Date object
-        return date.toISOString().split('T')[0]; // Format as YYYY-MM-DD
-    }
+    $(function () {
+        $.each(charts, function (i, def) {
+            if (!document.getElementById(def.canvas)) return;
 
-    loadOneRepMaxChart();
+            load(def, null);
 
-    $('#runReportOneRepMax').click(function () {
-        var startDate = $('#startDate5').val();
-        var endDate = $('#endDate5').val();
-
-        var datesReport = {
-            StartDate: startDate ? startDate : null,
-            EndDate: endDate ? endDate : null
-        };
-
-        loadOneRepMaxChart(datesReport);
-    });
-});
-
-$(document).ready(function () {
-    function loadVolumePerSessionChart(datesReport = null) {
-        var url = $('#volumePerSessionDataUrlExercise').data('url');
-
-        $.ajax({
-            url: url,
-            method: 'GET',
-            data: datesReport,
-            dataType: 'json',
-            success: function (data) {
-                if (data.success && data.Data && data.Data.DataPoints) {
-                    var ctx = $('#volumePerSessionChart')[0].getContext('2d');
-                    console.log(data.Data.DataPoints);
-
-                    var labels = data.Data.DataPoints.map(item => formatDate(item.Date));
-                    var volumeData = data.Data.DataPoints.map(item => item.TotalVolume);
-
-                    if (window.volumePerSessionChart && typeof window.volumePerSessionChart.destroy === 'function') {
-                        window.volumePerSessionChart.destroy();
-                    }
-
-
-                    window.volumePerSessionChart = new Chart(ctx, {
-                        type: 'line',
-                        data: {
-                            labels: labels,
-                            datasets: [{
-                                label: 'Total Volume (kg)',
-                                data: volumeData,
-                                borderColor: 'rgba(75, 192, 192, 1)',
-                                backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                                borderWidth: 2,
-                                tension: 0.4,
-                                pointRadius: 4
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            plugins: {
-                                legend: { position: 'top' },
-                                tooltip: {
-                                    callbacks: {
-                                        label: function (tooltipItem) {
-                                            return tooltipItem.label + ": " + tooltipItem.raw.toFixed(2) + " kg";
-                                        }
-                                    }
-                                }
-                            },
-                            scales: {
-                                y: { beginAtZero: true }
-                            }
-                        }
-                    });
-                } else {
-                    console.error('Error: Invalid response structure', data);
+            $(def.run).on('click', function () {
+                var start = $(def.start).val();
+                var end = $(def.end).val();
+                if (start && end && start > end) {
+                    GL.toast('warning', 'The start date must be before the end date.');
+                    return;
                 }
-            },
-            error: function (xhr, status, error) {
-                console.error('Error fetching Volume per Session chart data:', error);
-            }
+                load(def, (start || end) ? { StartDate: start || null, EndDate: end || null } : null);
+            });
         });
-    }
 
-    function formatDate(dotNetDate) {
-        var timestamp = parseInt(dotNetDate.replace(/\D/g, '')); // Extract numbers from /Date(XXXXXXXXXXXX)/
-        var date = new Date(timestamp); // Convert to JavaScript Date object
-        return date.toISOString().split('T')[0]; // Format as YYYY-MM-DD
-    }
-
-    loadVolumePerSessionChart();
-
-    $('#runReportVolume').click(function () {
-        var startDate = $('#startDateVolume').val();
-        var endDate = $('#endDateVolume').val();
-
-        var datesReport = {
-            StartDate: startDate ? startDate : null,
-            EndDate: endDate ? endDate : null
-        };
-
-        loadVolumePerSessionChart(datesReport);
-    });
-});
-
-
-
-// expand chart: 
-document.addEventListener("DOMContentLoaded", function () {
-    const expandButtons = document.querySelectorAll(".expand-chart");
-    expandButtons.forEach(button => {
-        button.addEventListener("click", function () {
-            const chartId = this.getAttribute("data-chart");
-            const originalCanvas = document.getElementById(chartId);
-            const expandedCanvas = document.getElementById("expandedChart");
-
-            // Clone chart data
-            expandedCanvas.width = originalCanvas.width;
-            expandedCanvas.height = originalCanvas.height;
-
-            // Destroy previous chart instance
-            if (window.expandedChartInstance) {
-                window.expandedChartInstance.destroy();
+        // Expand a chart into the large dialog
+        var pending = null;
+        $(document).on('click', '.expand-chart', function (e) {
+            var id = $(this).data('chart');
+            if (!lastData[id]) {
+                e.stopImmediatePropagation();
+                GL.toast('info', 'There is no chart data to show yet.');
+                return false;
             }
+            pending = id;
+            $('#chartModalLabel').text($(this).closest('.card').find('.card-title').first().text() || 'Chart');
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('chartModal')).show();
+        });
 
-            // Copy chart data and re-render
-            const chartInstance = Chart.getChart(chartId);
-            if (chartInstance) {
-                const chartConfig = chartInstance.config;
-                window.expandedChartInstance = new Chart(expandedCanvas, chartConfig);
-            }
+        $('#chartModal').on('shown.bs.modal', function () {
+            var def = charts.filter(function (c) { return c.canvas === pending; })[0];
+            var canvas = document.getElementById('expandedChart');
+            var existing = Chart.getChart(canvas);
+            if (existing) existing.destroy();
+            if (def && lastData[pending]) new Chart(canvas, def.build(lastData[pending]));
         });
     });
-});
+})(jQuery);

@@ -1,77 +1,121 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var isSignedIn = Request.IsAuthenticated && User != null && User.Identity != null && !string.IsNullOrEmpty(User.Identity.Name);
+    var userName = isSignedIn ? User.Identity.Name : null;
+    var controller = (ViewContext.RouteData.Values["controller"] ?? "").ToString();
+    var action = (ViewContext.RouteData.Values["action"] ?? "").ToString();
+
+    Func<string, string, string> navActive = (c, a) =>
+        string.Equals(controller, c, StringComparison.OrdinalIgnoreCase)
+        && (a == null || a.Split('|').Any(x => string.Equals(action, x, StringComparison.OrdinalIgnoreCase)))
+            ? "active" : "";
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@ViewBag.Title - GymLedger</title>
+    <meta name="theme-color" content="#2563eb">
+    <title>@ViewBag.Title · GymLedger</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @Styles.Render("~/Content/css")
     @Scripts.Render("~/bundles/modernizr")
     <script src="https://kit.fontawesome.com/045efef042.js" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-table@1.24.1/dist/bootstrap-table.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
-<body class="bg-light">
-
-    <!-- Sidebar -->
-    <button class="hamburger" onclick="toggleSidebar()">
-        <i class="fas fa-bars"></i>
-    </button>
-
-    <div class="sidebar bg-light" id="sidebar">
-        <a href="@Url.Action("Index", "Home")" title="Home">
-            <i class="fas fa-home text-primary"></i>
-        </a>
-        <a href="@Url.Action("Home", "Ledger")" title="Ledger">
-            <i class="fas fa-book text-primary"></i>
-        </a>
-        @{
-            var authCookie = HttpContext.Current.Request.Cookies[FormsAuthentication.FormsCookieName];
-
-            if (authCookie != null)
-            {
-                <a href="@Url.Action("Index", "Profile")" title="Profile">
-                    <i class="fas fa-user text-primary"></i>
-                </a>
-                <a href="@Url.Action("Logout", "Account")" title="Logout">
-                    <i class="fas fa-sign-out-alt text-primary"></i>
-                </a>
-            }
-            else
-            {
-                <a href="@Url.Action("Login", "Account")" title="Login / Register">
-                    <i class="fas fa-sign-in-alt text-primary"></i>
-                </a>
-            }
-        }
-    </div>
-
-    <!-- Main Content Wrapper with Flexbox -->
+<body>
     <div class="d-flex flex-column min-vh-100">
-        <!-- Main Content -->
-        <div class="content flex-grow-1">
-            <!-- Container for consistent width -->
-            <div class="container">
 
-                <!-- Title Section -->
+        <!-- Top navigation -->
+        <nav class="navbar navbar-expand-lg gl-navbar sticky-top">
+            <div class="container">
+                <a class="navbar-brand" href="@Url.Action("Index", "Home")">
+                    <span class="gl-brand-mark"><i class="fa-solid fa-dumbbell"></i></span>
+                    GymLedger
+                </a>
+
+                @if (isSignedIn)
+                {
+                    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="mainNav">
+                        <ul class="navbar-nav mx-lg-auto gap-lg-1">
+                            <li class="nav-item">
+                                <a class="nav-link @navActive("Home", null)" href="@Url.Action("Index", "Home")"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @navActive("Ledger", "Exercises|ExerciseDetails")" href="@Url.Action("Exercises", "Ledger")"><i class="fa-solid fa-list-check"></i> Exercises</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @navActive("Ledger", "Sessions")" href="@Url.Action("Sessions", "Ledger")"><i class="fa-solid fa-dumbbell"></i> Sessions</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @navActive("Ledger", "OneRepMax")" href="@Url.Action("OneRepMax", "Ledger")"><i class="fa-solid fa-trophy"></i> One rep maxes</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @navActive("Ledger", "Home|Index")" href="@Url.Action("Home", "Ledger")"><i class="fa-solid fa-chart-line"></i> Progress</a>
+                            </li>
+                        </ul>
+
+                        <ul class="navbar-nav">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @navActive("Profile", null)" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="gl-avatar">@userName.Substring(0, 1)</span>
+                                    <span>@userName</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="@Url.Action("Index", "Profile")"><i class="fa-solid fa-user-gear"></i> Account settings</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="@Url.Action("Logout", "Account")"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log out</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-light btn-sm px-3" href="@Url.Action("Login", "Account")">Log in</a>
+                        <a class="btn btn-primary btn-sm px-3" href="@Url.Action("Register", "Account")">Sign up</a>
+                    </div>
+                }
+            </div>
+        </nav>
+
+        <!-- Page content -->
+        <main class="flex-grow-1 gl-main">
+            <div class="container">
                 @if (ViewBag.ShowTitle != false)
                 {
-                    <div class="card p-2 mb-3">
-                        <div class="text-center">
-                            <h2 class="">@ViewBag.Title</h2>
+                    <div class="page-header">
+                        <div>
+                            @RenderSection("breadcrumb", required: false)
+                            <h1>@ViewBag.Title</h1>
+                            @if (ViewBag.Subtitle != null)
+                            {
+                                <p class="page-subtitle">@ViewBag.Subtitle</p>
+                            }
                         </div>
+                        @if (IsSectionDefined("actions"))
+                        {
+                            <div class="page-actions">
+                                @RenderSection("actions")
+                            </div>
+                        }
                     </div>
                 }
 
-                <!-- Body Content -->
-                <div class="body-content px-0 mx-0">
-                    @RenderBody()
-                </div>
-            </div> <!-- End of .container -->
-        </div> <!-- End of .content -->
-        <!-- Footer -->
-        <footer class="bg-primary text-light text-center py-3 mt-5 rounded-0">
-            <div class="container">
-                <p class="mb-0">&copy; @DateTime.Now.Year - GymLedger</p>
+                @RenderBody()
+            </div>
+        </main>
+
+        <footer class="gl-footer py-3">
+            <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-1">
+                <span>&copy; @DateTime.Now.Year GymLedger</span>
+                <span>Track every set. See every gain.</span>
             </div>
         </footer>
     </div>
@@ -97,7 +141,5 @@
     @Scripts.Render("~/bundles/account")
     @Scripts.Render("~/bundles/site")
     @RenderSection("scripts", required: false)
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap-table@1.24.1/dist/bootstrap-table.min.js"></script>
-
 </body>
 </html>

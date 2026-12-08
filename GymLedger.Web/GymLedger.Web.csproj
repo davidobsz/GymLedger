@@ -184,6 +184,7 @@
     <Content Include="Scripts\Site\Profile\profile.js" />
     <Content Include="Scripts\Site\site.js" />
     <Content Include="Scripts\Site\ui.js" />
+    <Content Include="Scripts\Site\dashboard.js" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>

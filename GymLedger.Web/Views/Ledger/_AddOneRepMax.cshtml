@@ -1,46 +1,63 @@
 ﻿@model GymLedger.Views.Areas.Ledger.AddOneRepMaxView
+@{
+    var hasExercises = Model.Exercises != null && Model.Exercises.Count > 0;
+}
 
 <div class="modal fade" id="addOneRepMaxModal" tabindex="-1" aria-labelledby="addOneRepMaxModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content shadow-lg rounded-4 border-0">
-            <!-- Modal Header -->
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold" id="addOneRepMaxModalLabel">Add One Rep Max</h5>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-header-icon"><i class="fa-solid fa-trophy"></i></span>
+                <div class="me-auto">
+                    <h5 class="modal-title" id="addOneRepMaxModalLabel">Record a one rep max</h5>
+                    <div class="modal-subtitle">The heaviest weight you lifted for a single rep.</div>
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <!-- Modal Body -->
-            <div class="modal-body">
-                <p class="text-muted mb-3">Add an exercise using the details below.</p>
-
-                @using (Html.BeginForm("AddOneRepMax", "Ledger", FormMethod.Post, new { @class = "needs-validation", role = "form", id = "addOneRepMaxForm", novalidate = "novalidate" }))
-                {
-                    @Html.AntiForgeryToken()
-
-                    <div class="mb-3">
-                        @Html.LabelFor(m => m.Exercises, new { @class = "form-label fw-semibold" })
-                        @Html.DropDownListFor(m => m.ExerciseName, new SelectList(Model.Exercises, "Name", "Name"), "Select Exercise", new { @class = "form-control" })
-                        @Html.ValidationMessageFor(m => m.ExerciseName, "", new { @class = "text-danger small" })
+            @if (!hasExercises)
+            {
+                <div class="modal-body">
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i class="fa-solid fa-list-check"></i></div>
+                        <h6>Add an exercise first</h6>
+                        <div class="small mb-3">One rep maxes are recorded against an exercise.</div>
+                        <a class="btn btn-primary btn-sm" href="@Url.Action("Exercises", "Ledger")">Go to exercises</a>
                     </div>
+                </div>
+            }
+            else
+            {
+                <div class="modal-body">
+                    @using (Html.BeginForm("AddOneRepMax", "Ledger", FormMethod.Post, new { role = "form", id = "addOneRepMaxForm", novalidate = "novalidate" }))
+                    {
+                        <div class="mb-3">
+                            <label for="ExerciseName" class="form-label">Exercise</label>
+                            @Html.DropDownListFor(m => m.ExerciseName, new SelectList(Model.Exercises, "Name", "Name"), "Select an exercise", new { @class = "form-select", required = "required" })
+                            @Html.ValidationMessageFor(m => m.ExerciseName, "", new { @class = "text-danger small" })
+                        </div>
 
-                    <div class="mb-3">
-                        @Html.LabelFor(m => m.Weight, new { @class = "form-label fw-semibold" })
-                        @Html.TextBoxFor(m => m.Weight, new { @class = "form-control" })
-                        @Html.ValidationMessageFor(m => m.Weight, "", new { @class = "text-danger small" })
-                    </div>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label for="ormWeight" class="form-label">Weight</label>
+                                <div class="input-group">
+                                    <input type="number" id="ormWeight" name="Weight" class="form-control" min="1" step="any" placeholder="0" required />
+                                    <span class="input-group-text">kg</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="ormDate" class="form-label">Date</label>
+                                <input type="date" id="ormDate" class="form-control" name="Date" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                            </div>
+                        </div>
+                    }
+                </div>
 
-                    <div class="mb-3">
-                        @Html.LabelFor(m => m.Date, new { @class = "form-label fw-semibold" })
-                        <input type="date" class="form-control" name="Date" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
-                    </div>
-
-                    <div class="text-end mt-3">
-                        <button type="submit" class="btn btn-success px-4">
-                            <i class="fa-solid fa-check"></i> Submit
-                        </button>
-                    </div>
-                }
-            </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="addOneRepMaxForm" class="btn btn-primary px-4">Save</button>
+                </div>
+            }
         </div>
     </div>
 </div>

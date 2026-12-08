@@ -1,37 +1,32 @@
 ﻿@model GymLedger.Views.Areas.Profile.DeleteUserView
 
 <div class="modal fade" id="modalModal" tabindex="-1" aria-labelledby="modalModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content shadow-lg rounded-4 border-0">
-
-            <!-- Modal Header -->
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold" id="modalModalLabel">Delete Account</h5>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-header-icon danger"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                <div class="me-auto">
+                    <h5 class="modal-title" id="modalModalLabel">Delete account</h5>
+                    <div class="modal-subtitle">This can't be undone.</div>
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <!-- Modal Body -->
             <div class="modal-body">
-                <p><b class="text-danger">Warning:</b> deleting your account is permanent with no way of restoring it.</p>
-                @using (Html.BeginForm("DeleteAccount", "Profile", FormMethod.Post, new { @class = "form-horizontal", role = "form", id = "deleteUserForm" }))
+                <div class="alert alert-danger small">
+                    Your account, exercises, sessions, sets and one rep maxes will be permanently deleted. There is no way to restore them.
+                </div>
+                @using (Html.BeginForm("DeleteAccount", "Profile", FormMethod.Post, new { role = "form", id = "deleteUserForm", novalidate = "novalidate" }))
                 {
-
-                    <!-- Current Password -->
-                    <div class="mb-3">
-                        @Html.LabelFor(m => m.CurrentPassword, new { @class = "form-label fw-semibold" })
-                        @Html.PasswordFor(m => m.CurrentPassword, new { @class = "form-control" })
-                        @Html.ValidationMessageFor(m => m.CurrentPassword, "", new { @class = "text-danger small" })
-                    </div>
-
-                    <!-- Submit Button -->
-                    <div class="text-end mt-3">
-                        <button type="submit" class="btn btn-success px-4">
-                            <i class="fa-solid fa-check"></i> Submit
-                        </button>
-                    </div>
+                    @Html.LabelFor(m => m.CurrentPassword, "Enter your password to confirm", new { @class = "form-label" })
+                    @Html.PasswordFor(m => m.CurrentPassword, new { @class = "form-control", required = "required", autocomplete = "current-password" })
                 }
             </div>
 
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" form="deleteUserForm" class="btn btn-danger px-4">Delete my account</button>
+            </div>
         </div>
     </div>
 </div>

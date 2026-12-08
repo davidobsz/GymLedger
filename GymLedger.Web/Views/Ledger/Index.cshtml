@@ -1,163 +1,77 @@
-﻿
-@{
-    ViewBag.Title = "Ledger";
+﻿@{
+    ViewBag.Title = "Progress";
+    ViewBag.Subtitle = "How your training is trending across all of your exercises.";
 }
 
-<!-- Container for options for ledger -->
-<div class="container px-0 mt-2">
-    <div class="card shadow-sm">
+@helper ChartCard(string title, string icon, string help, string canvasId, string downloadId, string startId, string endId, string runId)
+{
+    <div class="card chart-card h-100">
+        <div class="card-header">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid @icon text-primary"></i>
+                <h2 class="card-title">@title</h2>
+            </div>
+            <div class="d-flex">
+                <button type="button" class="btn-icon" data-bs-toggle="tooltip" title="@help"><i class="fa-regular fa-circle-question"></i></button>
+                <button type="button" class="btn-icon" id="@downloadId" data-bs-toggle="tooltip" title="Download as image"><i class="fa-solid fa-download"></i></button>
+                <button type="button" class="btn-icon expand-chart" data-chart="@canvasId" data-bs-toggle="tooltip" title="Expand"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+            </div>
+        </div>
         <div class="card-body">
-            <h5 class="card-title text-center mb-3">Options</h5>
-            <ul class="list-group">
-                <li class="list-group-item">
-                    <a href="@Url.Action("Exercises", "Ledger")" class="text-decoration-none"><i class="fa-regular fa-clipboard"></i> View your Exercises</a>
-                </li>
-                <li class="list-group-item">
-                    <a href="@Url.Action("Sessions", "Ledger")" class="text-decoration-none"><i class="fa-solid fa-dumbbell"></i> View your Sessions</a>
-                </li>
-                <li class="list-group-item">
-                    <a href="@Url.Action("OneRepMax", "Ledger")" class="text-decoration-none"><i class="fa-solid fa-calculator"></i> View your One Rep Maxes</a>
-                </li>
-            </ul>
+            <div class="chart-wrap">
+                <canvas id="@canvasId"></canvas>
+                <div class="chart-empty">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <div class="chart-empty-text">No data yet.</div>
+                </div>
+            </div>
         </div>
+        <div class="card-footer">
+            <div class="chart-filters">
+                <div class="form-group">
+                    <label for="@startId" class="form-label">From</label>
+                    <input type="date" id="@startId" class="form-control form-control-sm">
+                </div>
+                <div class="form-group">
+                    <label for="@endId" class="form-label">To</label>
+                    <input type="date" id="@endId" class="form-control form-control-sm">
+                </div>
+                <button type="button" id="@runId" class="btn btn-primary btn-sm px-3">Apply</button>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-12 col-lg-6 col-xxl-4">
+        @ChartCard("Sessions per exercise", "fa-chart-pie", "How many sessions you have logged for each exercise.",
+            "exercisesPieChart", "downloadExercisesPieChart", "startDate", "endDate", "runReportExercises")
+    </div>
+    <div class="col-12 col-lg-6 col-xxl-4">
+        @ChartCard("Volume progress", "fa-arrow-trend-up", "Change in total session volume for each exercise, as a percentage, over the selected period.",
+            "sessionsLineChart", "downloadSessionsLineChart", "startDate2", "endDate2", "runReportSessions")
+    </div>
+    <div class="col-12 col-xxl-4">
+        @ChartCard("Sets per exercise", "fa-chart-column", "The total number of sets you have logged for each exercise.",
+            "setsLineChart", "downloadSetsBarChart", "startDate3", "endDate3", "runReportSets")
     </div>
 </div>
 
-<div class="container px-0 mt-3">
-    <div>
-        <div class="row">
-            <!-- Exercises Pie Chart Card -->
-            <div class="col-12 col-md-4 pb-3">
-                <div class="card shadow-lg rounded-4 border-0">
-                    <div class="card-header bg-primary text-white text-center fw-bold">
-                        Exercises Pie Chart
-                    </div>
-                    <div class="card-body d-flex justify-content-center">
-                        <canvas id="exercisesPieChart"></canvas>
-                    </div>
-                    <button class="btn btn-light" id="downloadExercisesPieChart"><a><i class="fa-solid fa-download text-primary"></i></a> Download Image</button>
-                    <button class="btn btn-light expand-chart" data-bs-toggle="modal" data-bs-target="#chartModal" data-chart="exercisesPieChart"><i class="fa-solid fa-maximize text-primary"></i> Expand</button>
-                    <div class="card-footer bg-light rounded-bottom-4">
-                        <div class="mb-3">
-                            <label for="startDate" class="fw-semibold">Start Date:</label>
-                            <input type="date" id="startDate" class="form-control">
-                        </div>
-                        <div class="mb-3">
-                            <label for="endDate" class="fw-semibold">End Date:</label>
-                            <input type="date" id="endDate" class="form-control">
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <button id="runReportExercises" class="btn btn-primary px-4">Run Report</button>
-                            <button class="btn btn-outline-secondary p-2" data-bs-toggle="collapse" data-bs-target="#collapseExercisesProgressBarchart" aria-expanded="false">
-                                <i class="fa-solid fa-question fa-xs"></i>
-                            </button>
-                        </div>
-                        <div class="collapse mt-3" id="collapseExercisesProgressBarchart">
-                            <div class="card card-body bg-white shadow-sm border-0">
-                                This graph shows you how many sessions per exercise you have entered.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-
-            <!-- Sessions Line Chart Card-->
-            <div class="col-12 col-md-4 pb-3">
-                <div class="card shadow-lg rounded-4 border-0">
-                    <div class="card-header bg-primary text-white text-center fw-bold">
-                        Sessions Line Chart
-                    </div>
-                    <div class="card-body d-flex justify-content-center">
-                        <canvas id="sessionsLineChart"></canvas>
-                    </div>
-                    <button class="btn btn-light" id="downloadSessionsLineChart"><a><i class="fa-solid fa-download text-primary"></i></a> Download Image</button>
-                    <button class="btn btn-light expand-chart" data-bs-toggle="modal" data-bs-target="#chartModal" data-chart="sessionsLineChart"><i class="fa-solid fa-maximize text-primary"></i> Expand</button>
-                    <div class="card-footer bg-light rounded-bottom-4">
-                        <div class="mb-3">
-                            <label for="startDate2" class="fw-semibold">Start Date:</label>
-                            <input type="date" id="startDate2" class="form-control">
-                        </div>
-                        <div class="mb-3">
-                            <label for="endDate2" class="fw-semibold">End Date:</label>
-                            <input type="date" id="endDate2" class="form-control">
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <button id="runReportSessions" class="btn btn-primary px-4">Run Report</button>
-                            <button class="btn btn-outline-secondary p-2" data-bs-toggle="collapse" data-bs-target="#collapseSessionsProgressBarchart" aria-expanded="false">
-                                <i class="fa-solid fa-question fa-xs"></i>
-                            </button>
-                        </div>
-                        <div class="collapse mt-3" id="collapseSessionsProgressBarchart">
-                            <div class="card card-body bg-white shadow-sm border-0">
-                                This graph shows you the total session volume progress as a % per exercise.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-
-            <!-- Sets Bar Chart Card-->
-            <div class="col-12 col-md-4">
-                <div class="card shadow-lg rounded-4 border-0">
-                    <div class="card-header bg-primary text-white text-center fw-bold">
-                        Sets Bar Chart
-                    </div>
-                    <div class="card-body d-flex justify-content-center">
-                        <canvas id="setsLineChart"></canvas>
-                    </div>
-                    <button class="btn btn-light" id="downloadSetsBarChart"><a><i class="fa-solid fa-download text-primary"></i></a> Download Image</button>
-                    <button class="btn btn-light expand-chart" data-bs-toggle="modal" data-bs-target="#chartModal" data-chart="setsLineChart"><i class="fa-solid fa-maximize text-primary"></i> Expand</button>
-                    <div class="card-footer bg-light rounded-bottom-4">
-                        <div class="mb-3">
-                            <label for="startDate3" class="fw-semibold">Start Date:</label>
-                            <input type="date" id="startDate3" class="form-control">
-                        </div>
-                        <div class="mb-3">
-                            <label for="endDate3" class="fw-semibold">End Date:</label>
-                            <input type="date" id="endDate3" class="form-control">
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <button id="runReportSets" class="btn btn-primary px-4">Run Report</button>
-                            <button class="btn btn-outline-secondary p-2" data-bs-toggle="collapse" data-bs-target="#collapseSetsProgressBarchart" aria-expanded="false">
-                                <i class="fa-solid fa-question fa-xs"></i>
-                            </button>
-                        </div>
-                        <div class="collapse mt-3" id="collapseSetsProgressBarchart">
-                            <div class="card card-body bg-white shadow-sm border-0">
-                                This graph shows you the total sets per exercise.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</div>
-
-<!-- Bootstrap Modal -->
+<!-- Expanded chart -->
 <div class="modal fade" id="chartModal" tabindex="-1" aria-labelledby="chartModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content shadow-lg rounded-4 border-0">
-            <!-- Modal Header -->
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold" id="chartModalLabel">Expanded Chart</h5>
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="chartModalLabel">Chart</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-
-            <!-- Modal Body -->
-            <div class="modal-body text-center">
-                <canvas id="expandedChart"></canvas>
+            <div class="modal-body">
+                <div class="chart-wrap"><canvas id="expandedChart"></canvas></div>
             </div>
         </div>
     </div>
 </div>
 
-
-
-<!-- store URL for get exercises LedgerControlerr method -->
-<div id="chartDataUrl" data-url="@Url.Action("GetExercisesPiechart", "Ledger")" style="display:none;"></div>
-<div id="sessionDataUrl" data-url="@Url.Action("GetSessionsLinechart", "Ledger")" style="display:none;"></div>
-<div id="setsDataUrl" data-url="@Url.Action("GetSetsBarchart", "Ledger")" style="display:none;"></div>
+<div id="chartDataUrl" data-url="@Url.Action("GetExercisesPiechart", "Ledger")" hidden></div>
+<div id="sessionDataUrl" data-url="@Url.Action("GetSessionsLinechart", "Ledger")" hidden></div>
+<div id="setsDataUrl" data-url="@Url.Action("GetSetsBarchart", "Ledger")" hidden></div>

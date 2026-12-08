@@ -33,7 +33,7 @@ namespace GymLedger.Domains.Account.Commands
             }
 
             // password validation
-            if (View.Password.Count() < 7)
+            if (View.Password.Length < 8)
             {
                 throw new Exception("Password must have at least 8 characters");
             }

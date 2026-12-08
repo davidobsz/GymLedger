@@ -402,11 +402,17 @@ namespace GymLedger.Web.Controllers
                 var handler = LedgerFactory.GetUniqueExerciseQueryHandler(new GetUniqueExerciseQuery(this.HttpContext, uniqueId));
                 var response = handler.Get();
 
+                if (response == null)
+                {
+                    return RedirectToAction("Exercises");
+                }
+
                 return View(response);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return View();
+                // Unknown exercise, or one that belongs to someone else: back to the list rather than an error page
+                return RedirectToAction("Exercises");
             }
         }
 

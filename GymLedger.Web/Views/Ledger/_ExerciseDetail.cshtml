@@ -1,52 +1,48 @@
 ﻿@model GymLedger.Views.Areas.Ledger.ExerciseDetailView
 
 <div class="modal fade" id="exerciseModal" tabindex="-1" aria-labelledby="exerciseModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content shadow-lg rounded-4 border-0">
-            <!-- Modal Header -->
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold" id="exerciseModalLabel">Exercise Details</h5>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-header-icon"><i class="fa-solid fa-list-check"></i></span>
+                <div class="me-auto">
+                    <h5 class="modal-title" id="exerciseModalLabel">@Model.Name</h5>
+                    @if (Model.DateAdded.HasValue)
+                    {
+                        <div class="modal-subtitle">Added on @Model.DateAdded.Value.ToString("d MMMM yyyy")</div>
+                    }
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <!-- Modal Body -->
             <div class="modal-body">
-                <p class="text-muted mb-3">You are able to edit the exercise below.</p>
-
-                @using (Html.BeginForm("EditExercise", "Ledger", FormMethod.Post, new { @class = "needs-validation", role = "form", id = "editExerciseForm", novalidate = "novalidate" }))
+                @using (Html.BeginForm("EditExercise", "Ledger", FormMethod.Post, new { role = "form", id = "editExerciseForm", novalidate = "novalidate" }))
                 {
                     @Html.HiddenFor(m => m.UniqueId)
-                    <div class="mb-3">
-                        @Html.LabelFor(m => m.Name, new { @class = "form-label fw-semibold" })
-                        @Html.TextBoxFor(m => m.Name, new { @class = "form-control" })
-                        @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger small" })
-                    </div>
-
-                    <p class="text-muted">Date Added: @Model.DateAdded</p>
-
-                    <div class="modal-footer px-0 mx-0">
-                        <a href="@Url.Action("ExerciseDetails", "Ledger", new { uniqueId = Model.UniqueId })" class="btn btn-primary me-auto">
-                            <i class="fa-solid fa-arrow-right">
-                            </i> Go to Exercise
-                        </a>
-                        <button type = "submit" class="btn btn-success px-4">
-                            <i class="fa-solid fa-check"></i> Save Changes 
-                        </button>
-                    </div>
+                    <label for="Name" class="form-label">Exercise name</label>
+                    @Html.TextBoxFor(m => m.Name, new { @class = "form-control", required = "required", maxlength = "100", autocomplete = "off" })
+                    @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger small" })
                 }
-        </div>
 
-        <!-- Delete Exercise -->
-        @using (Html.BeginForm("DeleteExercise", "Ledger", FormMethod.Post, new { id = "deleteExerciseForm" }))
-                    {
-            @Html.HiddenFor(m => m.UniqueId)
-            <div class="modal-footer">
-                <button type="submit" class="btn btn-danger">
-                    <i class="fa-solid fa-trash fa-lg"></i> Delete Exercise
-                </button>
+                <a href="@Url.Action("ExerciseDetails", "Ledger", new { uniqueId = Model.UniqueId })" class="btn btn-light w-100 mt-3">
+                    <i class="fa-solid fa-chart-line me-1 text-primary"></i> View progress for this exercise
+                </a>
+
+                @using (Html.BeginForm("DeleteExercise", "Ledger", FormMethod.Post, new { id = "deleteExerciseForm" }))
+                {
+                    @Html.HiddenFor(m => m.UniqueId, new { id = "deleteExerciseUniqueId" })
+                }
             </div>
-}
+
+            <div class="modal-footer justify-content-between">
+                <button type="submit" form="deleteExerciseForm" class="btn btn-outline-danger">
+                    <i class="fa-solid fa-trash-can me-1"></i> Delete
+                </button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="editExerciseForm" class="btn btn-primary px-4">Save changes</button>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
-</div>
-

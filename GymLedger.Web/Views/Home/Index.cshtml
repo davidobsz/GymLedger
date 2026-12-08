@@ -1,41 +1,126 @@
 ﻿@{
-    ViewBag.Title = "Home";
+    ViewBag.Title = "Welcome back, " + User.Identity.Name;
+    ViewBag.Subtitle = "Here's an overview of your training.";
 }
 
-<main>
-    <div class="card p-5">
-        <section class="row" aria-labelledby="Title">
-            <h2 id="title">Gym Ledger</h2>
-            <p>Gym Ledger is an app that allows you to track every aspect of your weight training within the gym.</p>
-            <p>
-                Gym ledger has two main pieces of functionality:
-                <br />Exercises: Exercises are just named exercises.<br />E.g. Bench Press, Lat Pulldown, Squats etc. This allows you to enter your own exercises to track instead of having to select from a preconfigured dropdown list.
-                <br /><br />Sessions: Sessions are the sessions for that exercise. A session consists of Sets, reps and weight. A session allows you to track a specific session for an exercise.<br />For example: You walk into the gym and you want to train chest and triceps. In this case you will have multiple sessions. 1 for Bench Press (x amount of sets, each set has a weight that you used and the reps that you did), 1 for perhaps incline bench etc.
-            </p>
-            <p>This selection of your own exercises and sessions per exercise allows for you to easily and accurately view your progress over a specific amount of time that you can change and amend based on your needs.</p>
-        </section>
-        <br />
-        <div class="row">
-            <section class="col-md-4" aria-labelledby="gettingStartedTitle">
-                <h4 id="gettingStartedTitle">About</h4>
-                <p>
-                    Gym Ledger provides you with several different functionality relating to tracking your progress in the Gym. The first thing you need to do is to register an account.<br />
-                    Gym Ledger was created as a hobby project by Dawid Obszanski and continues to be updated regularly.<br />
-                    Gym Ledger was created by a gym goer, for experienced gym goers, beginners, intermediates or the curious individuals who roam among us.
-                    <br />
-                    This application started as a hobby for the simple reason of being able to reasonably, easily and simply track progress via various metrics.<br />
-                    It was also made because the solo developer wanted to play around with code and experiment making something he wanted to use himself :).
-                </p>
-            </section>
-            <section class="col-md-4" aria-labelledby="librariesTitle">
-                <h4 id="librariesTitle">Exercises</h4>
-                <p>Once logged in you can add an exercise that will be linked to your account, from within the exercises table when clicking on the exercise you want to view you can click "go to exercise". Here you will see all of your progress for this specific exercise</p>
-            </section>
-            <section class="col-md-4" aria-labelledby="hostingTitle">
-                <h4 id="hostingTitle">Gym Sessions</h4>
-                <p>You can easily add session data by going into the sessions section and simply adding a session using the + above the table of sessions.</p>
-            </section>
+@section actions {
+    <button type="button" class="btn btn-light" id="addExercise"><i class="fa-solid fa-plus me-1"></i> Add exercise</button>
+    <button type="button" class="btn btn-primary" id="addSession"><i class="fa-solid fa-dumbbell me-1"></i> Log a session</button>
+}
+
+<div id="dashboard"
+     data-exercises-url="@Url.Action("GetExercises", "Ledger")"
+     data-sessions-url="@Url.Action("GetSessions", "Ledger")"
+     data-exercise-url="@Url.Action("ExerciseDetails", "Ledger")">
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="card card-body stat-card">
+                <span class="stat-icon blue"><i class="fa-solid fa-list-check"></i></span>
+                <div>
+                    <div class="stat-label">Exercises</div>
+                    <div class="stat-value" id="statExercises">–</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card card-body stat-card">
+                <span class="stat-icon green"><i class="fa-solid fa-dumbbell"></i></span>
+                <div>
+                    <div class="stat-label">Sessions</div>
+                    <div class="stat-value" id="statSessions">–</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card card-body stat-card">
+                <span class="stat-icon amber"><i class="fa-solid fa-calendar-week"></i></span>
+                <div>
+                    <div class="stat-label">Last 7 days</div>
+                    <div class="stat-value" id="statWeek">–</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card card-body stat-card">
+                <span class="stat-icon purple"><i class="fa-solid fa-weight-hanging"></i></span>
+                <div>
+                    <div class="stat-label">Volume lifted</div>
+                    <div class="stat-value" id="statVolume">–</div>
+                </div>
+            </div>
         </div>
     </div>
-  
-</main>
+
+    <div class="row g-4">
+        <!-- Recent sessions -->
+        <div class="col-12 col-lg-8">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="card-title">Recent sessions</h2>
+                        <div class="card-subtitle">Click a session to edit it.</div>
+                    </div>
+                    <a class="btn btn-light btn-sm" href="@Url.Action("Sessions", "Ledger")">View all</a>
+                </div>
+                <div class="list-group list-group-flush gl-list" id="recentSessions">
+                    <div class="list-group-item text-center text-muted py-4">
+                        <span class="spinner-border spinner-border-sm me-2"></span> Loading…
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Side column -->
+        <div class="col-12 col-lg-4 d-flex flex-column gap-4">
+            <div class="card d-none" id="gettingStarted">
+                <div class="card-header">
+                    <h2 class="card-title">Getting started</h2>
+                    <div class="card-subtitle">Three steps to your first progress chart.</div>
+                </div>
+                <div class="card-body pt-2 pb-2">
+                    <ol class="gl-steps">
+                        <li id="stepExercise">
+                            <span class="gl-step-dot">1</span>
+                            <div>
+                                <div class="gl-step-title fw-semibold">Add an exercise</div>
+                                <div class="small text-muted">The lifts you train, like Bench Press or Squat.</div>
+                            </div>
+                        </li>
+                        <li id="stepSession">
+                            <span class="gl-step-dot">2</span>
+                            <div>
+                                <div class="gl-step-title fw-semibold">Log a session</div>
+                                <div class="small text-muted">Record the weight and reps for every set.</div>
+                            </div>
+                        </li>
+                        <li id="stepProgress">
+                            <span class="gl-step-dot">3</span>
+                            <div>
+                                <div class="gl-step-title fw-semibold">Log another session</div>
+                                <div class="small text-muted">Two sessions of an exercise unlock its progress charts.</div>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Most trained</h2>
+                    <div class="card-subtitle">Jump straight to an exercise's progress.</div>
+                </div>
+                <div class="list-group list-group-flush gl-list" id="topExercises">
+                    <div class="list-group-item text-center text-muted py-4">
+                        <span class="spinner-border spinner-border-sm me-2"></span> Loading…
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="sessionTableContainer" data-url="@Url.Action("GetSessionDetails", "Ledger")"></div>
+<div id="addSessionContainer" data-url="@Url.Action("AddSessionPartial", "Ledger")"></div>
+<div id="addExerciseContainer" data-url="@Url.Action("AddExercisePartial", "Ledger")"></div>

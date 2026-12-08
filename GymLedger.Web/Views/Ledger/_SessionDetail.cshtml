@@ -1,111 +1,97 @@
 ﻿@model GymLedger.Views.Areas.Ledger.SessionDetailView
 
 <div class="modal fade" id="sessionDetailModal" tabindex="-1" aria-labelledby="sessionDetailModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content shadow-lg rounded-4 border-0">
-            <!-- Modal Header -->
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold" id="sessionDetailModalLabel">Session Details</h5>
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-header-icon"><i class="fa-solid fa-dumbbell"></i></span>
+                <div class="me-auto">
+                    <h5 class="modal-title" id="sessionDetailModalLabel">@Model.Exercise</h5>
+                    <div class="modal-subtitle">
+                        Session on @(Model.Date.HasValue ? Model.Date.Value.ToString("dddd d MMMM yyyy") : "an unknown date")
+                    </div>
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <!-- Modal Body -->
             <div class="modal-body">
-                <p class="text-muted mb-3">You can edit the exercise details below.</p>
-
-                @using (Html.BeginForm("EditSession", "Ledger", FormMethod.Post, new { @class = "needs-validation", role = "form", id = "editSessionForm", novalidate = "novalidate" }))
+                @using (Html.BeginForm("EditSession", "Ledger", FormMethod.Post, new { role = "form", id = "editSessionForm", novalidate = "novalidate" }))
                 {
                     @Html.HiddenFor(m => m.UniqueId)
 
-                    <!-- Exercise Name -->
-                    <div class="mb-3">
-                        @Html.LabelFor(m => m.Exercise, new { @class = "form-label fw-semibold" })
-                        @Html.TextBoxFor(m => m.Exercise, new { @class = "form-control" })
-                        @Html.ValidationMessageFor(m => m.Exercise, "", new { @class = "text-danger small" })
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-7">
+                            <label for="Exercise" class="form-label">Exercise</label>
+                            @Html.TextBoxFor(m => m.Exercise, new { @class = "form-control", required = "required" })
+                        </div>
+                        <div class="col-md-5">
+                            <label for="Date" class="form-label">Date</label>
+                            @Html.TextBoxFor(m => m.Date, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", required = "required" })
+                        </div>
                     </div>
 
-                    <!-- Date Picker -->
-                    <div class="mb-3">
-                        @Html.LabelFor(m => m.Date, new { @class = "form-label fw-semibold" })
-                        @Html.TextBoxFor(m => m.Date, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
-                        @Html.ValidationMessageFor(m => m.Date, "", new { @class = "text-danger small" })
-                    </div>
-
-                    <hr />
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h6 class="fw-bold mb-0">Sets</h6>
-                        <button type="button" class="btn btn-outline-primary btn-sm add-set" data-target="#editSetsContainer" data-template="#edit-set-template">
-                            <i class="fa-solid fa-plus"></i> Add set
-                        </button>
+                        <h6 class="fw-semibold mb-0">Sets</h6>
+                        <span class="sets-summary" id="editSetsSummary"></span>
                     </div>
-                    <div id="editSetsContainer" class="sets-container">
+
+                    <div class="row g-2 sets-header px-2 mb-1">
+                        <div class="col-3">Set</div>
+                        <div class="col-4">Weight (kg)</div>
+                        <div class="col-3">Reps</div>
+                        <div class="col-2"></div>
+                    </div>
+
+                    <div id="editSetsContainer" class="sets-container" data-summary="#editSetsSummary">
                         @for (int i = 0; i < Model.Sets.Count; i++)
                         {
-                            <div class="set-entry border rounded p-3 mb-3 bg-light position-relative">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <label class="form-label fw-semibold">Set #</label>
-                                        <input type="number" min="1" class="form-control" name="Sets[@i].SetNumber" value="@Model.Sets[i].SetNumber" required />
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label fw-semibold">Reps</label>
-                                        <input type="number" min="0" class="form-control" name="Sets[@i].Reps" value="@Model.Sets[i].Reps" required />
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label fw-semibold">Weight</label>
-                                        <input type="number" min="0" class="form-control" name="Sets[@i].Weight" value="@Model.Sets[i].Weight" required />
-                                    </div>
+                            <div class="set-entry">
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-3"><input type="number" min="1" class="form-control" name="Sets[@i].SetNumber" value="@Model.Sets[i].SetNumber" aria-label="Set number" required /></div>
+                                    <div class="col-4"><input type="number" min="0" class="form-control" name="Sets[@i].Weight" value="@Model.Sets[i].Weight" aria-label="Weight in kg" required /></div>
+                                    <div class="col-3"><input type="number" min="0" class="form-control" name="Sets[@i].Reps" value="@Model.Sets[i].Reps" aria-label="Reps" required /></div>
+                                    <div class="col-2"><button type="button" class="btn btn-light remove-set" title="Remove set" aria-label="Remove set"><i class="fa-solid fa-xmark"></i></button></div>
                                 </div>
-                                <button type="button" class="btn btn-outline-danger btn-sm position-absolute top-0 end-0 m-2 remove-set" title="Remove set" aria-label="Remove set">
-                                    <i class="fa-solid fa-xmark"></i>
-                                </button>
                             </div>
                         }
                     </div>
 
+                    <button type="button" class="btn btn-outline-primary btn-sm add-set mt-1" data-target="#editSetsContainer" data-template="#edit-set-template">
+                        <i class="fa-solid fa-plus me-1"></i> Add set
+                    </button>
+
                     <template id="edit-set-template">
-                        <div class="set-entry border rounded p-3 mb-3 bg-light position-relative">
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <label class="form-label fw-semibold">Set #</label>
-                                    <input type="number" min="1" class="form-control set-number" name="Sets[0].SetNumber" required />
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label fw-semibold">Reps</label>
-                                    <input type="number" min="0" class="form-control" name="Sets[0].Reps" required />
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label fw-semibold">Weight</label>
-                                    <input type="number" min="0" class="form-control" name="Sets[0].Weight" required />
-                                </div>
+                        <div class="set-entry">
+                            <div class="row g-2 align-items-center">
+                                <div class="col-3"><input type="number" min="1" class="form-control" name="Sets[0].SetNumber" aria-label="Set number" required /></div>
+                                <div class="col-4"><input type="number" min="0" class="form-control" name="Sets[0].Weight" aria-label="Weight in kg" placeholder="0" required /></div>
+                                <div class="col-3"><input type="number" min="0" class="form-control" name="Sets[0].Reps" aria-label="Reps" placeholder="0" required /></div>
+                                <div class="col-2"><button type="button" class="btn btn-light remove-set" title="Remove set" aria-label="Remove set"><i class="fa-solid fa-xmark"></i></button></div>
                             </div>
-                            <button type="button" class="btn btn-outline-danger btn-sm position-absolute top-0 end-0 m-2 remove-set" title="Remove set" aria-label="Remove set">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
                         </div>
                     </template>
 
-                    <p class="text-muted">Date Added: @Model.DateAdded</p>
+                    if (Model.DateAdded.HasValue)
+                    {
+                        <p class="text-muted small mt-4 mb-0">Logged on @Model.DateAdded.Value.ToString("d MMMM yyyy")</p>
+                    }
+                }
 
-                    <div class="text-end mt-3">
-                        <button type="submit" class="btn btn-success px-4">
-                            <i class="fa-solid fa-check"></i> Save Changes
-                        </button>
-                    </div>
+                @using (Html.BeginForm("DeleteSession", "Ledger", FormMethod.Post, new { id = "deleteSessionForm" }))
+                {
+                    @Html.HiddenFor(m => m.UniqueId, new { id = "deleteSessionUniqueId" })
                 }
             </div>
 
-            <!-- Delete Button -->
-            <div class="modal-footer d-flex justify-content-right">
-                @using (Html.BeginForm("DeleteSession", "Ledger", FormMethod.Post, new { id = "deleteSessionForm" }))
-                {
-                    @Html.HiddenFor(m => m.UniqueId)
-                    <button type="submit" class="btn btn-danger">
-                        <i class="fa-solid fa-trash fa-lg"></i> Delete Session
-                    </button>
-                }
+            <div class="modal-footer justify-content-between">
+                <button type="submit" form="deleteSessionForm" class="btn btn-outline-danger">
+                    <i class="fa-solid fa-trash-can me-1"></i> Delete
+                </button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="editSessionForm" class="btn btn-primary px-4">Save changes</button>
+                </div>
             </div>
         </div>
     </div>
 </div>
-

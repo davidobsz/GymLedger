@@ -1,109 +1,97 @@
 ﻿@model GymLedger.Views.Areas.Ledger.CalculateOneRepMaxView
 @{
-    ViewBag.Title = "One Rep Maxes";
+    ViewBag.Title = "One rep maxes";
+    ViewBag.Subtitle = "Record the heaviest single you have lifted, or estimate it from a set.";
 }
-<div class="container px-0 mt-2">
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <h5 class="card-title text-center mb-3">Options</h5>
-            <ul class="list-group">
-                <li class="list-group-item">
-                    <a href="@Url.Action("Exercises", "Ledger")" class="text-decoration-none"><i class="fa-regular fa-clipboard"></i> View your Exercises</a>
-                </li>
-                <li class="list-group-item">
-                    <a href="@Url.Action("Sessions", "Ledger")" class="text-decoration-none"><i class="fa-solid fa-dumbbell"></i> View your Sessions</a>
-                </li>
-            </ul>
-        </div>
-    </div>
-</div>
 
-<div class="container px-0 mt-2">
-    <div class="card shadow-sm">
-        <div class="card-body p-3">
-            <h5 class="card-title text-center mb-3">Calculate One Rep Max</h5>
+@section actions {
+    <button type="button" class="btn btn-primary" id="addOneRepMax">
+        <i class="fa-solid fa-plus me-1"></i> Record a one rep max
+    </button>
+}
 
-            <p class="text-muted mb-3">Calculate your one rep max using the form below.</p>
-
-            @using (Html.BeginForm("CalculateOneRepMax", "Ledger", FormMethod.Post, new { @class = "needs-validation", role = "form", id = "calculateOneRepMaxForm", novalidate = "novalidate" }))
-            {
-                @Html.AntiForgeryToken()
-                <div class="mb-3">
-                    @Html.LabelFor(m => m.Weight, new { @class = "form-label fw-semibold" })
-                    @Html.TextBoxFor(m => m.Weight, new { @class = "form-control" })
-                    @Html.ValidationMessageFor(m => m.Weight, "", new { @class = "text-danger small" })
+<div class="row g-4">
+    <div class="col-12 col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-calculator text-primary"></i>
+                    <h2 class="card-title">1RM calculator</h2>
                 </div>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-3">Enter a weight and how many reps you did with it to estimate your one rep max.</p>
 
-                <div class="mb-3">
-                    @Html.LabelFor(m => m.Reps, new { @class = "form-label fw-semibold" })
-                    @Html.TextBoxFor(m => m.Reps, new { @class = "form-control" })
-                    @Html.ValidationMessageFor(m => m.Reps, "", new { @class = "text-danger small" })
-                </div>
+                @using (Html.BeginForm("CalculateOneRepMax", "Ledger", FormMethod.Post, new { role = "form", id = "calculateOneRepMaxForm", novalidate = "novalidate" }))
+                {
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label for="calcWeight" class="form-label">Weight</label>
+                            <div class="input-group">
+                                <input type="number" id="calcWeight" name="Weight" class="form-control" min="1" step="1" placeholder="100" required />
+                                <span class="input-group-text">kg</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <label for="calcReps" class="form-label">Reps</label>
+                            <input type="number" id="calcReps" name="Reps" class="form-control" min="1" step="1" placeholder="5" required />
+                        </div>
+                    </div>
 
-                <div id="oneRepMaxResult">
+                    <div id="oneRepMaxResult"></div>
 
-                </div>
-
-                <div class="text-end mt-3">
-                    <button type="submit" class="btn btn-success px-4">
-                        <i class="fa-solid fa-check"></i> Submit
+                    <button type="submit" class="btn btn-primary w-100 mt-3">
+                        <i class="fa-solid fa-calculator me-1"></i> Calculate
                     </button>
-                </div>
-            }
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-8">
+        <div class="card gl-table-card">
+            <div class="card-body">
+                <table class="table table-clickable"
+                       id="OneRepMaxesTable"
+                       data-toggle="table"
+                       data-url="@Url.Action("GetOneRepMaxes", "Ledger")"
+                       data-pagination="true"
+                       data-search="true"
+                       data-toolbar-align="left"
+                       data-show-refresh="true"
+                       data-cache="false"
+                       data-show-columns="true"
+                       data-toolbar="#oneRepMaxToolbar"
+                       data-mobile-responsive="true"
+                       data-page-list="[10, 25, 50, 100, all]"
+                       data-side-pagination="client"
+                       data-sort-name="DateAsString"
+                       data-sort-order="desc"
+                       data-unique-id="UniqueId"
+                       data-empty-title="No one rep maxes yet"
+                       data-empty-text="Record a max whenever you test one to see your best lifts in one place."
+                       data-empty-icon="fa-trophy"
+                       data-empty-action="#addOneRepMax"
+                       data-empty-action-text="Record a one rep max">
+                    <thead>
+                        <tr>
+                            <th data-sortable="false" data-visible="false" data-field="UniqueId">UniqueId</th>
+                            <th data-sortable="true" data-field="DateAsString" data-formatter="glDateFormatter" data-sorter="glDateSorter">Date</th>
+                            <th data-sortable="true" data-field="Exercise" data-formatter="glExerciseNameFormatter">Exercise</th>
+                            <th data-sortable="true" data-field="Weight" data-formatter="glKgFormatter">Weight</th>
+                            <th data-sortable="true" data-field="DateAddedAsString" data-formatter="glDateFormatter" data-sorter="glDateSorter" data-visible="false">Logged on</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
 
-<div class="container px-0 mt-2">
-    <div class="card card-body">
-
-        <div class="row">
-            <table class="table bootTable"
-                   id="OneRepMaxesTable"
-                   data-toggle="table"
-                   data-url="@Url.Action("GetOneRepMaxes", "Ledger")"
-                   data-pagination="true"
-                   data-search="true"
-                   data-click-to-select="true"
-                   data-toolbar-align="left"
-                   data-show-refresh="true"
-                   data-cache="false"
-                   data-show-columns="true"
-                   data-toolbar="#sessionToolbar"
-                   data-mobile-responsive="true"
-                   data-page-list="[10, 25, 50, 100, all]"
-                   data-side-pagination="client"
-                   data-query-params="queryParams"
-                   @*           data-sort-name="DisplayOrder"*@
-                   data-sort-order="asc"
-                   data-unique-id="UniqueId">
-                <thead>
-                    <tr>
-                        <th data-sortable="false" data-visible="false" data-field="UniqueId">UniqueId</th>
-                        <th data-sortable="true" data-field="Exercise">Exercise</th>
-                        <th data-sortable="true" data-field="DateAsString">Date</th>
-                        <th data-sortable="true" data-field="Weight">Weight</th>
-                        <th data-sortable="true" data-field="DateAddedAsString">Date Added</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-        </div>
-    </div>
+<div id="oneRepMaxToolbar">
+    <button type="button" class="btn btn-light" id="downloadallOneRepMaxes"><i class="fa-solid fa-file-csv me-1 text-primary"></i> Export CSV</button>
 </div>
 
-<div id="sessionToolbar">
-    <button class="btn btn-light" id="addOneRepMax"><a><i class="fa-solid fa-plus fa-lg text-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Add a One Rep Max"></i></a></button>
-    <button class="btn btn-light" id="downloadallOneRepMaxes" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Download All One Rep Maxes as CSV"><a><i class="fa-solid fa-download text-primary"></i></a></button>
-</div>
-
-<div id="oneRepMaxTableContainer"
-     data-url="@Url.Action("GetOneRepMaxDetails", "Ledger")">
-</div>
-
-<div id="addOneRepMaxContainer"
-     data-url="@Url.Action("AddOneRepMaxPartial", "Ledger")">
-</div>
-
-@Html.Hidden("AddSessionUrl", Url.Action("AddOneRepMax", "Ledger"))
-
+<div id="oneRepMaxTableContainer" data-url="@Url.Action("GetOneRepMaxDetails", "Ledger")"></div>
+<div id="addOneRepMaxContainer" data-url="@Url.Action("AddOneRepMaxPartial", "Ledger")"></div>

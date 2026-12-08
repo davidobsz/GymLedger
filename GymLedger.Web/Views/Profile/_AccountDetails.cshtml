@@ -1,29 +1,47 @@
 ﻿@model GymLedger.Views.Profile.MyProfileView
 
 <div class="modal fade" id="modalModal" tabindex="-1" aria-labelledby="modalModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content shadow-lg rounded-4 border-0">
-
-            <!-- Modal Header -->
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold" id="modalModalLabel">Account Details</h5>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-header-icon"><i class="fa-solid fa-id-card"></i></span>
+                <div class="me-auto">
+                    <h5 class="modal-title" id="modalModalLabel">Account details</h5>
+                    <div class="modal-subtitle">Read only</div>
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <!-- Modal Body -->
             <div class="modal-body">
-                <p><b>Username:</b> @Model.Username</p>
-                <p><b>Date Added:</b> @Model.DateAdded</p>
+                <dl class="row mb-0">
+                    <dt class="col-5 text-muted fw-normal">Username</dt>
+                    <dd class="col-7 fw-semibold">@Model.Username</dd>
+                    <dt class="col-5 text-muted fw-normal">Member since</dt>
+                    <dd class="col-7">@(Model.DateAdded.HasValue ? Model.DateAdded.Value.ToString("d MMMM yyyy") : "—")</dd>
+                </dl>
 
-                <p><b>Previous 5 Logins:</b></p>
-                <ul>
-                    @foreach (var previousLogin in Model.PreviousLogins)
-                    {
-                        <li>@previousLogin.LoginDate</li>
-                    }
-                </ul>
+                <h6 class="fw-semibold mt-3 mb-2">Recent sign-ins</h6>
+                @if (Model.PreviousLogins == null || !Model.PreviousLogins.Any())
+                {
+                    <p class="text-muted small mb-0">No sign-ins recorded yet.</p>
+                }
+                else
+                {
+                    <ul class="list-group">
+                        @foreach (var previousLogin in Model.PreviousLogins.OrderByDescending(l => l.LoginDate))
+                        {
+                            <li class="list-group-item d-flex align-items-center gap-2 small">
+                                <i class="fa-solid fa-right-to-bracket text-muted"></i>
+                                @(previousLogin.LoginDate.HasValue ? previousLogin.LoginDate.Value.ToString("ddd d MMM yyyy, HH:mm") : "Unknown time")
+                            </li>
+                        }
+                    </ul>
+                }
             </div>
 
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
         </div>
     </div>
 </div>

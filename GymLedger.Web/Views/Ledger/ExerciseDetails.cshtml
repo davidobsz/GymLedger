@@ -1,208 +1,147 @@
 ﻿@model GymLedger.Views.Areas.Ledger.ExerciseDetailView
 
 @{
-    ViewBag.Title = $"{Model.Name} Exercise Details";
+    ViewBag.Title = Model.Name;
+    ViewBag.Subtitle = Model.DateAdded.HasValue
+        ? $"Your progress on this exercise. Tracking since {Model.DateAdded.Value:d MMMM yyyy}."
+        : "Your progress on this exercise.";
 }
 
-<div class="container px-0 mt-2">
-    <div class="card shadow-sm">
+@section breadcrumb {
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Exercises", "Ledger")">Exercises</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+        </ol>
+    </nav>
+}
+
+@section actions {
+    <button type="button" class="btn btn-primary" id="addSession" data-exercise="@Model.Name">
+        <i class="fa-solid fa-plus me-1"></i> Log a session
+    </button>
+}
+
+@helper ChartCard(string title, string icon, string help, string canvasId, string downloadId, string startId, string endId, string runId)
+{
+    <div class="card chart-card h-100">
+        <div class="card-header">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid @icon text-primary"></i>
+                <h2 class="card-title">@title</h2>
+            </div>
+            <div class="d-flex">
+                <button type="button" class="btn-icon" data-bs-toggle="tooltip" title="@help"><i class="fa-regular fa-circle-question"></i></button>
+                <button type="button" class="btn-icon" id="@downloadId" data-bs-toggle="tooltip" title="Download as image"><i class="fa-solid fa-download"></i></button>
+                <button type="button" class="btn-icon expand-chart" data-chart="@canvasId" data-bs-toggle="tooltip" title="Expand"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+            </div>
+        </div>
         <div class="card-body">
-            <h5 class="card-title text-center mb-3">Options</h5>
-            <ul class="list-group">
-                <li class="list-group-item">
-                    <a href="@Url.Action("Exercises", "Ledger")" class="text-decoration-none"><i class="fa-regular fa-clipboard"></i> View your Exercises</a>
-                </li>
-                <li class="list-group-item">
-                    <a href="@Url.Action("Sessions", "Ledger")" class="text-decoration-none"><i class="fa-solid fa-dumbbell"></i> View your Sessions</a>
-                </li>
-                <li class="list-group-item">
-                    <a href="@Url.Action("OneRepMax", "Ledger")" class="text-decoration-none"><i class="fa-solid fa-bars-progress"></i> View your One Rep Maxes</a>
-                </li>
-            </ul>
+            <div class="chart-wrap">
+                <canvas id="@canvasId"></canvas>
+                <div class="chart-empty">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <div class="chart-empty-text">No data yet.</div>
+                </div>
+            </div>
         </div>
+        <div class="card-footer">
+            <div class="chart-filters">
+                <div class="form-group">
+                    <label for="@startId" class="form-label">From</label>
+                    <input type="date" id="@startId" class="form-control form-control-sm">
+                </div>
+                <div class="form-group">
+                    <label for="@endId" class="form-label">To</label>
+                    <input type="date" id="@endId" class="form-control form-control-sm">
+                </div>
+                <button type="button" id="@runId" class="btn btn-primary btn-sm px-3">Apply</button>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-12 col-lg-6 col-xxl-4">
+        @ChartCard("Estimated one rep max", "fa-trophy", "Your predicted one rep max for each of your 10 most recent sessions of this exercise.",
+            "oneRepMaxChart", "downloadORMChart", "startDate5", "endDate5", "runReportOneRepMax")
+    </div>
+    <div class="col-12 col-lg-6 col-xxl-4">
+        @ChartCard("Volume per session", "fa-weight-hanging", "Total volume (weight × reps across every set) for each session.",
+            "volumePerSessionChart", "downloadVolumeChart", "startDateVolume", "endDateVolume", "runReportVolume")
+    </div>
+    <div class="col-12 col-xxl-4">
+        @ChartCard("Progress per set", "fa-chart-column", "How much stronger you got on each set number, as a percentage, over the selected period.",
+            "setsBarchartExercise", "downloadSetsProgressChart", "startDate4", "endDate4", "runReportSetsExercise")
     </div>
 </div>
-<div class="">
-    <div class="container mt-4">
-        <div class="row">
-            <!-- Sets Progress Bar Chart Card-->
-            <div class="col-12 col-md-4 pb-3 graph-container">
-                <div class="card shadow-lg rounded-4 border-0">
-                    <div class="card-header bg-primary text-white fw-bold">Sets Progress Bar Chart</div>
-                    <div class="card-body">
-                        <canvas id="setsBarchartExercise"></canvas>
-                    </div>
-                    <button class="btn btn-light" id="downloadSetsProgressChart"><i class="fa-solid fa-download text-primary"></i> Download Image</button>
-                    <button class="btn btn-light expand-chart" data-bs-toggle="modal" data-bs-target="#chartModal" data-chart="setsBarchartExercise"><i class="fa-solid fa-maximize text-primary"></i> Expand</button>
-                    <div class="card-footer">
-                        <div class="col-md-12 mb-3">
-                            <label for="startDate4" class="form-label">Start Date:</label>
-                            <input type="date" id="startDate4" class="form-control">
-                        </div>
-                        <div class="col-md-12 mb-3">
-                            <label for="endDate4" class="form-label">End Date:</label>
-                            <input type="date" id="endDate4" class="form-control">
-                        </div>
-                        <hr />
-                        <div class="d-flex justify-content-between">
-                            <!-- Run Report button on the left -->
-                            <button id="runReportSetsExercise" class="btn btn-primary">Run Report</button>
-                            <!-- Collapse button on the right -->
-                            <small class="btn btn-secondary" data-bs-toggle="collapse" data-bs-target="#collapseSetsProgressBarchart">
-                                <i class="fa-solid fa-question fa-xs"></i>
-                            </small>
-                        </div>
-                        <div class="collapse mt-2" id="collapseSetsProgressBarchart">
-                            <div class="card card-body">
-                                This graph shows you the difference of strength for this exercise per set as a % in the timeframe you have selected.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- One-Rep Max Progress Card-->
-            <div class="col-12 col-md-4 pb-3 graph-container">
-                <div class="card shadow-lg rounded-4 border-0">
-                    <div class="card-header bg-primary text-white fw-bold">One-Rep Max Progress</div>
-                    <div class="card-body">
-                        <canvas id="oneRepMaxChart"></canvas>
-                    </div>
-                    <button class="btn btn-light" id="downloadORMChart"><a><i class="fa-solid fa-download text-primary"></i></a> Download Image</button>
-                    <button class="btn btn-light expand-chart" data-bs-toggle="modal" data-bs-target="#chartModal" data-chart="oneRepMaxChart"><i class="fa-solid fa-maximize text-primary"></i> Expand</button>
-                    <div class="card-footer">
-                        <div class="col-md-12 mb-3">
-                            <label for="startDate5" class="form-label">Start Date:</label>
-                            <input type="date" id="startDate5" class="form-control">
-                        </div>
-                        <div class="col-md-12 mb-3">
-                            <label for="endDate5" class="form-label">End Date:</label>
-                            <input type="date" id="endDate5" class="form-control">
-                        </div>
-                        <hr />
-                        <div class="d-flex justify-content-between">
-                            <!-- Run Report button on the left -->
-                            <button id="runReportOneRepMax" class="btn btn-primary">Run Report</button>
-                            <!-- Collapse button on the right -->
-                            <small class="btn btn-secondary" data-bs-toggle="collapse" data-bs-target="#collapseOneRepMaxProgress" aria-expanded="false" aria-controls="collapseOneRepMaxProgress">
-                                <i class="fa-solid fa-question fa-xs"></i>
-                            </small>
-                        </div>
-                        <div class="collapse mt-2" id="collapseOneRepMaxProgress">
-                            <div class="card card-body">
-                                This graph shows you the predicted one-rep max per session for this specific exercise, taking the 10 most recent sessions.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Volume Per Session Card-->
-            <div class="col-12 col-md-4 pb-3 graph-container">
-                <div class="card shadow-lg rounded-4 border-0">
-                    <div class="card-header bg-primary text-white fw-bold">Volume Per Session</div>
-                    <div class="card-body">
-                        <canvas id="volumePerSessionChart"></canvas>
-                    </div>
-                    <button class="btn btn-light" id="downloadVolumeChart"><a><i class="fa-solid fa-download text-primary"></i></a> Download Image</button>
-                    <button class="btn btn-light expand-chart" data-bs-toggle="modal" data-bs-target="#chartModal" data-chart="volumePerSessionChart"><i class="fa-solid fa-maximize text-primary"></i> Expand</button>
-                    <div class="card-footer">
-                        <div class="col-md-12 mb-3">
-                            <label for="startDateVolume" class="form-label">Start Date:</label>
-                            <input type="date" id="startDateVolume" class="form-control">
-                        </div>
-                        <div class="col-md-12 mb-3">
-                            <label for="endDateVolume" class="form-label">End Date:</label>
-                            <input type="date" id="endDateVolume" class="form-control">
-                        </div>
-                        <hr />
-                        <div class="d-flex justify-content-between">
-                            <!-- Run Report button on the left -->
-                            <button id="runReportVolume" class="btn btn-primary">Run Report</button>
-                            <!-- Collapse button on the right -->
-                            <small class="btn btn-secondary" data-bs-toggle="collapse" data-bs-target="#collapseVolumePerSession" aria-expanded="false" aria-controls="collapseVolumePerSession">
-                                <i class="fa-solid fa-question fa-xs"></i>
-                            </small>
-                        </div>
-                        <div class="collapse mt-2" id="collapseVolumePerSession">
-                            <div class="card card-body">
-                                This graph shows you the total volume per session.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<div class="card gl-table-card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="card-title">Sessions</h2>
+            <div class="card-subtitle">Every session you have logged for @Model.Name. Click a row to edit it.</div>
         </div>
     </div>
-
-    <div class="card card-body">
-        <div class="container mt-4">
-            <table class="table bootTable"
-                   id="sessionTable"
-                   data-toggle="table"
-                   data-url="@Url.Action("GetSessions", "Ledger", new {uniqueId = Model.UniqueId})"
-                   data-pagination="true"
-                   data-search="true"
-                   data-click-to-select="true"
-                   data-toolbar-align="left"
-                   data-show-refresh="true"
-                   data-cache="false"
-                   data-show-columns="true"
-                   data-toolbar="#sessionToolbar"
-                   data-mobile-responsive="true"
-                   data-page-list="[10, 25, 50, 100, all]"
-                   data-side-pagination="client"
-                   data-query-params="queryParams"
-                   @*           data-sort-name="DisplayOrder"*@
-                   data-sort-order="asc"
-                   data-unique-id="UniqueId">
-                <thead>
-                    <tr>
-                        <th data-sortable="false" data-visible="false" data-field="UniqueId">UniqueId</th>
-                        <th data-sortable="true" data-field="Exercise">Exercise</th>
-                        <th data-sortable="true" data-field="DateAsString">Date</th>
-                        <th data-sortable="true" data-field="DateAddedAsString">Date Added</th>
-                        <th data-sortable="false" data-field="NumOfSets">Number of Sets</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-        </div>
+    <div class="card-body">
+        <table class="table table-clickable"
+               id="sessionTable"
+               data-toggle="table"
+               data-url="@Url.Action("GetSessions", "Ledger", new { uniqueId = Model.UniqueId })"
+               data-pagination="true"
+               data-search="true"
+               data-toolbar-align="left"
+               data-show-refresh="true"
+               data-cache="false"
+               data-show-columns="true"
+               data-toolbar="#sessionToolbar"
+               data-mobile-responsive="true"
+               data-page-list="[10, 25, 50, 100, all]"
+               data-side-pagination="client"
+               data-sort-name="DateAsString"
+               data-sort-order="desc"
+               data-unique-id="UniqueId"
+               data-empty-title="No sessions for this exercise yet"
+               data-empty-text="Log your first session to start tracking progress."
+               data-empty-icon="fa-dumbbell"
+               data-empty-action="#addSession"
+               data-empty-action-text="Log a session">
+            <thead>
+                <tr>
+                    <th data-sortable="false" data-visible="false" data-field="UniqueId">UniqueId</th>
+                    <th data-sortable="true" data-field="DateAsString" data-formatter="glDateFormatter" data-sorter="glDateSorter">Date</th>
+                    <th data-sortable="true" data-field="NumOfSets" data-formatter="glSetsFormatter">Sets</th>
+                    <th data-sortable="true" data-field="TopSet" data-formatter="glTopSetFormatter" data-sorter="glTopSetSorter">Top set</th>
+                    <th data-sortable="true" data-field="Volume" data-formatter="glVolumeFormatter" data-sorter="glVolumeSorter">Volume</th>
+                    <th data-sortable="true" data-field="DateAddedAsString" data-formatter="glDateFormatter" data-sorter="glDateSorter" data-visible="false">Logged on</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
     </div>
-
-    <div id="sessionToolbar">
-        <button class="btn btn-light" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Add a Session" id="addSession"><a><i class="fa-solid fa-plus fa-lg text-primary"></i></a></button>
-        <button class="btn btn-light" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Download Sessions as CSV" id="downloadSessions"><a><i class="fa-solid fa-download text-primary"></i></a></button>
-    </div>
-
-    <div id="sessionTableContainer"
-         data-url="@Url.Action("GetSessionDetails", "Ledger")">
-    </div>
-
-    <div id="addSessionContainer"
-         data-url="@Url.Action("AddSessionPartial", "Ledger")">
-    </div>
-
-    @Html.Hidden("AddSessionUrl", Url.Action("AddSession", "Ledger"))
-
-    <!-- store URL for get exercises LedgerControlerr method -->
-    <div id="setsBarchartDataUrlExercise" data-url="@Url.Action("GetExerciseSetsBarchart", "Ledger", new {uniqueId = Model.UniqueId})" style="display:none;"></div>
-    <div id="oneRepMaxDataUrlExercise" data-url="@Url.Action("GetOneRepMaxLineChart", "Ledger", new {uniqueId = Model.UniqueId})" style="display:none;"></div>
-    <div id="volumePerSessionDataUrlExercise" data-url="@Url.Action("GetVolumePerSession", "Ledger", new {uniqueId = Model.UniqueId})" style="display:none;"></div>
 </div>
 
-<!-- Bootstrap Modal -->
+<div id="sessionToolbar">
+    <button type="button" class="btn btn-light" id="downloadSessions"><i class="fa-solid fa-file-csv me-1 text-primary"></i> Export CSV</button>
+</div>
+
+<div id="sessionTableContainer" data-url="@Url.Action("GetSessionDetails", "Ledger")"></div>
+<div id="addSessionContainer" data-url="@Url.Action("AddSessionPartial", "Ledger")"></div>
+
+<div id="setsBarchartDataUrlExercise" data-url="@Url.Action("GetExerciseSetsBarchart", "Ledger", new { uniqueId = Model.UniqueId })" hidden></div>
+<div id="oneRepMaxDataUrlExercise" data-url="@Url.Action("GetOneRepMaxLineChart", "Ledger", new { uniqueId = Model.UniqueId })" hidden></div>
+<div id="volumePerSessionDataUrlExercise" data-url="@Url.Action("GetVolumePerSession", "Ledger", new { uniqueId = Model.UniqueId })" hidden></div>
+
+<!-- Expanded chart -->
 <div class="modal fade" id="chartModal" tabindex="-1" aria-labelledby="chartModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content shadow-lg rounded-4 border-0">
-            <!-- Modal Header -->
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold" id="chartModalLabel">Expanded Chart</h5>
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="chartModalLabel">Chart</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-
-            <!-- Modal Body -->
-            <div class="modal-body text-center">
-                <canvas id="expandedChart"></canvas>
+            <div class="modal-body">
+                <div class="chart-wrap"><canvas id="expandedChart"></canvas></div>
             </div>
         </div>
     </div>

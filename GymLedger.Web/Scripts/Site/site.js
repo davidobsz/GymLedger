@@ -3,12 +3,137 @@
  */
 
 // ---------------------------------------------------------------------------
-// Tables
+// bootstrap-table defaults: Font Awesome icons (Bootstrap Icons aren't loaded) and friendlier wording.
+// Runs before the tables auto-initialise on DOM ready.
 // ---------------------------------------------------------------------------
-$(function () {
-    if ($.fn.bootstrapTable) {
-        $(".bootstrap-table").bootstrapTable();
-    }
+if ($.fn.bootstrapTable) {
+    $.extend($.fn.bootstrapTable.defaults, {
+        iconsPrefix: 'fa-solid',
+        icons: {
+            paginationSwitchDown: 'fa-caret-down',
+            paginationSwitchUp: 'fa-caret-up',
+            refresh: 'fa-rotate-right',
+            toggleOff: 'fa-toggle-off',
+            toggleOn: 'fa-toggle-on',
+            columns: 'fa-table-columns',
+            detailOpen: 'fa-plus',
+            detailClose: 'fa-minus',
+            fullscreen: 'fa-expand',
+            search: 'fa-magnifying-glass',
+            clearSearch: 'fa-xmark'
+        },
+        buttonsClass: 'light',
+        formatSearch: function () { return 'Search…'; },
+        formatLoadingMessage: function () { return '<span class="spinner-border spinner-border-sm me-2"></span>Loading…'; }
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Dates: the server sends dates as "d/m/yyyy" strings (DateAsString / DateAddedAsString)
+// ---------------------------------------------------------------------------
+var GL_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function glParseDate(text) {
+    var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(text || '').trim());
+    return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
+}
+
+function glFormatDate(date) {
+    return date ? date.getDate() + ' ' + GL_MONTHS[date.getMonth()] + ' ' + date.getFullYear() : '';
+}
+
+function glSessionVolume(row) {
+    var total = 0;
+    $.each((row && row.Sets) || [], function (i, s) { total += (s.Weight || 0) * (s.Reps || 0); });
+    return total;
+}
+
+function glTopSet(row) {
+    var top = null;
+    $.each((row && row.Sets) || [], function (i, s) {
+        if (!top || s.Weight > top.Weight || (s.Weight === top.Weight && s.Reps > top.Reps)) top = s;
+    });
+    return top;
+}
+
+function glNumber(n) {
+    return Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 1 });
+}
+
+// ---------------------------------------------------------------------------
+// bootstrap-table formatters and sorters (referenced from data-formatter / data-sorter)
+// ---------------------------------------------------------------------------
+function glDateFormatter(value) {
+    var d = glParseDate(value);
+    return d ? glFormatDate(d) : (value || '');
+}
+
+function glDateSorter(a, b) {
+    var da = glParseDate(a), db = glParseDate(b);
+    return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
+}
+
+function glKgFormatter(value) {
+    return value == null || value === '' ? '' : glNumber(value) + ' kg';
+}
+
+function glSetsFormatter(value) {
+    return '<span class="gl-pill">' + (value || 0) + (value === 1 ? ' set' : ' sets') + '</span>';
+}
+
+function glVolumeFormatter(value, row) {
+    return glNumber(glSessionVolume(row)) + ' kg';
+}
+
+function glVolumeSorter(a, b, rowA, rowB) {
+    return glSessionVolume(rowA) - glSessionVolume(rowB);
+}
+
+function glTopSetFormatter(value, row) {
+    var top = glTopSet(row);
+    return top ? glNumber(top.Weight) + ' kg × ' + top.Reps : '<span class="text-muted">—</span>';
+}
+
+function glTopSetSorter(a, b, rowA, rowB) {
+    var ta = glTopSet(rowA) || { Weight: 0, Reps: 0 }, tb = glTopSet(rowB) || { Weight: 0, Reps: 0 };
+    return (ta.Weight - tb.Weight) || (ta.Reps - tb.Reps);
+}
+
+function glExerciseNameFormatter(value) {
+    return '<span class="fw-semibold">' + GL.escapeHtml(value) + '</span>';
+}
+
+function glExerciseActionsFormatter(value, row) {
+    var url = $('#exerciseTable').data('details-url');
+    return '<a class="btn btn-sm btn-light" href="' + url + '?uniqueId=' + encodeURIComponent(row.UniqueId) + '">' +
+        '<i class="fa-solid fa-chart-line me-1 text-primary"></i>View progress</a>';
+}
+
+// Friendly empty state when a table has no rows at all (searches keep the default "no matching records")
+$(document).on('post-body.bs.table', 'table[data-empty-title]', function () {
+    var $table = $(this);
+    var $cell = $table.find('tbody tr.no-records-found td');
+    if (!$cell.length) return;
+
+    var options = $table.bootstrapTable('getOptions');
+    if (options.searchText) return;
+
+    var action = $table.data('empty-action')
+        ? '<button type="button" class="btn btn-primary btn-sm mt-2" data-empty-trigger="' + $table.data('empty-action') + '">' +
+          '<i class="fa-solid fa-plus me-1"></i>' + GL.escapeHtml($table.data('empty-action-text') || 'Add') + '</button>'
+        : '';
+
+    $cell.html(
+        '<div class="empty-state">' +
+        '  <div class="empty-state-icon"><i class="fa-solid ' + ($table.data('empty-icon') || 'fa-inbox') + '"></i></div>' +
+        '  <h6>' + GL.escapeHtml($table.data('empty-title')) + '</h6>' +
+        '  <div class="small">' + GL.escapeHtml($table.data('empty-text') || '') + '</div>' + action +
+        '</div>');
+});
+
+$(document).on('click', '[data-empty-trigger]', function (e) {
+    e.stopPropagation();
+    $($(this).data('empty-trigger')).trigger('click');
 });
 
 // ---------------------------------------------------------------------------
@@ -60,8 +185,11 @@ $(function () {
             onSuccess: function (response) {
                 var value = response.Data && response.Data.OneRepMax;
                 $('#oneRepMaxResult').html(
-                    '<div class="alert alert-primary d-flex align-items-center gap-2 mb-0">' +
-                    '<i class="fa-solid fa-trophy"></i> Estimated 1RM: <strong>' + GL.escapeHtml(value) + ' kg</strong></div>');
+                    '<div class="result-callout mt-3">' +
+                    '  <i class="fa-solid fa-trophy fa-xl"></i>' +
+                    '  <div><div class="small">Estimated one rep max</div>' +
+                    '  <div class="result-value">' + GL.escapeHtml(glNumber(value)) + ' kg</div></div>' +
+                    '</div>');
             }
         }
     };
@@ -77,43 +205,79 @@ $(function () {
 // ---------------------------------------------------------------------------
 // Sets: add / remove rows in the add-session and edit-session forms
 // ---------------------------------------------------------------------------
+function glUpdateSetsSummary($container) {
+    var sets = 0, volume = 0;
+    $container.find('.set-entry').each(function () {
+        var w = parseFloat($(this).find('input[name$=".Weight"]').val()) || 0;
+        var r = parseFloat($(this).find('input[name$=".Reps"]').val()) || 0;
+        sets++;
+        volume += w * r;
+    });
+    $($container.data('summary')).text(sets + (sets === 1 ? ' set' : ' sets') + ' · ' + glNumber(volume) + ' kg total volume');
+}
+
 function glAddSetRow($container, templateHtml) {
     var index = $container.find('.set-entry').length;
+    var $last = $container.find('.set-entry').last();
     var $row = $(templateHtml.replace(/Sets\[0\]/g, 'Sets[' + index + ']'));
     $container.append($row);
 
-    // Suggest the next set number
+    // Suggest the next set number and copy the previous set's weight and reps
     var max = 0;
     $container.find('input[name$=".SetNumber"]').each(function () {
         var n = parseInt(this.value, 10);
         if (!isNaN(n) && n > max) max = n;
     });
     $row.find('input[name$=".SetNumber"]').val(max + 1);
-    $row.find('input[name$=".Reps"], input[name$=".Weight"]').first().trigger('focus');
+    if ($last.length) {
+        $row.find('input[name$=".Weight"]').val($last.find('input[name$=".Weight"]').val());
+        $row.find('input[name$=".Reps"]').val($last.find('input[name$=".Reps"]').val());
+    }
+    $row.find('input[name$=".Weight"]').trigger('focus').trigger('select');
+    glUpdateSetsSummary($container);
 }
 
-// Add-session modal
+function glSetTemplate(selector) {
+    var template = document.querySelector(selector);
+    return template ? template.innerHTML : '';
+}
+
+// Add-session modal (legacy id) and any .add-set button with data-target / data-template
 $(document).on('click', '#add-set', function () {
-    glAddSetRow($('#sets-container'), $('#set-template').html());
+    glAddSetRow($('#sets-container'), glSetTemplate('#set-template'));
 });
 
-// Edit-session modal (and any other .add-set button with data-target / data-template)
 $(document).on('click', '.add-set', function () {
     var $btn = $(this);
-    var template = document.querySelector($btn.data('template'));
-    glAddSetRow($($btn.data('target')), template ? template.innerHTML : '');
+    glAddSetRow($($btn.data('target')), glSetTemplate($btn.data('template')));
 });
 
 $(document).on('click', '.remove-set', function () {
     var $container = $(this).closest('.sets-container, #sets-container');
+    if ($container.find('.set-entry').length <= 1) {
+        GL.toast('warning', 'A session needs at least one set.');
+        return;
+    }
     $(this).closest('.set-entry').remove();
     GL.reindexSets($container);
+    glUpdateSetsSummary($container);
+});
+
+$(document).on('input', '.sets-container input, #sets-container input', function () {
+    glUpdateSetsSummary($(this).closest('.sets-container, #sets-container'));
+});
+
+$(document).on('shown.bs.modal', '.modal', function () {
+    var $sets = $(this).find('.sets-container');
+    if ($sets.length) glUpdateSetsSummary($sets);
+    // Focus the first editable field so you can start typing straight away
+    $(this).find('input:not([type=hidden]):not([disabled]), select').filter(':visible').first().trigger('focus');
 });
 
 // ---------------------------------------------------------------------------
 // Modals loaded from the server
 // ---------------------------------------------------------------------------
-function glLoadModal(url, data, modalId, failMessage, $target) {
+function glLoadModal(url, data, modalId, failMessage, $target, onLoaded) {
     $.ajax({ url: url, type: 'GET', data: data })
         .done(function (html) {
             $('#' + modalId).remove();
@@ -124,6 +288,7 @@ function glLoadModal(url, data, modalId, failMessage, $target) {
             }
             var el = document.getElementById(modalId);
             if (el) {
+                if (onLoaded) onLoaded($(el));
                 new bootstrap.Modal(el).show();
             }
         })
@@ -132,32 +297,35 @@ function glLoadModal(url, data, modalId, failMessage, $target) {
         });
 }
 
+function glOpenSession(uniqueId) {
+    glLoadModal($('#sessionTableContainer').data('url'), { uniqueId: uniqueId }, 'sessionDetailModal', 'Could not load this session.');
+}
+
 $(function () {
-    $('#exerciseTable').on('click', 'tbody tr', function () {
-        var uniqueId = $(this).attr('data-uniqueid');
-        if (uniqueId) {
-            glLoadModal($('#exerciseTableContainer').data('url'), { uniqueId: uniqueId }, 'exerciseModal', 'Could not load this exercise.');
-        }
-    });
+    // Clicking a row opens it for editing (links and buttons inside the row keep their own behaviour)
+    function rowClick(tableSelector, open) {
+        $(tableSelector).on('click', 'tbody tr', function (e) {
+            if ($(e.target).closest('a, button').length) return;
+            var uniqueId = $(this).attr('data-uniqueid');
+            if (uniqueId) open(uniqueId);
+        });
+    }
 
-    $('#OneRepMaxesTable').on('click', 'tbody tr', function () {
-        var uniqueId = $(this).attr('data-uniqueid');
-        if (uniqueId) {
-            glLoadModal($('#oneRepMaxTableContainer').data('url'), { uniqueId: uniqueId }, 'oneRepMaxModal', 'Could not load this one rep max.');
-        }
+    rowClick('#exerciseTable', function (id) {
+        glLoadModal($('#exerciseTableContainer').data('url'), { uniqueId: id }, 'exerciseModal', 'Could not load this exercise.');
     });
+    rowClick('#OneRepMaxesTable', function (id) {
+        glLoadModal($('#oneRepMaxTableContainer').data('url'), { uniqueId: id }, 'oneRepMaxModal', 'Could not load this one rep max.');
+    });
+    rowClick('#sessionTable', glOpenSession);
 
-    $('#sessionTable').on('click', 'tbody tr', function () {
-        var uniqueId = $(this).attr('data-uniqueid');
-        if (uniqueId) {
-            glLoadModal($('#sessionTableContainer').data('url'), { uniqueId: uniqueId }, 'sessionDetailModal', 'Could not load this session.');
-        }
-    });
+    // Tooltips
+    $('[data-bs-toggle="tooltip"]').each(function () { new bootstrap.Tooltip(this); });
+});
 
-    $('#addExercise').on('click', function (e) {
-        e.preventDefault();
-        glLoadModal($('#addExerciseContainer').data('url'), null, 'modalModal', 'Could not load the add exercise form.');
-    });
+$(document).on('click', '#addExercise', function (e) {
+    e.preventDefault();
+    glLoadModal($('#addExerciseContainer').data('url'), null, 'modalModal', 'Could not load the add exercise form.');
 });
 
 $(document).on('click', '#addOneRepMax', function (e) {
@@ -167,12 +335,13 @@ $(document).on('click', '#addOneRepMax', function (e) {
 
 $(document).on('click', '#addSession', function (e) {
     e.preventDefault();
-    glLoadModal($('#addSessionContainer').data('url'), null, 'sessionModal', 'Could not load the add session form.', $('#addSessionContainer'));
+    // On an exercise's page the exercise is picked for you
+    var exercise = $(this).data('exercise');
+    glLoadModal($('#addSessionContainer').data('url'), null, 'sessionModal', 'Could not load the add session form.', $('#addSessionContainer'),
+        function ($modal) {
+            if (exercise) $modal.find('select[name="ExerciseName"]').val(exercise);
+        });
 });
-
-function toggleSidebar() {
-    document.getElementById('sidebar').classList.toggle('open');
-}
 
 // ---------------------------------------------------------------------------
 // CSV export of the visible table rows
@@ -185,16 +354,28 @@ function glCsvCell(value) {
 function glDownloadTableCsv(tableSelector, fileName) {
     var lines = [];
     var header = [];
-    $(tableSelector + ' thead th').each(function () { header.push(glCsvCell($(this).text())); });
+    var skip = [];
+    $(tableSelector + ' thead th').each(function (i) {
+        // Leave out action columns (e.g. "View progress" buttons)
+        if ($(this).data('field') === 'Actions') { skip.push(i); return; }
+        header.push(glCsvCell($(this).text()));
+    });
     lines.push(header.join(','));
 
     $(tableSelector + ' tbody tr').each(function () {
         var cells = $(this).find('td');
         if (cells.length === 1 && cells.first().attr('colspan')) return; // "No matching records"
         var row = [];
-        cells.each(function () { row.push(glCsvCell($(this).text())); });
+        cells.each(function (i) {
+            if (skip.indexOf(i) === -1) row.push(glCsvCell($(this).text()));
+        });
         lines.push(row.join(','));
     });
+
+    if (lines.length === 1) {
+        GL.toast('info', 'There is nothing to export yet.');
+        return;
+    }
 
     var blob = new Blob(['﻿', lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     var link = document.createElement('a');
@@ -215,7 +396,7 @@ $(document).on('click', '#downloadallOneRepMaxes', function () { glDownloadTable
 (function () {
     var charts = {
         '#downloadExercisesPieChart': ['exercisesPieChart', 'exercises_pie_chart.png'],
-        '#downloadSessionsLineChart': ['sessionsLineChart', 'sessions_line_chart.png'],
+        '#downloadSessionsLineChart': ['sessionsLineChart', 'sessions_progress_chart.png'],
         '#downloadSetsBarChart': ['setsLineChart', 'sets_bar_chart.png'],
         '#downloadSetsProgressChart': ['setsBarchartExercise', 'sets_progress_chart.png'],
         '#downloadORMChart': ['oneRepMaxChart', 'one_rep_max_chart.png'],
@@ -225,7 +406,10 @@ $(document).on('click', '#downloadallOneRepMaxes', function () { glDownloadTable
     $.each(charts, function (selector, chart) {
         $(document).on('click', selector, function () {
             var canvas = document.getElementById(chart[0]);
-            if (!canvas) return;
+            if (!canvas || !window.Chart || !Chart.getChart(canvas)) {
+                GL.toast('info', 'There is no chart data to download yet.');
+                return;
+            }
             var link = document.createElement('a');
             link.href = canvas.toDataURL('image/png');
             link.download = chart[1];

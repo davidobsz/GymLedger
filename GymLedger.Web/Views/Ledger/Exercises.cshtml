@@ -1,33 +1,23 @@
-﻿
-@{
+﻿@{
     ViewBag.Title = "Exercises";
+    ViewBag.Subtitle = "The exercises you track. Click one to rename it, or open its progress.";
 }
 
-<div class="container px-0 mt-2">
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <h5 class="card-title text-center mb-3">Options</h5>
-            <ul class="list-group">
-                <li class="list-group-item">
-                    <a href="@Url.Action("Sessions", "Ledger")" class="text-decoration-none"><i class="fa-solid fa-dumbbell"></i> View your Sessions</a>
-                </li>
-                <li class="list-group-item">
-                    <a href="@Url.Action("OneRepMax", "Ledger")" class="text-decoration-none"><i class="fa-solid fa-calculator"></i> View your One Rep Maxes</a>
-                </li>
-            </ul>
-        </div>  
-    </div>
-</div>
-<div class="container px-0 mt-4">
-    <div class="card card-body">
+@section actions {
+    <button type="button" class="btn btn-primary" id="addExercise">
+        <i class="fa-solid fa-plus me-1"></i> Add exercise
+    </button>
+}
 
-        <table class="table bootTable"
+<div class="card gl-table-card">
+    <div class="card-body">
+        <table class="table table-clickable"
                id="exerciseTable"
                data-toggle="table"
                data-url="@Url.Action("GetExercises", "Ledger")"
+               data-details-url="@Url.Action("ExerciseDetails", "Ledger")"
                data-pagination="true"
                data-search="true"
-               data-click-to-select="true"
                data-toolbar-align="left"
                data-show-refresh="true"
                data-toolbar="#exerciseToolbar"
@@ -36,34 +26,30 @@
                data-mobile-responsive="true"
                data-page-list="[10, 25, 50, 100, all]"
                data-side-pagination="client"
-               data-query-params="queryParams"
-               @*           data-sort-name="DisplayOrder"*@
+               data-sort-name="Name"
                data-sort-order="asc"
-               data-unique-id="UniqueId">
+               data-unique-id="UniqueId"
+               data-empty-title="No exercises yet"
+               data-empty-text="Add the exercises you train, like Bench Press or Squat, then log sessions against them."
+               data-empty-icon="fa-list-check"
+               data-empty-action="#addExercise"
+               data-empty-action-text="Add your first exercise">
             <thead>
                 <tr>
-                    <th data-sortable="true" data-field="Name">Name</th>
-                    <th data-sortable="true" data-field="DateAddedAsString">Date Added</th>
+                    <th data-sortable="true" data-field="Name" data-formatter="glExerciseNameFormatter">Exercise</th>
+                    <th data-sortable="true" data-field="DateAddedAsString" data-formatter="glDateFormatter" data-sorter="glDateSorter">Added</th>
                     <th data-sortable="false" data-visible="false" data-field="UniqueId">UniqueId</th>
+                    <th data-field="Actions" data-formatter="glExerciseActionsFormatter" data-align="right" data-switchable="false"></th>
                 </tr>
             </thead>
-            <tbody>
-            </tbody>
+            <tbody></tbody>
         </table>
     </div>
 </div>
 
 <div id="exerciseToolbar">
-    <button class="btn btn-light" id="addExercise" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Add an Exercise"><i class="fa-solid fa-plus fa-lg text-primary"></i></button>
-    <button class="btn btn-light" id="downloadAllExercises" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Download Exercises as CSV"><i class="fa-solid fa-download text-primary"></i></button>
+    <button type="button" class="btn btn-light" id="downloadAllExercises"><i class="fa-solid fa-file-csv me-1 text-primary"></i> Export CSV</button>
 </div>
 
-<div id="exerciseTableContainer" 
-     data-url="@Url.Action("GetExerciseDetails", "Ledger")">
-</div>
-
-<div id="addExerciseContainer"
-     data-url="@Url.Action("AddExercisePartial", "Ledger")">
-</div>
-
-@Html.Hidden("AddExerciseUrl", Url.Action("AddExercise", "Ledger"))
+<div id="exerciseTableContainer" data-url="@Url.Action("GetExerciseDetails", "Ledger")"></div>
+<div id="addExerciseContainer" data-url="@Url.Action("AddExercisePartial", "Ledger")"></div>

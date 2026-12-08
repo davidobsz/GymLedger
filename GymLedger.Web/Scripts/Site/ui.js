@@ -25,7 +25,7 @@ window.GL = (function ($) {
     function toastContainer() {
         var $c = $('#glToastContainer');
         if (!$c.length) {
-            $c = $('<div id="glToastContainer" class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite" aria-atomic="true"></div>');
+            $c = $('<div id="glToastContainer" class="toast-container position-fixed bottom-0 end-0 p-3" aria-live="polite" aria-atomic="true"></div>');
             $('body').append($c);
         }
         return $c;
@@ -104,15 +104,17 @@ window.GL = (function ($) {
     }
 
     function setBusy($button, busy) {
-        if (!$button.length) return;
-        if (busy) {
-            $button.data('gl-html', $button.html());
-            $button.prop('disabled', true)
-                .html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>' + escapeHtml($.trim($button.text()) || 'Saving'));
-        } else {
-            $button.prop('disabled', false);
-            if ($button.data('gl-html')) $button.html($button.data('gl-html'));
-        }
+        $button.each(function () {
+            var $b = $(this);
+            if (busy) {
+                $b.data('gl-html', $b.html());
+                $b.prop('disabled', true)
+                    .html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>' + escapeHtml($.trim($b.text()) || 'Saving'));
+            } else {
+                $b.prop('disabled', false);
+                if ($b.data('gl-html')) $b.html($b.data('gl-html'));
+            }
+        });
     }
 
     function reindexSets($container) {
@@ -156,13 +158,24 @@ window.GL = (function ($) {
 
             $form.find('.sets-container, #sets-container').each(function () { reindexSets($(this)); });
 
-            var $button = $form.find('button[type="submit"]');
+            // The form's own submit buttons: ones inside it that don't belong to another form,
+            // plus ones elsewhere (e.g. a modal footer) linked to it with form="id"
+            var formId = $form.attr('id');
+            var $button = $form.find('button[type="submit"]').filter(function () {
+                var owner = this.getAttribute('form');
+                return !owner || owner === formId;
+            });
+            if (formId) {
+                $button = $button.add($('button[type="submit"][form="' + formId + '"]'));
+            }
             setBusy($button, true);
 
             $.ajax({
                 url: $form.attr('action'),
                 type: 'POST',
-                data: $form.serialize()
+                data: $form.serialize(),
+                // Never leave the button spinning forever if the server doesn't answer
+                timeout: 30000
             }).done(function (response) {
                 if (response && response.success) {
                     var message = options.successMessage || response.responseText || 'Saved';
@@ -181,9 +194,11 @@ window.GL = (function ($) {
                     setBusy($button, false);
                     toast('error', (response && response.responseText) || 'Something went wrong. Please try again.');
                 }
-            }).fail(function () {
+            }).fail(function (xhr, status) {
                 setBusy($button, false);
-                toast('error', 'Something went wrong. Please check your connection and try again.');
+                toast('error', status === 'timeout'
+                    ? 'The server took too long to respond. Please try again.'
+                    : 'Something went wrong. Please check your connection and try again.');
             });
         });
     }
