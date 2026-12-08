@@ -15,5 +15,12 @@ namespace GymLedger.Web.Controllers
             return View();
         }
 
+        /// <summary>The "How to use GymLedger" guide, linked from the footer. Open to everyone, signed in or not.</summary>
+        [HttpGet]
+        [AllowAnonymous]
+        public ActionResult Help()
+        {
+            return View();
+        }
     }
 }
