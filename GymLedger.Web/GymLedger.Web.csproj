@@ -185,6 +185,8 @@
     <Content Include="Scripts\Site\site.js" />
     <Content Include="Scripts\Site\ui.js" />
     <Content Include="Scripts\Site\dashboard.js" />
+    <Content Include="Scripts\bootstrap-table.min.js" />
+    <Content Include="Content\bootstrap-table.min.css" />
     <Content Include="Web.config" />
     <!-- Git-ignored but needed at runtime, so publish must upload it. -->
     <Content Include="ConnectionStrings.config" Condition="Exists('ConnectionStrings.config')" />

@@ -23,7 +23,8 @@ namespace GymLedger.Web
             bundles.Add(new Bundle("~/bundles/bootstrap").Include(
                       "~/Scripts/bootstrap.bundle.js"));
 
-            bundles.Add(new StyleBundle("~/Content/css").Include(
+            // Plain Bundle: the built-in CSS minifier can't parse CSS variables (--gl-*) and fails on publish
+            bundles.Add(new Bundle("~/Content/css").Include(
                       "~/Content/bootstrap.css",
                       "~/Content/site.css",
                       "~/Content/bootstrap-table.min.css"));
