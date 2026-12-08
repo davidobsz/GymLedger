@@ -565,5 +565,97 @@ namespace GymLedger.Web.Controllers
             return Json(new { success = false, responseText = "Failed to calculate one rep max" }, JsonRequestBehavior.AllowGet);
 
         }
+
+        // -------------------------------------------------------------------
+        // Goals
+        // -------------------------------------------------------------------
+
+        [HttpGet]
+        public ActionResult Goals()
+        {
+            return View("Goals");
+        }
+
+        [HttpGet]
+        public JsonResult GetGoals()
+        {
+            try
+            {
+                var response = LedgerFactory.GetGoalsQueryHandler(new GetGoalsQuery(this.HttpContext)).Get();
+                return Json(new { success = true, total = response.Goals.Count, rows = response.Goals }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpGet]
+        public PartialViewResult AddGoalPartial()
+        {
+            var response = LedgerFactory.GetExercisesQueryHandler(new GetExercisesQuery(this.HttpContext)).Get();
+            var exercises = response.Exercises
+                .OrderBy(e => e.Name)
+                .Select(e => new Exercise { Name = e.Name })
+                .ToList();
+
+            return PartialView("_AddGoal", new AddGoalView { Exercises = exercises, TargetSets = 1, TargetReps = 1 });
+        }
+
+        [HttpPost]
+        public JsonResult AddGoal(AddGoalView view)
+        {
+            try
+            {
+                var response = LedgerFactory.AddGoalCommandHandler(new AddGoalCommand(view, this.HttpContext)).Execute();
+                return Json(new { success = true, responseText = response.Message, responseReload = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) });
+            }
+        }
+
+        [HttpGet]
+        public ActionResult GetGoalDetails(string uniqueId)
+        {
+            try
+            {
+                var response = LedgerFactory.GetGoalQueryHandler(new GetGoalQuery(this.HttpContext, uniqueId)).Get();
+                return PartialView("_GoalDetail", response);
+            }
+            catch (Exception)
+            {
+                return HttpNotFound();
+            }
+        }
+
+        [HttpPost]
+        public JsonResult EditGoal(EditGoalView view)
+        {
+            try
+            {
+                var response = LedgerFactory.EditGoalCommandHandler(new EditGoalCommand(view, this.HttpContext)).Execute();
+                return Json(new { success = true, responseText = response.Message, responseReload = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) });
+            }
+        }
+
+        [HttpPost]
+        public JsonResult DeleteGoal(string uniqueId)
+        {
+            try
+            {
+                var response = LedgerFactory.DeleteGoalCommandHandler(new DeleteGoalCommand(uniqueId, this.HttpContext)).Execute();
+                return Json(new { success = true, responseText = response.Message, responseReload = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) });
+            }
+        }
     }
 }

@@ -33,6 +33,12 @@
                         </div>
                     </div>
 
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" id="editOrmIncludeInGoals" name="IncludeInGoals" value="true" @(Model.IncludeInGoals ? "checked" : "") />
+                        <label class="form-check-label" for="editOrmIncludeInGoals">Include in Goals</label>
+                        <div class="form-text mt-0">Let this max count towards your lift goals. Goals only use your sessions otherwise.</div>
+                    </div>
+
                     if (Model.DateAdded.HasValue)
                     {
                         <p class="text-muted small mt-3 mb-0">Logged on @Model.DateAdded.Value.ToString("d MMMM yyyy")</p>

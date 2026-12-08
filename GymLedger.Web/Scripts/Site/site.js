@@ -148,6 +148,16 @@ $(document).on('click', '[data-empty-trigger]', function (e) {
         '#editExerciseForm': {},
         '#editOneRepMaxForm': {},
         '#changePasswordForm': {},
+        '#addGoalForm': {},
+        '#editGoalForm': {},
+        '#deleteGoalForm': {
+            confirm: {
+                title: 'Delete this goal?',
+                message: 'The goal will be removed. Your sessions are not affected.',
+                confirmText: 'Delete goal',
+                danger: true
+            }
+        },
         '#deleteExerciseForm': {
             confirm: {
                 title: 'Delete this exercise?',

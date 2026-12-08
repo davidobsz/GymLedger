@@ -59,6 +59,7 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                     ExerciseId = db.Exercises.SingleOrDefault(e => e.Name == this.Command.View.ExerciseName && e.UserId == user.Id).Id,
                     Weight = this.Command.View.Weight,
                     Date = this.Command.View.Date,
+                    IncludeInGoals = this.Command.View.IncludeInGoals,
                 };
 
                 db.OneRepMaxes.Add(oneRepMax);

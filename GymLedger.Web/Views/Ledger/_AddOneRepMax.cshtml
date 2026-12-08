@@ -50,6 +50,12 @@
                                 <input type="date" id="ormDate" class="form-control" name="Date" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
                             </div>
                         </div>
+
+                        <div class="form-check mt-3">
+                            <input class="form-check-input" type="checkbox" id="ormIncludeInGoals" name="IncludeInGoals" value="true" />
+                            <label class="form-check-label" for="ormIncludeInGoals">Include in Goals</label>
+                            <div class="form-text mt-0">Let this max count towards your lift goals. Goals only use your sessions otherwise.</div>
+                        </div>
                     }
                 </div>
 

@@ -53,8 +53,8 @@ $(function () {
                     '  <span class="gl-list-icon"><i class="fa-solid fa-dumbbell"></i></span>' +
                     '  <span class="flex-grow-1 min-w-0">' +
                     '    <span class="d-block fw-semibold text-truncate">' + esc(s.Exercise) + '</span>' +
-                    '    <span class="d-block small text-muted">' + esc(glFormatDate(s._date)) + ' · ' + s.NumOfSets + (s.NumOfSets === 1 ? ' set' : ' sets') +
-                    (top ? ' · top set ' + glNumber(top.Weight) + ' kg × ' + top.Reps : '') + '</span>' +
+                    '    <span class="d-block small text-muted">' + esc(glFormatDate(s._date)) + ' \u00b7 ' + s.NumOfSets + (s.NumOfSets === 1 ? ' set' : ' sets') +
+                    (top ? ' \u00b7 top set ' + glNumber(top.Weight) + ' kg \u00d7 ' + top.Reps : '') + '</span>' +
                     '  </span>' +
                     '  <span class="text-end small"><span class="fw-semibold">' + glNumber(glSessionVolume(s)) + ' kg</span><br><span class="text-muted">volume</span></span>' +
                     '</a>');
@@ -92,6 +92,24 @@ $(function () {
         $('#gettingStarted .gl-steps li.done .gl-step-dot').html('<i class="fa-solid fa-check"></i>');
     }).fail(function () {
         $('#recentSessions, #topExercises').html(errorItem());
+    });
+
+    // Goals: the three closest active goals
+    var $goals = $('#dashboardGoals');
+    $.getJSON($goals.data('url')).done(function (res) {
+        var active = ((res && res.rows) || []).filter(function (g) { return !g.IsAchieved; }).slice(0, 3);
+        if (!active.length) {
+            $goals.html(
+                '<div class="list-group-item border-0"><div class="empty-state py-4">' +
+                '<div class="empty-state-icon"><i class="fa-solid fa-bullseye"></i></div>' +
+                '<h6>No goals in progress</h6><div class="small mb-2">Set a target like Bench 100 kg and track it here.</div>' +
+                '<a class="btn btn-primary btn-sm" href="' + $goals.data('goals-url') + '"><i class="fa-solid fa-plus me-1"></i>Set a goal</a>' +
+                '</div></div>');
+            return;
+        }
+        $goals.html(active.map(function (g) { return glGoalMiniHtml(g, $goals.data('goals-url')); }).join(''));
+    }).fail(function () {
+        $goals.html(errorItem());
     });
 
     $(document).on('click', '#recentSessions [data-session]', function (e) {

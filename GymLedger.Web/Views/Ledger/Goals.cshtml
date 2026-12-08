@@ -1,0 +1,48 @@
+@{
+    ViewBag.Title = "Goals";
+    ViewBag.Subtitle = "Set targets and watch them fill up from the sessions you log.";
+}
+
+@section actions {
+    <button type="button" class="btn btn-primary" id="addGoal">
+        <i class="fa-solid fa-plus me-1"></i> Set a goal
+    </button>
+}
+
+<div id="goalsPage"
+     data-url="@Url.Action("GetGoals", "Ledger")"
+     data-details-url="@Url.Action("GetGoalDetails", "Ledger")"
+     data-add-url="@Url.Action("AddGoalPartial", "Ledger")">
+
+    <div id="goalsLoading" class="text-center text-muted py-5">
+        <span class="spinner-border spinner-border-sm me-2"></span>Loading your goals…
+    </div>
+
+    <div id="goalsEmpty" class="card d-none">
+        <div class="card-body">
+            <div class="empty-state py-5">
+                <div class="empty-state-icon"><i class="fa-solid fa-bullseye"></i></div>
+                <h6>No goals yet</h6>
+                <div class="small mb-3">
+                    Pick a lift and a target, like <strong>Bench 100 kg</strong> or <strong>Squat 5×5 at 120 kg</strong>,
+                    or a bodyweight to reach. Progress updates from the sessions you log.
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" data-empty-trigger="#addGoal">
+                    <i class="fa-solid fa-plus me-1"></i> Set your first goal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <section id="activeGoalsSection" class="d-none mb-4">
+        <h2 class="section-title">In progress <span class="gl-pill ms-1" id="activeGoalsCount"></span></h2>
+        <div class="row g-3" id="activeGoals"></div>
+    </section>
+
+    <section id="achievedGoalsSection" class="d-none">
+        <h2 class="section-title">Achieved <span class="gl-pill ms-1" id="achievedGoalsCount"></span></h2>
+        <div class="card">
+            <div class="list-group list-group-flush" id="achievedGoals"></div>
+        </div>
+    </section>
+</div>

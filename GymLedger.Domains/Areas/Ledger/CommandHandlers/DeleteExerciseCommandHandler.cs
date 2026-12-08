@@ -55,6 +55,8 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                     throw new Exception("This exercise does not exist");
                 }
 
+                // Goals for this exercise can't be tracked any more
+                db.Goals.RemoveRange(db.Goals.Where(g => g.ExerciseId == exercise.Id && g.UserId == exercise.UserId));
                 db.Exercises.Remove(exercise);
                 db.SaveChanges();
 

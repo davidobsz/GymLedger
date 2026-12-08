@@ -40,6 +40,7 @@ namespace GymLedger.Web
                 "~/Scripts/bootstrap-table.min.js",
                 "~/Scripts/Site/site.js",
                 "~/Scripts/Ledger/chart.js",
+                "~/Scripts/Site/goals.js",
                 "~/Scripts/Site/dashboard.js",
                 "~/Scripts/Site/Profile/profile.js"
                 ));

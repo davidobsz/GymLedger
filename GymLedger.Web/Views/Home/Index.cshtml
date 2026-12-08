@@ -107,6 +107,23 @@
             </div>
 
             <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="card-title">Goals</h2>
+                        <div class="card-subtitle">Your closest targets.</div>
+                    </div>
+                    <a class="btn btn-light btn-sm" href="@Url.Action("Goals", "Ledger")">View all</a>
+                </div>
+                <div class="list-group list-group-flush gl-list" id="dashboardGoals"
+                     data-url="@Url.Action("GetGoals", "Ledger")"
+                     data-goals-url="@Url.Action("Goals", "Ledger")">
+                    <div class="list-group-item text-center text-muted py-4">
+                        <span class="spinner-border spinner-border-sm me-2"></span> Loading…
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
                 <div class="card-header">
                     <h2 class="card-title">Most trained</h2>
                     <div class="card-subtitle">Jump straight to an exercise's progress.</div>

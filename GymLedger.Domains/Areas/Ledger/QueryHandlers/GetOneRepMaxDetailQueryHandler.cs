@@ -57,6 +57,7 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                     Weight = orm.Weight,
                     Date = orm.Date,
                     UniqueId = orm.UniqueId,
+                    IncludeInGoals = orm.IncludeInGoals,
                     Exercise = db.Exercises.SingleOrDefault(e => e.Id == orm.ExerciseId).Name
                 };
 

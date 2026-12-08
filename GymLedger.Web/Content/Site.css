@@ -110,7 +110,7 @@ a:hover { text-decoration: underline; }
     padding: .5rem .8rem !important; border-radius: var(--gl-radius-sm);
     display: flex; align-items: center; gap: .45rem; white-space: nowrap;
 }
-@media (min-width: 992px) and (max-width: 1199.98px) {
+@media (min-width: 1200px) and (max-width: 1399.98px) {
     .gl-navbar .nav-link { padding: .5rem .55rem !important; font-size: .875rem; }
 }
 .gl-navbar .nav-link:hover { color: var(--gl-text); background: #f2f4f7; }
@@ -125,7 +125,7 @@ a:hover { text-decoration: underline; }
 .dropdown-menu { border: 1px solid var(--gl-border); border-radius: var(--gl-radius-sm); box-shadow: var(--gl-shadow-md); padding: .35rem; }
 .dropdown-item { border-radius: .35rem; padding: .45rem .75rem; font-size: .925rem; }
 .dropdown-item i { width: 1.1rem; color: var(--gl-muted); }
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
     .gl-navbar .navbar-collapse { padding: .75rem 0; }
 }
 
@@ -315,3 +315,132 @@ a:hover { text-decoration: underline; }
 /* Confirm dialog opened on top of another modal: keep it and its backdrop above the first one */
 #glConfirmModal { z-index: 1070; }
 .modal-backdrop + .modal-backdrop { z-index: 1065; }
+
+/* ---------------------------------------------------------------------------
+   Goals
+   --------------------------------------------------------------------------- */
+.section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gl-text);
+    margin-bottom: .75rem;
+    display: flex;
+    align-items: center;
+}
+
+.goal-card {
+    cursor: pointer;
+    transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+.goal-card:hover,
+.goal-card:focus-visible {
+    border-color: rgba(var(--gl-primary-rgb), .35);
+    box-shadow: var(--gl-shadow-md);
+    transform: translateY(-1px);
+    outline: none;
+}
+
+.goal-title {
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.goal-progress {
+    height: .5rem;
+    border-radius: 999px;
+    background: #eef1f6;
+}
+
+.goal-progress .progress-bar {
+    border-radius: 999px;
+    background: var(--gl-primary);
+}
+
+.goal-progress .progress-bar.bg-success {
+    background: var(--gl-success) !important;
+}
+
+.goal-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .75rem;
+    font-weight: 600;
+    padding: .2rem .6rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: #f2f4f7;
+    color: var(--gl-muted);
+}
+
+.goal-status::before {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.goal-status-achieved { background: #ecfdf3; color: #067647; }
+.goal-status-on-pace { background: #ecfdf3; color: #067647; }
+.goal-status-behind { background: #fffaeb; color: #b54708; }
+.goal-status-overdue { background: #fef3f2; color: #b42318; }
+.goal-status-no-progress { background: #fffaeb; color: #b54708; }
+.goal-status-early,
+.goal-status-no-deadline,
+.goal-status-no-data { background: var(--gl-primary-soft); color: var(--gl-primary-dark); }
+
+.goal-achieved-icon {
+    background: #fffaeb;
+    color: #dc6803;
+}
+
+/* Lift / bodyweight switch in the add-goal form */
+.goal-type-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .5rem;
+    padding: .25rem;
+    background: #f2f4f7;
+    border-radius: var(--gl-radius-sm);
+}
+
+.goal-type-toggle .btn {
+    border: 0;
+    border-radius: calc(var(--gl-radius-sm) - .125rem);
+    color: var(--gl-muted);
+    font-weight: 600;
+    padding: .5rem;
+}
+
+.goal-type-toggle .btn-check:checked + .btn {
+    background: var(--gl-surface);
+    color: var(--gl-primary);
+    box-shadow: var(--gl-shadow);
+}
+
+.goal-type-toggle .btn-check:focus-visible + .btn {
+    box-shadow: 0 0 0 .2rem rgba(var(--gl-primary-rgb), .25);
+}
+
+.goal-fields {
+    min-width: 0;
+}
+
+.goal-preview:not(:empty) {
+    display: flex;
+    align-items: center;
+    padding: .75rem 1rem;
+    border-radius: var(--gl-radius-sm);
+    background: var(--gl-primary-soft);
+    color: var(--gl-primary-dark);
+    font-size: .875rem;
+}
+
+.goal-weighin {
+    padding: 1rem;
+    border-radius: var(--gl-radius-sm);
+    background: #f9fafb;
+    border: 1px solid var(--gl-border);
+}

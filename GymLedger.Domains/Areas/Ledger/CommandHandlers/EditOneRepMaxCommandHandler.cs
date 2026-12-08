@@ -57,6 +57,7 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 // update one rep max value
                 orm.Weight = this.Command.View.Weight;
                 orm.Date = this.Command.View.Date;
+                orm.IncludeInGoals = this.Command.View.IncludeInGoals;
 
                 db.SaveChanges();
 

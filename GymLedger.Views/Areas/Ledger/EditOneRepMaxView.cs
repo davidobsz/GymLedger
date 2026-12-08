@@ -13,5 +13,7 @@ namespace GymLedger.Views.Areas.Ledger
         public float Weight { get; set; }
 
         public DateTime? Date { get; set; }
+
+        public bool IncludeInGoals { get; set; }
     }
 }

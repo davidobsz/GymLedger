@@ -14,5 +14,8 @@ namespace GymLedger.Models.Models
         public DateTime? Date { get; set; }
         public User User { get; set; }
         public float Weight { get; set; }
+
+        /// <summary>Counts towards goals. Off by default: goals only use sessions unless you tick this.</summary>
+        public bool IncludeInGoals { get; set; }
     }
 }

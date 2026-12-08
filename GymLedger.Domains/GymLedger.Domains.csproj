@@ -119,6 +119,12 @@
     <Compile Include="Areas\Ledger\Commands\EditOneRepMaxCommand.cs" />
     <Compile Include="Areas\Ledger\Commands\EditSessionCommand.cs" />
     <Compile Include="Areas\Ledger\LedgerFactory.cs" />
+    <Compile Include="Areas\Ledger\LedgerFactory.Goals.cs" />
+    <Compile Include="Areas\Ledger\GoalProgress.cs" />
+    <Compile Include="Areas\Ledger\Commands\GoalCommands.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\GoalCommandHandlers.cs" />
+    <Compile Include="Areas\Ledger\Querys\GoalQueries.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\GoalQueryHandlers.cs" />
     <Compile Include="Areas\Ledger\QueryHandlers\GetExerciseDetailQueryHandler.cs" />
     <Compile Include="Areas\Ledger\QueryHandlers\GetExercisesQueryHandler.cs" />
     <Compile Include="Areas\Ledger\QueryHandlers\GetExercisesSetsBarchartQueryHandler.cs" />

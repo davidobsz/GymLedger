@@ -28,7 +28,7 @@
     <div class="d-flex flex-column min-vh-100">
 
         <!-- Top navigation -->
-        <nav class="navbar navbar-expand-lg gl-navbar sticky-top">
+        <nav class="navbar navbar-expand-xl gl-navbar sticky-top">
             <div class="container">
                 <a class="navbar-brand" href="@Url.Action("Index", "Home")">
                     <span class="gl-brand-mark"><i class="fa-solid fa-dumbbell"></i></span>
@@ -42,7 +42,7 @@
                     </button>
 
                     <div class="collapse navbar-collapse" id="mainNav">
-                        <ul class="navbar-nav mx-lg-auto gap-lg-1">
+                        <ul class="navbar-nav mx-xl-auto gap-xl-1">
                             <li class="nav-item">
                                 <a class="nav-link @navActive("Home", null)" href="@Url.Action("Index", "Home")"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
                             </li>
@@ -54,6 +54,9 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link @navActive("Ledger", "OneRepMax")" href="@Url.Action("OneRepMax", "Ledger")"><i class="fa-solid fa-trophy"></i> One rep maxes</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @navActive("Ledger", "Goals")" href="@Url.Action("Goals", "Ledger")"><i class="fa-solid fa-bullseye"></i> Goals</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link @navActive("Ledger", "Home|Index")" href="@Url.Action("Home", "Ledger")"><i class="fa-solid fa-chart-line"></i> Progress</a>

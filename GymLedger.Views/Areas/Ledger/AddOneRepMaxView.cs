@@ -13,5 +13,6 @@ namespace GymLedger.Views.Areas.Ledger
         public DateTime? Date { get; set; }
         public List<Exercise> Exercises { get; set; }  // List of Exercises for dropdown
         public float Weight { get; set; }
+        public bool IncludeInGoals { get; set; }
     }
 }

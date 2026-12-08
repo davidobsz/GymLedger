@@ -26,6 +26,7 @@ namespace GymLedger.Views.Areas.Ledger
         public string UniqueId { get; set; }
         public DateTime? Date { get; set; }
         public float Weight { get; set; }
+        public bool IncludeInGoals { get; set; }
         public DateTime? DateModified { get; set; }
         public int? UserId { get; set; }
     }
