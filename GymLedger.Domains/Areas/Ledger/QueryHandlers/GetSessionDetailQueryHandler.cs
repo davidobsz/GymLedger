@@ -49,10 +49,15 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                 var user = db.Users.FirstOrDefault(u => u.Username == this.Query.UserIdentity.Username);
 
                 var Session = db.Sessions
-                        .Where(e => e.UniqueId == this.Query.UniqueId)
+                        .Where(e => e.UniqueId == this.Query.UniqueId && e.UserId == user.Id)
                         .Include(s => s.Sets)
                         .AsNoTracking()
                         .SingleOrDefault();
+
+                if (Session == null)
+                {
+                    throw new Exception("This session does not exist");
+                }
 
                 SessionDetailView view = new SessionDetailView
                 {

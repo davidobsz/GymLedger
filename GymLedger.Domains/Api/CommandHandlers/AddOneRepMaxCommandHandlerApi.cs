@@ -28,7 +28,7 @@ namespace GymLedger.Domains.Api.CommandHandlers
 
             using (DataContext db = new DataContext()) 
             {
-                var exists = db.Exercises.Any(e => e.Name == this.Command.View.ExerciseName);
+                var exists = db.Exercises.Any(e => e.Name == this.Command.View.ExerciseName && e.User.Username == this.Command.UserIdentity.Username);
 
                 if (!exists)
                 {

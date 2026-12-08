@@ -58,7 +58,7 @@ namespace GymLedger.Domains.Account.CommandHandlers
                         
                     }
 
-                    if (user.Password != PasswordHelper.HashPassword(this.Command.View.Password))
+                    if (!PasswordHelper.VerifyPassword(this.Command.View.Password, user.Password))
                     {
                         user.FailedLoginAttempts += 1;
                         db.SaveChanges();
@@ -75,6 +75,14 @@ namespace GymLedger.Domains.Account.CommandHandlers
 
                         throw new Exception("Username or password is incorrect");
                     }
+
+                    // Successful login: reset the failed counter and upgrade old unsalted hashes
+                    user.FailedLoginAttempts = 0;
+                    if (PasswordHelper.NeedsRehash(user.Password))
+                    {
+                        user.Password = PasswordHelper.HashPassword(this.Command.View.Password);
+                    }
+                    db.SaveChanges();
                 }
 
             }
@@ -99,8 +107,8 @@ namespace GymLedger.Domains.Account.CommandHandlers
             using (DataContext db = new DataContext())
             {
                 // log user in
-                AuthCookieHelper.CreateAuthCookie(this.Command.View.Username, PasswordHelper.HashPassword(this.Command.View.Password), true);
                 var user = db.Users.SingleOrDefault(u => u.Username == this.Command.View.Username);
+                AuthCookieHelper.CreateAuthCookie(user.Username, PasswordHelper.GetSecurityStamp(user.Password), true);
                 var login = new PreviousLogin
                 {
                     UniqueId = Guid.NewGuid().ToString("N"),

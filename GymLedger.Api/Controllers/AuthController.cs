@@ -1,4 +1,5 @@
-﻿using GymLedger.Domains.Api;
+﻿using GymLedger.Domains.BaseCommands;
+using GymLedger.Domains.Api;
 using GymLedger.Domains.Api.Commands;
 using GymLedger.Views.Account.Login;
 using GymLedger.Views.Account.Registration;
@@ -36,7 +37,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(ErrorMessages.ForUser(ex));
             }
         }
 
@@ -64,7 +65,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(ErrorMessages.ForUser(ex));
             }
         }
     }

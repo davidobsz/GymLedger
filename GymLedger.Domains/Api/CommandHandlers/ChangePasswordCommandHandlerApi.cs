@@ -59,7 +59,7 @@ namespace GymLedger.Domains.Api.CommandHandlers
 
                     }
 
-                    if (user.Password != PasswordHelper.HashPassword(this.Command.View.CurrentPassword))
+                    if (!PasswordHelper.VerifyPassword(this.Command.View.CurrentPassword, user.Password))
                     {
                         user.FailedLoginAttempts += 1;
                         db.SaveChanges();
@@ -81,7 +81,7 @@ namespace GymLedger.Domains.Api.CommandHandlers
                     {
                         foreach (var pass in previousPasswords)
                         {
-                            if (PasswordHelper.HashPassword(this.Command.View.NewPassword) == pass.Password)
+                            if (PasswordHelper.VerifyPassword(this.Command.View.NewPassword, pass.Password))
                             {
                                 throw new Exception("New Password cannot be the same as previous passwords");
                             }

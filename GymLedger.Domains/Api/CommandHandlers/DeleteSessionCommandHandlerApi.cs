@@ -27,7 +27,7 @@ namespace GymLedger.Domains.Api.CommandHandlers
 
             using (DataContext db = new DataContext())
             {
-                var exists = db.Sessions.Where(s => s.UniqueId == this.Command.View.UniqueId).Any();
+                var exists = db.Sessions.Any(s => s.UniqueId == this.Command.View.UniqueId && s.User.Username == this.Command.UserIdentity.Username);
 
                 if (!exists)
                 {
@@ -58,7 +58,12 @@ namespace GymLedger.Domains.Api.CommandHandlers
                 // get user
                 var user = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
 
-                var session = db.Sessions.Where(e => e.UniqueId == this.Command.View.UniqueId).SingleOrDefault();
+                var session = db.Sessions.SingleOrDefault(e => e.UniqueId == this.Command.View.UniqueId && e.UserId == user.Id);
+
+                if (session == null)
+                {
+                    throw new Exception("This session does not exist");
+                }
 
                 db.Sessions.Remove(session);
                 db.SaveChanges();

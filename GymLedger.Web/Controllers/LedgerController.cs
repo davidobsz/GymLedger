@@ -1,4 +1,5 @@
-﻿using GymLedger.Domains.Account.Commands;
+﻿using GymLedger.Domains.BaseCommands;
+using GymLedger.Domains.Account.Commands;
 using GymLedger.Domains.Account;
 using GymLedger.Domains.Areas.Ledger.Commands;
 using System;
@@ -43,7 +44,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to add exercise" }, JsonRequestBehavior.AllowGet);
@@ -69,7 +70,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to get exercises" }, JsonRequestBehavior.AllowGet);
@@ -77,7 +78,7 @@ namespace GymLedger.Web.Controllers
         }
 
         [HttpGet]
-        public PartialViewResult GetExerciseDetails(string uniqueId)
+        public ActionResult GetExerciseDetails(string uniqueId)
         {
             try
             {
@@ -88,11 +89,12 @@ namespace GymLedger.Web.Controllers
             }
             catch (Exception ex)
             {
-                return PartialView("_ExerciseDetail");
+                // Not found or not yours: don't render the partial with a null model
+                return HttpNotFound();
             }
         }
 
-        [HttpPut]
+        [HttpPost] // site.js posts this form; [HttpPut] made every rename return 404
         public JsonResult EditExercise(EditExerciseView view)
         {
             if (ModelState.IsValid)
@@ -106,7 +108,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to edit exercise" }, JsonRequestBehavior.AllowGet);
@@ -127,7 +129,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to delete exercise" }, JsonRequestBehavior.AllowGet);
@@ -176,7 +178,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to add session" }, JsonRequestBehavior.AllowGet);
@@ -203,7 +205,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to get sessions" }, JsonRequestBehavior.AllowGet);
@@ -211,7 +213,7 @@ namespace GymLedger.Web.Controllers
         }
 
         [HttpGet]
-        public PartialViewResult GetSessionDetails(string uniqueId)
+        public ActionResult GetSessionDetails(string uniqueId)
         {
             try
             {
@@ -222,7 +224,8 @@ namespace GymLedger.Web.Controllers
             }
             catch (Exception ex)
             {
-                return PartialView("_SessionDetail");
+                // Not found or not yours: don't render the partial with a null model
+                return HttpNotFound();
             }
         }
 
@@ -240,7 +243,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to edit session" }, JsonRequestBehavior.AllowGet);
@@ -261,7 +264,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to delete session" }, JsonRequestBehavior.AllowGet);
@@ -282,7 +285,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to get exercises piechart data" }, JsonRequestBehavior.AllowGet);
@@ -302,7 +305,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to get sessions linechart data" }, JsonRequestBehavior.AllowGet);
@@ -322,7 +325,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to get sets barchart data" }, JsonRequestBehavior.AllowGet);
@@ -342,7 +345,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to get sets barchart data" }, JsonRequestBehavior.AllowGet);
@@ -362,7 +365,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to get One-Rep Max chart data" }, JsonRequestBehavior.AllowGet);
@@ -382,7 +385,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to get volume per session chart data" }, JsonRequestBehavior.AllowGet);
@@ -427,7 +430,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to get one rep maxes" }, JsonRequestBehavior.AllowGet);
@@ -470,7 +473,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to add one rep max" }, JsonRequestBehavior.AllowGet);
@@ -478,7 +481,7 @@ namespace GymLedger.Web.Controllers
         }
 
         [HttpGet]
-        public PartialViewResult GetOneRepMaxDetails(string uniqueId)
+        public ActionResult GetOneRepMaxDetails(string uniqueId)
         {
             try
             {
@@ -489,7 +492,8 @@ namespace GymLedger.Web.Controllers
             }
             catch (Exception ex)
             {
-                return PartialView("_OneRepMaxDetail");
+                // Not found or not yours: don't render the partial with a null model
+                return HttpNotFound();
             }
         }
 
@@ -507,7 +511,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to edit one rep max" }, JsonRequestBehavior.AllowGet);
@@ -528,7 +532,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to delete one rep max" }, JsonRequestBehavior.AllowGet);
@@ -549,7 +553,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to calculate one rep max" }, JsonRequestBehavior.AllowGet);

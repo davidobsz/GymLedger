@@ -51,11 +51,16 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 // get user
                 var user = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
 
-                var session = db.Sessions.Where(e => e.UniqueId == this.Command.View.UniqueId).Include(s => s.Sets).FirstOrDefault();
+                var session = db.Sessions.Where(e => e.UniqueId == this.Command.View.UniqueId && e.UserId == user.Id).Include(s => s.Sets).FirstOrDefault();
+
+                if (session == null)
+                {
+                    throw new Exception("This session does not exist");
+                }
 
                 session.Date = this.Command.View.Date;
                 session.DateModified = DateTime.UtcNow;
-                session.ExerciseId = db.Exercises.FirstOrDefault(e => e.Name == this.Command.View.Exercise)?.Id ?? session.ExerciseId;
+                session.ExerciseId = db.Exercises.FirstOrDefault(e => e.Name == this.Command.View.Exercise && e.UserId == user.Id)?.Id ?? session.ExerciseId;
 
                 foreach (var set in this.Command.View.Sets)
                 {

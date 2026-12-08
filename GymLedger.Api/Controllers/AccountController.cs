@@ -1,4 +1,5 @@
-﻿using GymLedger.Domains.Api;
+﻿using GymLedger.Domains.BaseCommands;
+using GymLedger.Domains.Api;
 using GymLedger.Domains.Areas.Ledger.Querys;
 using GymLedger.Views.Areas.Profile;
 using System;
@@ -36,7 +37,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -63,7 +64,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -91,7 +92,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -119,7 +120,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
     }

@@ -1,4 +1,5 @@
-﻿using GymLedger.Views.Areas.Ledger;
+﻿using GymLedger.Domains.BaseCommands;
+using GymLedger.Views.Areas.Ledger;
 using System;
 using System.Web.Http;
 using GymLedger.Domains.Areas.Ledger.Querys;
@@ -33,7 +34,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -59,7 +60,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -87,7 +88,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -115,7 +116,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -143,7 +144,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -171,7 +172,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -198,7 +199,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -226,7 +227,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -254,7 +255,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -282,7 +283,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -309,7 +310,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -337,7 +338,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -365,7 +366,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
 
@@ -392,7 +393,7 @@ namespace GymLedger.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message); // Invalid token or error handling
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
             }
         }
     }

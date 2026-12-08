@@ -26,7 +26,7 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
 
             using (DataContext db = new DataContext())
             {
-                var exists = db.OneRepMaxes.Any(e => e.UniqueId == this.Command.UniqueId);
+                var exists = db.OneRepMaxes.Any(e => e.UniqueId == this.Command.UniqueId && e.User.Username == this.Command.UserIdentity.Username);
 
                 if (!exists)
                 {
@@ -57,7 +57,12 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 // get user
                 var user = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
 
-                var orm = db.OneRepMaxes.SingleOrDefault(r => r.UniqueId == this.Command.UniqueId);
+                var orm = db.OneRepMaxes.SingleOrDefault(r => r.UniqueId == this.Command.UniqueId && r.UserId == user.Id);
+
+                if (orm == null)
+                {
+                    throw new Exception("Cannot find one rep max to delete");
+                }
 
                 db.OneRepMaxes.Remove(orm);
                 db.SaveChanges();

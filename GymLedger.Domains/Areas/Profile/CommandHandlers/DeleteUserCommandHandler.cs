@@ -57,7 +57,7 @@ namespace GymLedger.Domains.Areas.Profile.CommandHandlers
 
                     }
 
-                    if (user.Password != PasswordHelper.HashPassword(this.Command.View.CurrentPassword))
+                    if (!PasswordHelper.VerifyPassword(this.Command.View.CurrentPassword, user.Password))
                     {
                         user.FailedLoginAttempts += 1;
                         db.SaveChanges();

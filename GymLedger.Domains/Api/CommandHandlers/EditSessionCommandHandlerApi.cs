@@ -50,18 +50,15 @@ namespace GymLedger.Domains.Api.CommandHandlers
                 // get user
                 var user = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
 
-                var session = db.Sessions.Where(e => e.UniqueId == this.Command.View.UniqueId).Include(s => s.Sets).FirstOrDefault();
+                var session = db.Sessions.Where(e => e.UniqueId == this.Command.View.UniqueId && e.UserId == user.Id).Include(s => s.Sets).FirstOrDefault();
 
                 if (session == null)
                 {
-                    return new ApiDataCommandResponse
-                    {
-                        Success = false,
-                        Message = "could not find session with the given UniqueId"
-                    };
+                    // Throw so the controller returns 400; it reports success for any returned response
+                    throw new Exception("This session does not exist");
                 }
 
-                session.ExerciseId = db.Exercises.FirstOrDefault(e => e.Name == this.Command.View.Exercise)?.Id ?? session.ExerciseId;
+                session.ExerciseId = db.Exercises.FirstOrDefault(e => e.Name == this.Command.View.Exercise && e.UserId == user.Id)?.Id ?? session.ExerciseId;
 
                 foreach (var set in this.Command.View.Sets)
                 {

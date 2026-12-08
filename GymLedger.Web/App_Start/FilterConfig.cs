@@ -8,6 +8,9 @@ namespace GymLedger.Web
         public static void RegisterGlobalFilters(GlobalFilterCollection filters)
         {
             filters.Add(new HandleErrorAttribute());
+
+            // CSRF protection for every POST/PUT/PATCH/DELETE (form field or AJAX header)
+            filters.Add(new ValidateAntiForgeryOnUnsafeVerbsAttribute());
         }
     }
 }

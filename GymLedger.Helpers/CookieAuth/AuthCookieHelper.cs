@@ -14,16 +14,19 @@ namespace GymLedger.Helpers.CookieAuth
 {
     public static class AuthCookieHelper
     {
-        public static void CreateAuthCookie(string username, string password, bool isPersistent)
+        /// <param name="securityStamp">
+        /// Value from PasswordHelper.GetSecurityStamp(storedHash). It is checked on every request,
+        /// so changing the password signs out existing sessions.
+        /// </param>
+        public static void CreateAuthCookie(string username, string securityStamp, bool isPersistent)
         {
-            // You can combine username and a hashed password as a ticket for extra security
             var authTicket = new FormsAuthenticationTicket(
                 1, // Version
                 username, // Username
                 DateTime.Now, // Issue date
                 DateTime.Now.AddHours(2), // Expiration date
                 isPersistent,
-                password // User-specific data
+                securityStamp // User-specific data
             );
 
             // Encrypt the ticket
@@ -65,19 +68,21 @@ namespace GymLedger.Helpers.CookieAuth
             }
         }
         private static readonly object _lock = new object();
-        public static bool ValidateUser(string username, string password)
+        public static bool ValidateUser(string username, string securityStamp)
         {
-            // if needed to prevent concurrent users
-            /*lock (_lock)
-            {
-                using (var db = new DataContext())
-                {
-                    return db.Users.Any(u => u.Username == username && u.Password == password);
-                }
-            }*/
             using (var db = new DataContext())
             {
-                return db.Users.Any(u => u.Username == username && u.Password == password);
+                var storedHash = db.Users
+                    .Where(u => u.Username == username)
+                    .Select(u => u.Password)
+                    .FirstOrDefault();
+
+                if (storedHash == null)
+                {
+                    return false;
+                }
+
+                return PasswordHelper.PasswordHelper.FixedTimeEquals(PasswordHelper.PasswordHelper.GetSecurityStamp(storedHash), securityStamp);
             }
         }
 

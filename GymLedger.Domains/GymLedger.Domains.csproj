@@ -154,6 +154,7 @@
     <Compile Include="Areas\Profile\Querys\AccountDetailsGetQuery.cs" />
     <Compile Include="BaseCommands\ApiDataCommandResponse.cs" />
     <Compile Include="BaseCommands\DataCommandResponse.cs" />
+    <Compile Include="BaseCommands\ErrorMessages.cs" />
     <Compile Include="BaseCommands\ICommand.cs" />
     <Compile Include="BaseCommands\ICommandHandler.cs" />
     <Compile Include="BaseQuerys\IQuery.cs" />

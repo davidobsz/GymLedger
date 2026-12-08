@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Configuration;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
@@ -10,12 +11,33 @@ namespace GymLedger.Helpers.JwtAuth
 {
     public static class JwtTokenHelper
     {
-        private static readonly string SecretKey = "SuperSecureLongKeyForJwtAuthentication!123123432424332"; // Replace with a secure key.
+        private const string SecretKeySetting = "JwtSecretKey";
+        private const int MinimumKeyLength = 32;
+
+        private static readonly Lazy<byte[]> SigningKey = new Lazy<byte[]>(LoadSigningKey);
+
+        /// <summary>
+        /// Reads the signing key from appSettings["JwtSecretKey"]. In the Api project that value lives in
+        /// Secrets.config, which is git-ignored (see Secrets.config.example).
+        /// </summary>
+        private static byte[] LoadSigningKey()
+        {
+            var secret = ConfigurationManager.AppSettings[SecretKeySetting];
+
+            if (string.IsNullOrWhiteSpace(secret) || secret.Length < MinimumKeyLength || secret.StartsWith("REPLACE_", StringComparison.Ordinal))
+            {
+                throw new ConfigurationErrorsException(
+                    $"appSettings '{SecretKeySetting}' is missing or shorter than {MinimumKeyLength} characters. " +
+                    "Copy Secrets.config.example to Secrets.config in the Api project and set a long random value.");
+            }
+
+            return Encoding.UTF8.GetBytes(secret);
+        }
 
         public static string GenerateToken(User user)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(SecretKey);
+            var key = SigningKey.Value;
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
@@ -35,12 +57,14 @@ namespace GymLedger.Helpers.JwtAuth
         public static User GetUserFromToken(string token)
         {
             var handler = new JwtSecurityTokenHandler();
-            var key = Encoding.ASCII.GetBytes(SecretKey); // Your secret key
+            var key = SigningKey.Value;
             var validationParameters = new TokenValidationParameters
             {
                 ValidateIssuer = false,
                 ValidateAudience = false,
                 ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                RequireSignedTokens = true,
                 IssuerSigningKey = new SymmetricSecurityKey(key)
             };
 

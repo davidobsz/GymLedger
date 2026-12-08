@@ -29,7 +29,7 @@ namespace GymLedger.Domains.Api.QueryHandler
 
             using (DataContext db = new DataContext())
             {
-                var exists = db.Sessions.Any(s => s.UniqueId == this.Query.UniqueId);
+                var exists = db.Sessions.Any(s => s.UniqueId == this.Query.UniqueId && s.User.Username == this.Query.UserIdentity.Username);
 
                 if (!exists)
                 {

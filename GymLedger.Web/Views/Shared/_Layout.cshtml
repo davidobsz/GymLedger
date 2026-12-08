@@ -77,7 +77,22 @@
         </footer>
     </div>
 
+    @* Page-level anti-forgery token; the script below sends it as a header on every non-GET AJAX call *@
+    <div id="antiForgeryToken" class="d-none">@Html.AntiForgeryToken()</div>
+
     @Scripts.Render("~/bundles/jquery")
+    <script>
+        // Attach the anti-forgery token to every non-GET jQuery AJAX request
+        $(document).ajaxSend(function (event, xhr, settings) {
+            var method = (settings.type || settings.method || 'GET').toUpperCase();
+            if (method !== 'GET' && method !== 'HEAD') {
+                var token = $('#antiForgeryToken input[name="__RequestVerificationToken"]').val();
+                if (token) {
+                    xhr.setRequestHeader('RequestVerificationToken', token);
+                }
+            }
+        });
+    </script>
     @Scripts.Render("~/bundles/bootstrap")
     @Scripts.Render("~/bundles/account")
     @Scripts.Render("~/bundles/growl")

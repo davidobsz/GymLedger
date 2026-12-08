@@ -51,7 +51,7 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                 var user = db.Users.FirstOrDefault(u => u.Username == Query.UserIdentity.Username);
                 if (user == null) return view;
 
-                var exercise = db.Exercises.FirstOrDefault(e => e.UniqueId == Query.UniqueId);
+                var exercise = db.Exercises.FirstOrDefault(e => e.UniqueId == Query.UniqueId && e.UserId == user.Id);
                 if (exercise == null) return view;
 
                 var sessions = db.Sessions

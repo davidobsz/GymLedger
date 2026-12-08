@@ -26,7 +26,8 @@ namespace GymLedger.Domains.Api.CommandHandlers
 
             using (DataContext db = new DataContext())
             {
-                var exists = db.Users.Where(e => e.UniqueId == this.Command.View.UniqueId).Any();
+                // Only the signed-in user may delete their own account
+                var exists = db.Users.Any(e => e.UniqueId == this.Command.View.UniqueId && e.Username == this.Command.UserIdentity.Username);
 
                 if (!exists)
                 {

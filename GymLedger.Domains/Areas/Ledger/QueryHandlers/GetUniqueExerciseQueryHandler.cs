@@ -48,8 +48,13 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                 var user = db.Users.FirstOrDefault(u => u.Username == this.Query.UserIdentity.Username);
 
                 var exercise = db.Exercises.AsNoTracking()
-                        .Where(e => e.UniqueId == this.Query.UniqueId)
+                        .Where(e => e.UniqueId == this.Query.UniqueId && e.UserId == user.Id)
                         .SingleOrDefault();
+
+                if (exercise == null)
+                {
+                    throw new Exception("This exercise does not exist");
+                }
 
                 return new ExerciseDetailView
                 {

@@ -39,7 +39,7 @@ namespace GymLedger.Domains.Api.CommandHandlers
                     throw new Exception("Your account is locked. Please try again later.");
                 }
 
-                if (user.Password != PasswordHelper.HashPassword(command.View.Password))
+                if (!PasswordHelper.VerifyPassword(command.View.Password, user.Password))
                 {
                     user.FailedLoginAttempts++;
 
@@ -56,6 +56,12 @@ namespace GymLedger.Domains.Api.CommandHandlers
                 user.FailedLoginAttempts = 0;
                 user.IsLockedOut = false;
                 user.LockedOutDate = null;
+
+                // Upgrade old unsalted hashes now that we know the plain-text password
+                if (PasswordHelper.NeedsRehash(user.Password))
+                {
+                    user.Password = PasswordHelper.HashPassword(command.View.Password);
+                }
 
                 db.SaveChanges();
             }

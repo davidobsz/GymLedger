@@ -47,7 +47,12 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 // get user
                 var user = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
 
-                var orm = db.OneRepMaxes.SingleOrDefault(r => r.UniqueId == this.Command.View.UniqueId);
+                var orm = db.OneRepMaxes.SingleOrDefault(r => r.UniqueId == this.Command.View.UniqueId && r.UserId == user.Id);
+
+                if (orm == null)
+                {
+                    throw new Exception("Cannot find one rep max to edit");
+                }
 
                 // update one rep max value
                 orm.Weight = this.Command.View.Weight;

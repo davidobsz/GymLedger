@@ -48,7 +48,12 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 // get user
                 var user = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
 
-                var exercise = db.Exercises.Where(e => e.UniqueId == this.Command.View.UniqueId).SingleOrDefault();
+                var exercise = db.Exercises.SingleOrDefault(e => e.UniqueId == this.Command.View.UniqueId && e.UserId == user.Id);
+
+                if (exercise == null)
+                {
+                    throw new Exception("This exercise does not exist");
+                }
 
                 db.Exercises.Remove(exercise);
                 db.SaveChanges();

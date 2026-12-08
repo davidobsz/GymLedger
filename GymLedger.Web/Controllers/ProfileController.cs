@@ -1,4 +1,5 @@
-﻿using GymLedger.Domains.Areas.Ledger.Commands;
+﻿using GymLedger.Domains.BaseCommands;
+using GymLedger.Domains.Areas.Ledger.Commands;
 using GymLedger.Domains.Areas.Ledger;
 using GymLedger.Domains.Areas.Profile;
 using GymLedger.Views.Areas.Ledger;
@@ -50,7 +51,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to change password" }, JsonRequestBehavior.AllowGet);
@@ -76,7 +77,7 @@ namespace GymLedger.Web.Controllers
                 }
                 catch (Exception ex)
                 {
-                    return Json(new { success = false, responseText = ex.Message }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
                 }
             }
             return Json(new { success = false, responseText = "Failed to change password" }, JsonRequestBehavior.AllowGet);
