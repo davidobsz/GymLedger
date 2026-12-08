@@ -223,6 +223,9 @@
     <Content Include="Scripts\jquery-3.7.1.slim.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Web.config" />
+    <!-- Git-ignored but needed at runtime, so publish must upload them. -->
+    <Content Include="ConnectionStrings.config" Condition="Exists('ConnectionStrings.config')" />
+    <Content Include="Secrets.config" Condition="Exists('Secrets.config')" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </Content>
