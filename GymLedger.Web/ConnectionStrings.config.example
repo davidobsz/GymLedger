@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copy this file to ConnectionStrings.config (same folder) and fill in real values.
+  ConnectionStrings.config is git-ignored and loaded by Web.config through
+  <connectionStrings configSource="ConnectionStrings.config"/>. The site will not start without it.
+  Only one "GymLedger" entry may be active at a time.
+-->
+<connectionStrings>
+  <!-- Local database -->
+  <add name="GymLedger" connectionString="Data Source=(LocalDb)\MSSQLLocalDB;Initial Catalog=GymLedger;Integrated Security=True" providerName="System.Data.SqlClient" />
+
+  <!-- Azure SQL (replace the server, database, user and password)
+  <add name="GymLedger" connectionString="Server=tcp:YOUR_SERVER.database.windows.net,1433;Initial Catalog=YOUR_DATABASE;Persist Security Info=False;User ID=YOUR_USER;Password=YOUR_PASSWORD;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;" providerName="System.Data.SqlClient" />
+  -->
+</connectionStrings>

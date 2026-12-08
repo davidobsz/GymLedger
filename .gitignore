@@ -363,3 +363,5 @@ MigrationBackup/
 FodyWeavers.xsd
 # Local secrets (JWT signing key etc.)
 Secrets.config
+# Local database connection strings (may hold passwords). Copy ConnectionStrings.config.example to start.
+ConnectionStrings.config
