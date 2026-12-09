@@ -112,6 +112,8 @@ a:hover { text-decoration: underline; }
 }
 @media (min-width: 1200px) and (max-width: 1399.98px) {
     .gl-navbar .nav-link { padding: .5rem .55rem !important; font-size: .875rem; }
+    /* Seven links fit on one line here only without their icons */
+    .gl-navbar .navbar-nav:first-child .nav-link i { display: none; }
 }
 .gl-navbar .nav-link:hover { color: var(--gl-text); background: #f2f4f7; }
 .gl-navbar .nav-link.active { color: var(--gl-primary); background: var(--gl-primary-soft); }
@@ -444,6 +446,33 @@ a:hover { text-decoration: underline; }
     background: #f9fafb;
     border: 1px solid var(--gl-border);
 }
+
+/* ---------- Fasting ---------- */
+.fast-card { border-top: 3px solid var(--gl-primary); }
+.fast-card.fast-done { border-top-color: var(--gl-success); }
+.fast-clock-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+.fast-clock-label { font-size: .75rem; color: var(--gl-muted); text-transform: uppercase; letter-spacing: .03em; font-weight: 600; }
+.fast-clock { font-size: 1.75rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--gl-text); }
+.fast-clock-secondary { font-size: 1.15rem; font-weight: 600; color: var(--gl-muted); }
+.fast-done .fast-clock-secondary { color: var(--gl-success); }
+.fast-progress-wrap { position: relative; }
+.fast-marker {
+    position: absolute; top: 50%; width: 2px; height: 14px; margin-left: -1px; transform: translateY(-50%);
+    background: var(--gl-surface); border-radius: 1px; box-shadow: 0 0 0 1px rgba(16, 24, 40, .12);
+}
+.fast-phase { display: flex; gap: .75rem; align-items: flex-start; padding: .75rem; border-radius: var(--gl-radius-sm); background: var(--gl-primary-soft); }
+.fast-done .fast-phase { background: #ecfdf3; }
+.fast-phase-icon {
+    width: 2rem; height: 2rem; border-radius: .55rem; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--gl-surface); color: var(--gl-primary);
+}
+.fast-done .fast-phase-icon { color: var(--gl-success); }
+.fast-phase-list .fast-phase-icon { background: var(--gl-primary-soft); }
+.fast-presets { display: flex; flex-wrap: wrap; gap: .4rem; }
+.fast-preset { border: 1px solid var(--gl-border); background: var(--gl-surface); color: var(--gl-text); min-width: 3.25rem; }
+.fast-preset:hover { border-color: var(--gl-primary); color: var(--gl-primary); }
+.fast-preset.active { background: var(--gl-primary); border-color: var(--gl-primary); color: #fff; }
 
 /* ---------- Footer link ---------- */
 .gl-footer-link { color: var(--gl-muted); text-decoration: none; }

@@ -124,6 +124,23 @@
             </div>
 
             <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="card-title">Fasting</h2>
+                        <div class="card-subtitle">Your running fasts, live.</div>
+                    </div>
+                    <a class="btn btn-light btn-sm" href="@Url.Action("Fasting", "Ledger")">View all</a>
+                </div>
+                <div class="list-group list-group-flush gl-list" id="dashboardFasts"
+                     data-url="@Url.Action("GetFasts", "Ledger")"
+                     data-page-url="@Url.Action("Fasting", "Ledger")">
+                    <div class="list-group-item text-center text-muted py-4">
+                        <span class="spinner-border spinner-border-sm me-2"></span> Loading&hellip;
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
                 <div class="card-header">
                     <h2 class="card-title">Most trained</h2>
                     <div class="card-subtitle">Jump straight to an exercise's progress.</div>

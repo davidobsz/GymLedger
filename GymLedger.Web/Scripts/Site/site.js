@@ -158,6 +158,24 @@ $(document).on('click', '[data-empty-trigger]', function (e) {
                 danger: true
             }
         },
+        '#addFastForm': {},
+        '#editFastForm': {},
+        '#endFastForm': {
+            confirm: {
+                title: 'End this fast?',
+                message: 'The timer stops now and the fast moves to your recent fasts.',
+                confirmText: 'End fast',
+                danger: false
+            }
+        },
+        '#deleteFastForm': {
+            confirm: {
+                title: 'Delete this fast?',
+                message: 'The fast and its timer will be permanently deleted.',
+                confirmText: 'Delete fast',
+                danger: true
+            }
+        },
         '#deleteExerciseForm': {
             confirm: {
                 title: 'Delete this exercise?',

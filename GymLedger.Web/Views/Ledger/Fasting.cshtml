@@ -1,0 +1,63 @@
+@{
+    ViewBag.Title = "Fasting";
+    ViewBag.Subtitle = "Run as many fasting timers as you like and see what your body is doing, hour by hour.";
+}
+
+@section actions {
+    <button type="button" class="btn btn-primary" id="addFast">
+        <i class="fa-solid fa-play me-1"></i> Start a fast
+    </button>
+}
+
+<div id="fastingPage"
+     data-url="@Url.Action("GetFasts", "Ledger")"
+     data-details-url="@Url.Action("GetFastDetails", "Ledger")"
+     data-add-url="@Url.Action("AddFastPartial", "Ledger")"
+     data-end-url="@Url.Action("EndFast", "Ledger")">
+
+    <div id="fastsLoading" class="text-center text-muted py-5">
+        <span class="spinner-border spinner-border-sm me-2"></span>Loading your fasts&hellip;
+    </div>
+
+    <div id="fastsEmpty" class="card d-none mb-4">
+        <div class="card-body">
+            <div class="empty-state py-5">
+                <div class="empty-state-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                <h6>No fasts running</h6>
+                <div class="small mb-3">
+                    Start a timer for a <strong>16:8</strong>, a <strong>24 hour</strong> fast or any length you like.
+                    Each one gets its own card showing how long you've gone, how long is left and which phase you're in.
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" data-empty-trigger="#addFast">
+                    <i class="fa-solid fa-play me-1"></i> Start your first fast
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <section id="activeFastsSection" class="d-none mb-4">
+        <h2 class="section-title">Running now <span class="gl-pill ms-1" id="activeFastsCount"></span></h2>
+        <div class="row g-3" id="activeFasts"></div>
+    </section>
+
+    <div class="row g-4">
+        <section id="pastFastsSection" class="col-12 col-xl-6 d-none">
+            <h2 class="section-title">Recent fasts</h2>
+            <div class="card">
+                <div class="list-group list-group-flush" id="pastFasts"></div>
+            </div>
+        </section>
+
+        <section class="col-12 col-xl-6" id="fastPhasesSection">
+            <h2 class="section-title">What happens while you fast</h2>
+            <div class="card">
+                <div class="list-group list-group-flush fast-phase-list" id="fastPhases"></div>
+                <div class="card-footer small text-muted">
+                    <i class="fa-solid fa-circle-info me-1"></i>
+                    Timings are approximate and vary from person to person. This is general information, not medical advice.
+                    Speak to a doctor before fasting if you're pregnant, diabetic, take medication or have a history of disordered eating.
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

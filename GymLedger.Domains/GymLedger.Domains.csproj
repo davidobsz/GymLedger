@@ -125,6 +125,11 @@
     <Compile Include="Areas\Ledger\CommandHandlers\GoalCommandHandlers.cs" />
     <Compile Include="Areas\Ledger\Querys\GoalQueries.cs" />
     <Compile Include="Areas\Ledger\QueryHandlers\GoalQueryHandlers.cs" />
+    <Compile Include="Areas\Ledger\LedgerFactory.Fasts.cs" />
+    <Compile Include="Areas\Ledger\Commands\FastCommands.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\FastCommandHandlers.cs" />
+    <Compile Include="Areas\Ledger\Querys\FastQueries.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\FastQueryHandlers.cs" />
     <Compile Include="Areas\Ledger\QueryHandlers\GetExerciseDetailQueryHandler.cs" />
     <Compile Include="Areas\Ledger\QueryHandlers\GetExercisesQueryHandler.cs" />
     <Compile Include="Areas\Ledger\QueryHandlers\GetExercisesSetsBarchartQueryHandler.cs" />
