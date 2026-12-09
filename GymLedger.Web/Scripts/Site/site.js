@@ -158,6 +158,7 @@ $(document).on('click', '[data-empty-trigger]', function (e) {
                 danger: true
             }
         },
+        '#sendFriendRequestForm': {},
         '#addFastForm': {},
         '#editFastForm': {},
         '#endFastForm': {

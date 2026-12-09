@@ -1,0 +1,160 @@
+@{
+    ViewBag.Title = "Friends";
+    ViewBag.Subtitle = "Add friends by username, see who's on top this week, and go head to head.";
+}
+
+@section actions {
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addFriendModal">
+        <i class="fa-solid fa-user-plus me-1"></i> Add a friend
+    </button>
+}
+
+<div id="friendsPage"
+     data-url="@Url.Action("GetFriends", "Ledger")"
+     data-respond-url="@Url.Action("RespondFriendRequest", "Ledger")"
+     data-remove-url="@Url.Action("RemoveFriend", "Ledger")">
+
+    <div id="friendsLoading" class="text-center text-muted py-5">
+        <span class="spinner-border spinner-border-sm me-2"></span>Loading your friends&hellip;
+    </div>
+
+    <div class="row g-4 d-none" id="friendsContent">
+        <div class="col-12 col-xl-8 d-flex flex-column gap-4">
+
+            @* Requests waiting for you, and ones you sent *@
+            <section id="friendRequestsSection" class="d-none">
+                <h2 class="section-title">Friend requests <span class="gl-pill ms-1" id="friendRequestsCount"></span></h2>
+                <div class="card">
+                    <div class="list-group list-group-flush" id="friendRequests"></div>
+                </div>
+            </section>
+
+            <div id="friendsEmpty" class="card d-none">
+                <div class="card-body">
+                    <div class="empty-state py-5">
+                        <div class="empty-state-icon"><i class="fa-solid fa-user-group"></i></div>
+                        <h6>No friends yet</h6>
+                        <div class="small mb-3">
+                            Add a friend by their GymLedger username. Once they accept, you'll see each other on the leaderboards
+                            and can compare sessions, lifts, goals and fasts. You choose what you share.
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addFriendModal">
+                            <i class="fa-solid fa-user-plus me-1"></i> Add your first friend
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <section id="friendBoardsSection" class="d-none">
+                <h2 class="section-title"><i class="fa-solid fa-ranking-star text-warning me-2"></i>Leaderboards</h2>
+                <div class="row g-3" id="friendBoards"></div>
+            </section>
+
+            <section id="friendLiftsSection" class="d-none">
+                <h2 class="section-title"><i class="fa-solid fa-dumbbell text-primary me-2"></i>Strength head to head</h2>
+                <div class="card">
+                    <div class="card-body pb-2">
+                        <p class="small text-muted mb-3">Best estimated one rep max for each lift you have in common, worked out from logged sets. Lifts are matched by exercise name.</p>
+                        <div class="table-responsive" id="friendLifts"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-12 col-xl-4 d-flex flex-column gap-4">
+            <section id="friendListSection" class="d-none">
+                <h2 class="section-title">Your friends <span class="gl-pill ms-1" id="friendCount"></span></h2>
+                <div class="card">
+                    <div class="list-group list-group-flush" id="friendList"></div>
+                </div>
+            </section>
+
+            <section>
+                <h2 class="section-title"><i class="fa-solid fa-user-shield text-primary me-2"></i>What you share</h2>
+                <div class="card">
+                    <div class="card-body">
+                        <p class="small text-muted">Your friends only see what's ticked. People who haven't accepted your request see nothing but your username.</p>
+                        @using (Html.BeginForm("SaveFriendSettings", "Ledger", FormMethod.Post, new { id = "friendSettingsForm", novalidate = "novalidate" }))
+                        {
+                            <div class="friend-share-list">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="shareActivity" name="ShareActivity" value="true" />
+                                    <label class="form-check-label" for="shareActivity"><strong>Activity</strong><span>Sessions, sets, volume and your training streak.</span></label>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="shareStrength" name="ShareStrength" value="true" />
+                                    <label class="form-check-label" for="shareStrength"><strong>Strength</strong><span>Your best estimated one rep max for each lift.</span></label>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="shareGoals" name="ShareGoals" value="true" />
+                                    <label class="form-check-label" for="shareGoals"><strong>Goals</strong><span>Your lift goals and how close you are.</span></label>
+                                </div>
+                                <div class="form-check form-switch ms-4" id="shareBodyweightRow">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="shareBodyweight" name="ShareBodyweight" value="true" />
+                                    <label class="form-check-label" for="shareBodyweight"><strong>Bodyweight goals too</strong><span>Includes your target bodyweight. Off unless you turn it on.</span></label>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="shareFasting" name="ShareFasting" value="true" />
+                                    <label class="form-check-label" for="shareFasting"><strong>Fasting</strong><span>Fasts you're running now and your fasting totals.</span></label>
+                                </div>
+                            </div>
+                        }
+                        <div class="small text-muted mt-2" id="friendSettingsStatus" aria-live="polite"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+@* Add a friend *@
+<div class="modal fade" id="addFriendModal" tabindex="-1" aria-labelledby="addFriendModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-header-icon"><i class="fa-solid fa-user-plus"></i></span>
+                <div class="me-auto">
+                    <h5 class="modal-title" id="addFriendModalLabel">Add a friend</h5>
+                    <div class="modal-subtitle">They'll get a request to accept on their Friends page.</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                @using (Html.BeginForm("SendFriendRequest", "Ledger", FormMethod.Post, new { role = "form", id = "sendFriendRequestForm", novalidate = "novalidate" }))
+                {
+                    <label for="friendUsername" class="form-label">Their username</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-at"></i></span>
+                        <input type="text" id="friendUsername" name="Username" class="form-control" maxlength="100" autocomplete="off" required />
+                    </div>
+                    <div class="form-text">Ask your friend for the username they log in with.</div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" form="sendFriendRequestForm" class="btn btn-primary px-4"><i class="fa-solid fa-paper-plane me-1"></i> Send request</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* You vs a friend, filled in by friends.js *@
+<div class="modal fade" id="friendCompareModal" tabindex="-1" aria-labelledby="friendCompareModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-header-icon"><i class="fa-solid fa-scale-balanced"></i></span>
+                <div class="me-auto min-w-0">
+                    <h5 class="modal-title text-truncate" id="friendCompareModalLabel">Head to head</h5>
+                    <div class="modal-subtitle" id="friendCompareScore"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="friendCompareBody"></div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-outline-danger" id="friendRemove"><i class="fa-solid fa-user-minus me-1"></i> Remove friend</button>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -26,5 +26,7 @@ namespace GymLedger.Data
         public DbSet<OneRepMax> OneRepMaxes { get; set; }
         public DbSet<Goal> Goals { get; set; }
         public DbSet<Fast> Fasts { get; set; }
+        public DbSet<Friendship> Friendships { get; set; }
+        public DbSet<FriendSettings> FriendSettings { get; set; }
     }
 }

@@ -87,6 +87,10 @@
     <Compile Include="Migrations\202612091352010_v_1.6_Fasts.Designer.cs">
       <DependentUpon>202612091352010_v_1.6_Fasts.cs</DependentUpon>
     </Compile>
+    <Compile Include="Migrations\202612091434209_v_1.7_Friends.cs" />
+    <Compile Include="Migrations\202612091434209_v_1.7_Friends.Designer.cs">
+      <DependentUpon>202612091434209_v_1.7_Friends.cs</DependentUpon>
+    </Compile>
     <Compile Include="Migrations\Configuration.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
@@ -125,6 +129,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Migrations\202612091352010_v_1.6_Fasts.resx">
       <DependentUpon>202612091352010_v_1.6_Fasts.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612091434209_v_1.7_Friends.resx">
+      <DependentUpon>202612091434209_v_1.7_Friends.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

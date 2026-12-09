@@ -34,6 +34,7 @@
                     <li><a href="#one-rep-maxes">One rep maxes</a></li>
                     <li><a href="#goals">Goals</a></li>
                     <li><a href="#fasting">Fasting</a></li>
+                    <li><a href="#friends">Friends</a></li>
                     <li><a href="#progress">Progress charts</a></li>
                     <li><a href="#dashboard">Dashboard</a></li>
                     <li><a href="#account">Your account</a></li>
@@ -59,7 +60,7 @@
                     <div class="help-flow-item"><span class="gl-list-icon"><i class="fa-solid fa-chart-line"></i></span><span>See charts, goals and your dashboard fill up</span></div>
                 </div>
 
-                <p class="mb-0 text-muted small">The top bar takes you to each page: Dashboard, Exercises, Sessions, One rep maxes, Goals, Fasting and Progress. Your name on the right opens your account settings.</p>
+                <p class="mb-0 text-muted small">The top bar takes you to each page: Dashboard, Exercises, Sessions, One rep maxes, Goals, Fasting, Friends and Progress. Your name on the right opens your account settings.</p>
             </div>
         </section>
 
@@ -284,10 +285,47 @@
             </div>
         </section>
 
-        @* 7. Progress *@
+        @* 7. Friends *@
+        <section id="friends" class="card help-section">
+            <div class="card-body">
+                <h2 class="help-title"><span class="help-step">7</span> Friends</h2>
+                <div class="row g-4 align-items-start">
+                    <div class="col-12 col-md-7">
+                        <div class="help-mock" aria-hidden="true">
+                            <div class="help-mock-bar"><span></span><span></span><span></span><em>Friends</em></div>
+                            <div class="help-mock-body">
+                                <div class="help-mock-card help-pinned mb-3">
+                                    <div class="d-flex align-items-center gap-2 mb-2"><i class="fa-solid fa-calendar-week text-primary"></i><span class="fw-semibold">Sessions, last 7 days</span></div>
+                                    <div class="friend-board-row"><span class="friend-rank friend-rank-1"><i class="fa-solid fa-crown"></i></span><span class="flex-grow-1">sam</span><span class="fw-semibold">5 sessions</span></div>
+                                    <div class="friend-board-row is-me"><span class="friend-rank friend-rank-2">2</span><span class="flex-grow-1">You</span><span class="fw-semibold">4 sessions</span></div>
+                                    <div class="friend-board-row"><span class="friend-rank friend-rank-3">3</span><span class="flex-grow-1">alex</span><span class="fw-semibold">2 sessions</span></div>
+                                    <span class="help-pin">1</span>
+                                </div>
+                                <div class="help-mock-card help-pinned">
+                                    <div class="fw-semibold small mb-2">Bench Press</div>
+                                    <div class="friend-bar is-me"><span class="friend-bar-fill" style="width:93%"></span><span class="friend-bar-text">You &middot; <strong>120 kg</strong> <span class="text-muted">(100 kg &times; 6)</span></span></div>
+                                    <div class="friend-bar is-win"><span class="friend-bar-fill" style="width:100%"></span><span class="friend-bar-text">sam &middot; <strong>128.3 kg</strong> <span class="text-muted">(110 kg &times; 5)</span></span></div>
+                                    <span class="help-pin">2</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <ol class="help-notes">
+                            <li><strong>Leaderboards</strong> rank you and your friends on sessions this week, training streak, volume, goals achieved and fasting.</li>
+                            <li><strong>Head to head.</strong> Click a friend to compare yourselves side by side: activity, the lifts you both do, goals and fasts, with a running score.</li>
+                        </ol>
+                        <p class="small text-muted mb-2">Press <strong>Add a friend</strong> and type their username. They accept the request on their own Friends page. If they've already sent you one, adding them back accepts it.</p>
+                        <p class="small text-muted mb-0">Under <strong>What you share</strong>, switch off anything you'd rather keep private. Bodyweight goals stay hidden unless you turn them on. Lifts are matched by exercise name, so use the same names as your friends.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        @* 8. Progress *@
         <section id="progress" class="card help-section">
             <div class="card-body">
-                <h2 class="help-title"><span class="help-step">7</span> Progress charts</h2>
+                <h2 class="help-title"><span class="help-step">8</span> Progress charts</h2>
                 <div class="row g-4 align-items-start">
                     <div class="col-12 col-md-7">
                         <div class="help-mock" aria-hidden="true">
@@ -333,7 +371,7 @@
         @* 7. Dashboard *@
         <section id="dashboard" class="card help-section">
             <div class="card-body">
-                <h2 class="help-title"><span class="help-step">8</span> Dashboard</h2>
+                <h2 class="help-title"><span class="help-step">9</span> Dashboard</h2>
                 <div class="row g-4 align-items-start">
                     <div class="col-12 col-md-7">
                         <div class="help-mock" aria-hidden="true">
@@ -373,7 +411,7 @@
         @* 8. Account *@
         <section id="account" class="card help-section">
             <div class="card-body">
-                <h2 class="help-title"><span class="help-step">9</span> Your account</h2>
+                <h2 class="help-title"><span class="help-step">10</span> Your account</h2>
                 <p class="mb-2">Click your name in the top right, then <strong>Account settings</strong>. There you can see your account details and recent sign-ins, change your password, or delete your account. <strong>Log out</strong> is in the same menu.</p>
                 <p class="small text-muted mb-0">Your password needs at least 8 characters. Everything you log is private to your account.</p>
             </div>
@@ -382,7 +420,7 @@
         @* 9. Tips *@
         <section id="tips" class="card help-section">
             <div class="card-body">
-                <h2 class="help-title"><span class="help-step">10</span> Tips</h2>
+                <h2 class="help-title"><span class="help-step">11</span> Tips</h2>
                 <ul class="help-tips">
                     <li><i class="fa-solid fa-lightbulb"></i> Log sessions on the day you train, so your charts and goal pace stay accurate.</li>
                     <li><i class="fa-solid fa-lightbulb"></i> Use the same exercise every time for a lift. "Bench Press" and "Bench" count as two different exercises.</li>

@@ -58,6 +58,8 @@ namespace GymLedger.Domains.Api.CommandHandlers
                 // get user
                 var user = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
 
+                // Friendships point at two users, so the database can't cascade them; remove them here
+                db.Friendships.RemoveRange(db.Friendships.Where(f => f.RequesterId == user.Id || f.AddresseeId == user.Id));
                 db.Users.Remove(user);
                 db.SaveChanges();
 

@@ -474,6 +474,38 @@ a:hover { text-decoration: underline; }
 .fast-preset:hover { border-color: var(--gl-primary); color: var(--gl-primary); }
 .fast-preset.active { background: var(--gl-primary); border-color: var(--gl-primary); color: #fff; }
 
+/* ---------- Friends ---------- */
+.nav-badge { background: var(--gl-danger); color: #fff; font-size: .68rem; font-weight: 700; padding: .2rem .45rem; line-height: 1; min-width: 1.15rem; }
+.navbar-toggler { position: relative; }
+.nav-toggler-dot {
+    position: absolute; top: .3rem; right: .3rem; width: .6rem; height: .6rem; border-radius: 50%;
+    background: var(--gl-danger); box-shadow: 0 0 0 2px var(--gl-surface);
+}
+.friend-avatar { width: 2.25rem; height: 2.25rem; flex-shrink: 0; }
+.friend-compare-table .friend-avatar, .friend-lifts-table .friend-avatar { width: 1.6rem; height: 1.6rem; font-size: .75rem; margin-right: .25rem; }
+.friend-avatar-me { background: var(--gl-primary); color: #fff; }
+.friend-board-row { display: flex; align-items: center; gap: .65rem; padding: .4rem .5rem; border-radius: var(--gl-radius-sm); font-size: .92rem; }
+.friend-board-row.is-me { background: var(--gl-primary-soft); }
+.friend-rank {
+    width: 1.6rem; height: 1.6rem; border-radius: 50%; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: .75rem; font-weight: 700; color: var(--gl-muted); background: #f2f4f7;
+}
+.friend-rank-1 { background: #fef0c7; color: #dc6803; }
+.friend-rank-2 { background: #eaecf0; color: #475467; }
+.friend-rank-3 { background: #fbe8d9; color: #b54708; }
+.friend-lifts-table th, .friend-compare-table th { font-size: .8rem; color: var(--gl-muted); font-weight: 600; white-space: nowrap; }
+.friend-lifts-table .is-me { background: rgba(var(--gl-primary-rgb), .05); }
+.friend-compare-table td.friend-win { font-weight: 600; color: var(--gl-text); }
+.friend-bar { position: relative; height: 1.9rem; border-radius: .4rem; background: #f2f4f7; margin-bottom: .3rem; overflow: hidden; }
+.friend-bar-fill { position: absolute; inset: 0 auto 0 0; background: #d0d5dd; border-radius: .4rem; }
+.friend-bar.is-me .friend-bar-fill { background: rgba(var(--gl-primary-rgb), .35); }
+.friend-bar.is-win .friend-bar-fill { background: rgba(22, 163, 74, .3); }
+.friend-bar-text { position: relative; display: block; padding: .35rem .6rem; font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.friend-share-list .form-check { margin-bottom: .85rem; }
+.friend-share-list .form-check-label strong { display: block; font-weight: 600; }
+.friend-share-list .form-check-label span { display: block; font-size: .8rem; color: var(--gl-muted); }
+
 /* ---------- Footer link ---------- */
 .gl-footer-link { color: var(--gl-muted); text-decoration: none; }
 .gl-footer-link:hover, .gl-footer-link:focus { color: var(--gl-primary); text-decoration: underline; }

@@ -757,5 +757,100 @@ namespace GymLedger.Web.Controllers
                 return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) });
             }
         }
+
+        // -------------------------------------------------------------------
+        // Friends
+        // -------------------------------------------------------------------
+
+        [HttpGet]
+        public ActionResult Friends()
+        {
+            return View("Friends");
+        }
+
+        [HttpGet]
+        public JsonResult GetFriends()
+        {
+            try
+            {
+                var response = LedgerFactory.GetFriendsQueryHandler(new GetFriendsQuery(this.HttpContext)).Get();
+                return Json(new { success = true, data = response, serverNowUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture) }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        /// <summary>Requests waiting for you, for the badge on the Friends link. Called on every page, so it stays tiny.</summary>
+        [HttpGet]
+        public JsonResult GetFriendRequestCount()
+        {
+            try
+            {
+                var response = LedgerFactory.GetFriendRequestCountQueryHandler(new GetFriendRequestCountQuery(this.HttpContext)).Get();
+                return Json(new { success = true, count = response.Count }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception)
+            {
+                return Json(new { success = false, count = 0 }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
+        public JsonResult SendFriendRequest(SendFriendRequestView view)
+        {
+            try
+            {
+                var response = LedgerFactory.SendFriendRequestCommandHandler(new SendFriendRequestCommand(view, this.HttpContext)).Execute();
+                return Json(new { success = true, responseText = response.Message, responseReload = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) });
+            }
+        }
+
+        [HttpPost]
+        public JsonResult RespondFriendRequest(string uniqueId, bool accept)
+        {
+            try
+            {
+                var response = LedgerFactory.RespondFriendRequestCommandHandler(new RespondFriendRequestCommand(uniqueId, accept, this.HttpContext)).Execute();
+                return Json(new { success = true, responseText = response.Message, responseReload = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) });
+            }
+        }
+
+        [HttpPost]
+        public JsonResult RemoveFriend(string uniqueId)
+        {
+            try
+            {
+                var response = LedgerFactory.RemoveFriendCommandHandler(new RemoveFriendCommand(uniqueId, this.HttpContext)).Execute();
+                return Json(new { success = true, responseText = response.Message, responseReload = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) });
+            }
+        }
+
+        [HttpPost]
+        public JsonResult SaveFriendSettings(FriendSettingsView view)
+        {
+            try
+            {
+                var response = LedgerFactory.SaveFriendSettingsCommandHandler(new SaveFriendSettingsCommand(view, this.HttpContext)).Execute();
+                return Json(new { success = true, responseText = response.Message });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) });
+            }
+        }
     }
 }
