@@ -28,5 +28,27 @@ namespace GymLedger.Data
         public DbSet<Fast> Fasts { get; set; }
         public DbSet<Friendship> Friendships { get; set; }
         public DbSet<FriendSettings> FriendSettings { get; set; }
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
+        public DbSet<BlockedUser> BlockedUsers { get; set; }
+        public DbSet<Kudos> Kudos { get; set; }
+
+        protected override void OnModelCreating(DbModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // Looked up by hash on every refresh
+            modelBuilder.Entity<RefreshToken>().Property(t => t.TokenHash).IsRequired().HasMaxLength(64);
+            modelBuilder.Entity<RefreshToken>().Property(t => t.ReplacedByHash).HasMaxLength(64);
+            modelBuilder.Entity<RefreshToken>().Property(t => t.Stamp).HasMaxLength(64);
+            modelBuilder.Entity<RefreshToken>().Property(t => t.CreatedByIp).HasMaxLength(64);
+            modelBuilder.Entity<RefreshToken>().HasIndex(t => t.TokenHash).IsUnique();
+
+            modelBuilder.Entity<BlockedUser>().HasIndex(b => new { b.BlockerId, b.BlockedId }).IsUnique();
+
+            // One reaction per friend per session
+            modelBuilder.Entity<Kudos>().Property(k => k.Reaction).IsRequired().HasMaxLength(16);
+            modelBuilder.Entity<Kudos>().HasIndex(k => new { k.SessionId, k.UserId }).IsUnique();
+            modelBuilder.Entity<Kudos>().HasIndex(k => k.UserId);
+        }
     }
 }

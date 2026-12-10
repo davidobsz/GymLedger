@@ -25,6 +25,7 @@ namespace GymLedger.Domains.Account.CommandHandlers
         public DataCommandResponse Execute()
         {
             Command.ValidateMe();
+            LoginGuard.CheckRegistrationRate();
             using (DataContext db = new DataContext())
             {
                 bool exists = db.Users.Any(i => i.Username == this.Command.View.Username);

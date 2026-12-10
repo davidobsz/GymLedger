@@ -25,15 +25,17 @@ namespace GymLedger.Domains.Api.Commands
                 throw new Exception("Password is empty");
             }
 
-            if (View.Username == null)
-            {
-                throw new Exception("Username is empty");
-            }
+            GymLedger.Domains.Account.LoginGuard.ValidateNewUsername(View.Username);
 
             // password validation
             if (View.Password.Length < 8)
             {
                 throw new Exception("Password must have at least 8 characters");
+            }
+
+            if (View.Password.Length > GymLedger.Domains.Account.LoginGuard.MaxPasswordLength)
+            {
+                throw new Exception("Password can't be longer than " + GymLedger.Domains.Account.LoginGuard.MaxPasswordLength + " characters");
             }
 
             if (!Regex.IsMatch(View.Password, @"\d"))

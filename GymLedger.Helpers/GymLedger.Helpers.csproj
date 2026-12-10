@@ -108,6 +108,8 @@
   <ItemGroup>
     <Compile Include="CookieAuth\AuthCookieHelper.cs" />
     <Compile Include="JwtAuth\JwtTokenHelper.cs" />
+    <Compile Include="JwtAuth\RefreshTokenHelper.cs" />
+    <Compile Include="RateLimiting\RateLimiter.cs" />
     <Compile Include="PasswordHelper\PasswordHelper.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

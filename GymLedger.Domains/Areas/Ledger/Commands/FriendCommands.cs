@@ -80,9 +80,80 @@ namespace GymLedger.Domains.Areas.Ledger.Commands
         }
     }
 
+    /// <summary>Blocks someone by username: removes any friendship or request, and stops new requests both ways.</summary>
+    public class BlockUserCommand : ICommand<DataCommandResponse>
+    {
+        public string Username { get; set; }
+        public User UserIdentity { get; set; }
+
+        public BlockUserCommand(string username, HttpContextBase context)
+        {
+            this.Username = username == null ? null : username.Trim();
+            this.UserIdentity = GymLedger.Helpers.CookieAuth.AuthCookieHelper.getUserIdentity();
+        }
+
+        public void ValidateMe()
+        {
+            if (UserIdentity == null) throw new UnauthorizedAccessException("Please log in again");
+            if (string.IsNullOrEmpty(Username) || Username.Length > 100) throw new Exception("User not found");
+        }
+    }
+
+    public class UnblockUserCommand : ICommand<DataCommandResponse>
+    {
+        public string Username { get; set; }
+        public User UserIdentity { get; set; }
+
+        public UnblockUserCommand(string username, HttpContextBase context)
+        {
+            this.Username = username == null ? null : username.Trim();
+            this.UserIdentity = GymLedger.Helpers.CookieAuth.AuthCookieHelper.getUserIdentity();
+        }
+
+        public void ValidateMe()
+        {
+            if (UserIdentity == null) throw new UnauthorizedAccessException("Please log in again");
+            if (string.IsNullOrEmpty(Username) || Username.Length > 100) throw new Exception("User not found");
+        }
+    }
+
+    /// <summary>Leaves, changes or takes back a reaction on a friend's session.</summary>
+    public class ReactToSessionCommand : ICommand<DataCommandResponse>
+    {
+        public string SessionId { get; set; }
+
+        /// <summary>One of KudosReactions.All, or empty to take your reaction back.</summary>
+        public string Reaction { get; set; }
+        public User UserIdentity { get; set; }
+
+        public ReactToSessionCommand(string sessionId, string reaction, HttpContextBase context)
+        {
+            this.SessionId = sessionId;
+            this.Reaction = string.IsNullOrWhiteSpace(reaction) ? null : reaction.Trim().ToLowerInvariant();
+            this.UserIdentity = GymLedger.Helpers.CookieAuth.AuthCookieHelper.getUserIdentity();
+        }
+
+        public void ValidateMe()
+        {
+            if (UserIdentity == null) throw new UnauthorizedAccessException("Please log in again");
+            if (string.IsNullOrEmpty(SessionId) || SessionId.Length > 64) throw new Exception("Session not found");
+            if (Reaction != null && Array.IndexOf(KudosReactions.All, Reaction) < 0) throw new Exception("Pick one of the reactions");
+        }
+    }
+
     internal static class FriendRules
     {
         public const int MaxFriends = 50;
         public const int MaxPendingSent = 20;
+        public const int MaxBlocked = 200;
+
+        // Friend requests: by account and by IP address. Each try counts, found or not, so the
+        // add-friend box can't be used to check long lists of usernames.
+        public const int RequestsPerHour = 20;
+        public const int RequestsPerDay = 60;
+        public const int RequestsPerIpPerHour = 40;
+
+        // Reactions: generous for real use, stops scripts spamming someone's sessions
+        public const int ReactionsPerHour = 200;
     }
 }

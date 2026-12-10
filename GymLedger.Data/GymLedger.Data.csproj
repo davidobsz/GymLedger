@@ -91,6 +91,10 @@
     <Compile Include="Migrations\202612091434209_v_1.7_Friends.Designer.cs">
       <DependentUpon>202612091434209_v_1.7_Friends.cs</DependentUpon>
     </Compile>
+    <Compile Include="Migrations\202612101034327_v_1.8_SecurityAndSocial.cs" />
+    <Compile Include="Migrations\202612101034327_v_1.8_SecurityAndSocial.Designer.cs">
+      <DependentUpon>202612101034327_v_1.8_SecurityAndSocial.cs</DependentUpon>
+    </Compile>
     <Compile Include="Migrations\Configuration.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
@@ -132,6 +136,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Migrations\202612091434209_v_1.7_Friends.resx">
       <DependentUpon>202612091434209_v_1.7_Friends.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612101034327_v_1.8_SecurityAndSocial.resx">
+      <DependentUpon>202612101034327_v_1.8_SecurityAndSocial.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

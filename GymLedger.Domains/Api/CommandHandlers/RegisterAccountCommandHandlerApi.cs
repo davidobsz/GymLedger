@@ -26,6 +26,7 @@ namespace GymLedger.Domains.Api.CommandHandlers
         public ApiDataCommandResponse Execute()
         {
             Command.ValidateMe();
+            GymLedger.Domains.Account.LoginGuard.CheckRegistrationRate();
             using (DataContext db = new DataContext())
             {
                 bool exists = db.Users.Any(i => i.Username == this.Command.View.Username);
@@ -71,7 +72,8 @@ namespace GymLedger.Domains.Api.CommandHandlers
 
                 response.Success = true;
                 response.Message = "Registration Successful";
-                response.Data = user;
+                // Never hand back the entity itself: it holds the password hash
+                response.Data = new { user.Username, user.UniqueId };
 
                 return response;
             }

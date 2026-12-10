@@ -29,62 +29,11 @@ namespace GymLedger.Domains.Account.CommandHandlers
             Command.ValidateMe();
             using (DataContext db = new DataContext())
             {
-                bool exists = db.Users.Any(u => u.Username == this.Command.View.Username);
+                // Lockout, per-IP limits and the password check (shared with the API)
+                var user = LoginGuard.Verify(db, this.Command.View.Username, this.Command.View.Password);
 
-                if (!exists)
-                {
-                    throw new Exception("Username or password incorrect");
-                }
-
-                if(exists)
-                {
-                    var user = db.Users.Where(u => u.Username == this.Command.View.Username).FirstOrDefault();
-
-                    if (user.IsLockedOut)
-                    {
-                        if (user.LockedOutDate.Value.AddMinutes(15) > DateTime.UtcNow)
-                        {
-                            throw new Exception("You have been locked out of your account for multiple failed login attempts");
-                        }
-
-                        if (user.LockedOutDate.Value.AddMinutes(15) < DateTime.UtcNow)
-                        {
-                            user.LockedOutDate = null;
-                            user.IsLockedOut = false;
-                            user.FailedLoginAttempts = 0;
-
-                            db.SaveChanges();
-                        }
-                        
-                    }
-
-                    if (!PasswordHelper.VerifyPassword(this.Command.View.Password, user.Password))
-                    {
-                        user.FailedLoginAttempts += 1;
-                        db.SaveChanges();
-
-                        if (user.FailedLoginAttempts > 4)
-                        {
-                            user.LockedOutDate = DateTime.UtcNow;
-                            user.IsLockedOut = true;
-
-                            db.SaveChanges();
-
-                            throw new Exception("You have been locked out of your account for multiple failed login attempts");
-                        }
-
-                        throw new Exception("Username or password is incorrect");
-                    }
-
-                    // Successful login: reset the failed counter and upgrade old unsalted hashes
-                    user.FailedLoginAttempts = 0;
-                    if (PasswordHelper.NeedsRehash(user.Password))
-                    {
-                        user.Password = PasswordHelper.HashPassword(this.Command.View.Password);
-                    }
-                    db.SaveChanges();
-                }
-
+                // The handler looks the user up by this exact value
+                this.Command.View.Username = user.Username;
             }
 
             return this.decorated.Execute();
@@ -108,7 +57,7 @@ namespace GymLedger.Domains.Account.CommandHandlers
             {
                 // log user in
                 var user = db.Users.SingleOrDefault(u => u.Username == this.Command.View.Username);
-                AuthCookieHelper.CreateAuthCookie(user.Username, PasswordHelper.GetSecurityStamp(user.Password), true);
+                AuthCookieHelper.CreateAuthCookie(user.Username, PasswordHelper.GetSecurityStamp(user.Password, user.SecurityVersion), true);
                 var login = new PreviousLogin
                 {
                     UniqueId = Guid.NewGuid().ToString("N"),

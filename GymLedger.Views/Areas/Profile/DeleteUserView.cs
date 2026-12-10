@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -10,6 +10,7 @@ namespace GymLedger.Views.Areas.Profile
     public class DeleteUserView
     {
         [Display(Name = "Current Password")]
+        [StringLength(128, ErrorMessage = "That password is too long")]
         public string CurrentPassword { get; set; }
     }
 }

@@ -198,7 +198,8 @@ function glFriendRequestHtml(r, incoming) {
     var sent = r.SentIso ? glFormatDate(glIsoDate(r.SentIso)) : '';
     var buttons = incoming
         ? '<button type="button" class="btn btn-sm btn-primary" data-friend-respond="' + esc(r.UniqueId) + '" data-accept="true"><i class="fa-solid fa-check me-1"></i>Accept</button>' +
-          '<button type="button" class="btn btn-sm btn-light" data-friend-respond="' + esc(r.UniqueId) + '" data-accept="false">Decline</button>'
+          '<button type="button" class="btn btn-sm btn-light" data-friend-respond="' + esc(r.UniqueId) + '" data-accept="false">Decline</button>' +
+          '<button type="button" class="btn btn-sm btn-light text-danger" data-friend-block="' + esc(r.Username) + '" title="Block ' + esc(r.Username) + '" aria-label="Block ' + esc(r.Username) + '"><i class="fa-solid fa-ban"></i></button>'
         : '<button type="button" class="btn btn-sm btn-light" data-friend-cancel="' + esc(r.UniqueId) + '" data-name="' + esc(r.Username) + '">Cancel</button>';
 
     return '<div class="list-group-item d-flex flex-wrap align-items-center gap-3">' +
@@ -298,6 +299,7 @@ function glFriendCompare(username) {
     $modal.find('#friendCompareScore').text(score);
     $modal.find('#friendCompareBody').html(html);
     $modal.find('#friendRemove').data('friendship', friend.UniqueId).data('name', them.Username);
+    $modal.find('#friendBlock').data('name', them.Username);
     glFriendTick();
     bootstrap.Modal.getOrCreateInstance($modal[0]).show();
 }
@@ -314,6 +316,128 @@ function glFriendPost(url, fields, confirm) {
     var $form = $('<form method="post" class="d-none"></form>').attr('action', url).appendTo('body');
     $.each(fields, function (name, value) { $form.append($('<input type="hidden" />').attr('name', name).val(value)); });
     GL.submitForm($form, confirm ? { confirm: confirm } : {});
+}
+
+function glFriendBlockedHtml(b) {
+    var esc = GL.escapeHtml;
+    var since = b.SinceIso ? glFormatDate(glIsoDate(b.SinceIso)) : '';
+    return '<div class="list-group-item d-flex align-items-center gap-3">' +
+        glFriendAvatar(b.Username) +
+        '<span class="flex-grow-1 min-w-0">' +
+        '  <span class="d-block fw-semibold text-truncate">' + esc(b.Username) + '</span>' +
+        (since ? '  <span class="d-block small text-muted">Blocked ' + esc(since) + '</span>' : '') +
+        '</span>' +
+        '<button type="button" class="btn btn-sm btn-light" data-friend-unblock="' + esc(b.Username) + '">Unblock</button>' +
+        '</div>';
+}
+
+// ---------------------------------------------------------------------------
+// Activity feed and kudos
+// ---------------------------------------------------------------------------
+var GL_KUDOS = {
+    clap: { emoji: '👏', label: 'Clap' },
+    muscle: { emoji: '💪', label: 'Strong' },
+    fire: { emoji: '🔥', label: 'On fire' }
+};
+
+var GL_FEED_ICONS = {
+    session: 'fa-dumbbell text-primary',
+    pr: 'fa-trophy text-warning',
+    goal: 'fa-bullseye text-success',
+    fast: 'fa-hourglass-half text-primary'
+};
+
+var GL_FEED_PAGE = 15;
+var glFeedItems = [];
+var glFeedReactions = ['clap', 'muscle', 'fire'];
+var glFeedShown = GL_FEED_PAGE;
+
+// "Today", "Yesterday", "Mon 8 Dec" or "8 Dec 2025"
+function glFeedWhen(iso) {
+    if (!iso) return '';
+    var d = iso.length > 10 ? new Date(Date.parse(iso)) : glIsoDate(iso);
+    if (!d || isNaN(d.getTime())) return '';
+    var today = glIsoDate(glTodayIso());
+    var day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var diff = Math.round((today - day) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Yesterday';
+    if (diff > 1 && diff < 7) return day.toLocaleDateString(undefined, { weekday: 'long' });
+    return glFormatDate(day);
+}
+
+function glFeedKudosHtml(item) {
+    var esc = GL.escapeHtml;
+    if (!item.SessionId) return '';
+
+    var counts = {};
+    $.each(item.Kudos || [], function (i, k) { counts[k.Reaction] = k.Count; });
+
+    if (item.IsMine) {
+        // Your own session: what friends left, and who (read only)
+        var any = glFeedReactions.filter(function (r) { return counts[r]; });
+        if (!any.length) return '';
+        var who = (item.KudosFrom || []).join(', ');
+        return '<div class="friend-kudos is-mine" title="' + esc(who ? 'From ' + who : '') + '">' +
+            any.map(function (r) {
+                return '<span class="friend-kudos-chip">' + GL_KUDOS[r].emoji + ' <span>' + counts[r] + '</span></span>';
+            }).join('') +
+            (who ? '<span class="small text-muted text-truncate">from ' + esc(who) + '</span>' : '') +
+            '</div>';
+    }
+
+    return '<div class="friend-kudos" role="group" aria-label="Give kudos">' +
+        glFeedReactions.map(function (r) {
+            var on = item.MyReaction === r;
+            var k = GL_KUDOS[r];
+            return '<button type="button" class="friend-kudos-btn' + (on ? ' is-on' : '') + '" data-kudos="' + esc(r) + '" data-session="' + esc(item.SessionId) + '"' +
+                ' aria-pressed="' + on + '" title="' + esc(on ? 'Take back your kudos' : k.label) + '">' +
+                k.emoji + (counts[r] ? ' <span>' + counts[r] + '</span>' : '') + '</button>';
+        }).join('') +
+        '</div>';
+}
+
+function glFeedItemHtml(item) {
+    var esc = GL.escapeHtml;
+    var who = item.IsMine ? 'You' : item.Username;
+    var icon = GL_FEED_ICONS[item.Type] || 'fa-circle text-muted';
+    var badge = item.IsPr && item.Type === 'session' ? ' <span class="badge text-bg-warning ms-1"><i class="fa-solid fa-trophy me-1"></i>PR</span>' : '';
+
+    return '<div class="list-group-item friend-feed-item" data-feed-session="' + esc(item.SessionId || '') + '">' +
+        '<div class="d-flex gap-3">' +
+        glFriendAvatar(item.Username, item.IsMine) +
+        '<div class="flex-grow-1 min-w-0">' +
+        '  <div class="d-flex justify-content-between gap-2">' +
+        '    <span class="text-truncate"><span class="fw-semibold">' + esc(who) + '</span></span>' +
+        '    <span class="small text-muted text-nowrap">' + esc(glFeedWhen(item.WhenIso)) + '</span>' +
+        '  </div>' +
+        '  <div><i class="fa-solid ' + icon + ' me-2"></i><span class="fw-semibold">' + esc(item.Title) + '</span>' + badge + '</div>' +
+        (item.Detail ? '  <div class="small text-muted">' + esc(item.Detail) + '</div>' : '') +
+        '  <div class="friend-kudos-row">' + glFeedKudosHtml(item) + '</div>' +
+        '</div>' +
+        '</div>' +
+        '</div>';
+}
+
+function glFeedRender() {
+    var items = glFeedItems.slice(0, glFeedShown);
+    var html = items.length
+        ? items.map(glFeedItemHtml).join('')
+        : '<div class="list-group-item text-muted small py-4 text-center">Nothing in the last 30 days yet. Sessions, PRs, goals and fasts from you and your friends show up here.</div>';
+    $('#friendFeed').html(html);
+    $('#friendFeedMoreRow').toggleClass('d-none', glFeedItems.length <= glFeedShown);
+}
+
+function glFeedLoad($page) {
+    $.getJSON($page.data('feed-url')).done(function (res) {
+        if (!res || !res.success || !res.data) return;
+        glFeedItems = res.data.Items || [];
+        if (res.data.Reactions && res.data.Reactions.length) {
+            glFeedReactions = res.data.Reactions.filter(function (r) { return GL_KUDOS[r]; });
+        }
+        $('#friendFeedSection').removeClass('d-none');
+        glFeedRender();
+    });
 }
 
 // ---------------------------------------------------------------------------
@@ -376,6 +500,12 @@ $(function () {
             $('#friendLifts').html(glFriendLiftsHtml(data.People));
         }
 
+        // Blocked people
+        var blocked = data.Blocked || [];
+        $('#friendBlockedSection').toggleClass('d-none', !blocked.length);
+        $('#friendBlockedCount').text(blocked.length);
+        $('#friendBlocked').html(blocked.map(glFriendBlockedHtml).join(''));
+
         // Sharing settings
         var s = data.Settings;
         $('#shareActivity').prop('checked', s.ShareActivity);
@@ -389,6 +519,69 @@ $(function () {
         setInterval(glFriendTick, 1000);
     }).fail(function () {
         $('#friendsLoading').text('Could not load your friends. Please refresh the page.');
+    });
+
+    // The feed is its own request so the rest of the page doesn't wait for it
+    glFeedLoad($page);
+
+    $('#friendFeedMore').on('click', function () {
+        glFeedShown += GL_FEED_PAGE;
+        glFeedRender();
+    });
+
+    // Kudos: click a reaction to give it, click it again to take it back
+    $page.on('click', '[data-kudos]', function () {
+        var $b = $(this);
+        var sessionId = $b.attr('data-session'); // attr, not data(): ids must stay strings
+        var reaction = $b.hasClass('is-on') ? '' : $b.attr('data-kudos');
+        var $group = $b.closest('.friend-kudos');
+        $group.find('button').prop('disabled', true);
+
+        $.ajax({ url: $page.data('react-url'), type: 'POST', data: { sessionId: sessionId, reaction: reaction }, timeout: 15000 })
+            .done(function (res) {
+                if (!res || !res.success) {
+                    GL.toast('error', (res && res.responseText) || 'Could not send your kudos. Please try again.');
+                    return;
+                }
+                // Every card for this session (a session and its PR share one) gets the new numbers
+                $.each(glFeedItems, function (i, item) {
+                    if (item.SessionId === sessionId) {
+                        item.Kudos = (res.data && res.data.Kudos) || [];
+                        item.MyReaction = (res.data && res.data.MyReaction) || null;
+                    }
+                });
+                glFeedRender();
+            })
+            .fail(function () { GL.toast('error', 'Could not send your kudos. Please check your connection.'); })
+            .always(function () { $group.find('button').prop('disabled', false); });
+    });
+
+    function glFriendBlock(name) {
+        glFriendPost($page.data('block-url'), { username: name }, {
+            title: 'Block ' + name + '?',
+            message: 'You\'ll stop being friends, any requests between you are removed, and they won\'t be able to send you new ones or see your activity. They aren\'t told. You can unblock them later.',
+            confirmText: 'Block',
+            danger: true
+        });
+    }
+
+    $page.on('click', '[data-friend-block]', function () {
+        glFriendBlock($(this).data('friend-block'));
+    });
+
+    $('#friendBlock').on('click', function () {
+        var name = $(this).data('name');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('friendCompareModal')).hide();
+        glFriendBlock(name);
+    });
+
+    $page.on('click', '[data-friend-unblock]', function () {
+        var name = $(this).data('friend-unblock');
+        glFriendPost($page.data('unblock-url'), { username: name }, {
+            title: 'Unblock ' + name + '?',
+            message: 'They\'ll be able to send you friend requests again. You won\'t become friends unless one of you sends a request and the other accepts.',
+            confirmText: 'Unblock'
+        });
     });
 
     $page.on('click', '[data-friend]', function (e) {

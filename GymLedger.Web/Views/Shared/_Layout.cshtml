@@ -79,7 +79,13 @@
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><a class="dropdown-item" href="@Url.Action("Index", "Profile")"><i class="fa-solid fa-user-gear"></i> Account settings</a></li>
                                     <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item" href="@Url.Action("Logout", "Account")"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log out</a></li>
+                                    <li>
+                                        @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { id = "logoutForm", @class = "m-0" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="dropdown-item"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log out</button>
+                                        }
+                                    </li>
                                 </ul>
                             </li>
                         </ul>

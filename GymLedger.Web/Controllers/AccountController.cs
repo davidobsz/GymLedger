@@ -72,12 +72,21 @@ namespace GymLedger.Web.Controllers
             return Json(new { success = false, responseText = "Failed to login account" }, JsonRequestBehavior.AllowGet);
         }
 
-        [HttpGet]
+        // POST only, with the anti-forgery token, so another site can't sign people out with a link or image
+        [HttpPost]
         public ActionResult Logout()
         {
             Helpers.CookieAuth.AuthCookieHelper.Logout();
 
             return RedirectToAction("Login", "Account");
+        }
+
+        // Old bookmarks to /Account/Logout go to the dashboard (or the login page if signed out) instead of a 404
+        [HttpGet]
+        [ActionName("Logout")]
+        public ActionResult LogoutGet()
+        {
+            return RedirectToAction("Index", "Home");
         }
     }
 }

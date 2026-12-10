@@ -1,5 +1,6 @@
-﻿using GymLedger.Models;
+using GymLedger.Models;
 using GymLedger.Models.Models;
+using System.ComponentModel.DataAnnotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -38,7 +39,9 @@ namespace GymLedger.Views.Areas.Ledger
     {
         public int SessionId { get; set; }
         public string UniqueId { get; set; }
+        [Range(0, 1000, ErrorMessage = "Reps must be between 0 and 1000")]
         public int Reps { get; set; }
+        [Range(0, 2000, ErrorMessage = "Weight must be between 0 and 2000 kg")]
         public int Weight { get; set; }
         public int SetNumber { get; set; }
     }

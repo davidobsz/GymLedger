@@ -10,6 +10,7 @@ namespace GymLedger.Views.Areas.Ledger
         public List<FriendView> Friends { get; set; } = new List<FriendView>();
         public List<FriendRequestView> Incoming { get; set; } = new List<FriendRequestView>();
         public List<FriendRequestView> Outgoing { get; set; } = new List<FriendRequestView>();
+        public List<BlockedUserView> Blocked { get; set; } = new List<BlockedUserView>();
 
         /// <summary>You first, then your friends. Only what each person shares is filled in.</summary>
         public List<FriendStatsView> People { get; set; } = new List<FriendStatsView>();
@@ -112,6 +113,59 @@ namespace GymLedger.Views.Areas.Ledger
 
     public class SendFriendRequestView
     {
+        [System.ComponentModel.DataAnnotations.StringLength(100, ErrorMessage = "That username is too long")]
         public string Username { get; set; }
+    }
+
+    /// <summary>Someone you've blocked. Only you see this list.</summary>
+    public class BlockedUserView
+    {
+        public string Username { get; set; }
+        public string SinceIso { get; set; }
+    }
+
+    // -----------------------------------------------------------------------
+    // Activity feed
+    // -----------------------------------------------------------------------
+
+    public class FriendFeedView
+    {
+        public List<FeedItemView> Items { get; set; } = new List<FeedItemView>();
+
+        /// <summary>The reactions people can leave, in display order.</summary>
+        public List<string> Reactions { get; set; } = new List<string>();
+    }
+
+    public class FeedItemView
+    {
+        /// <summary>"session", "pr", "goal" or "fast".</summary>
+        public string Type { get; set; }
+
+        public string Username { get; set; }
+        public bool IsMine { get; set; }
+
+        /// <summary>When it happened, for sorting: yyyy-MM-ddTHH:mm:ssZ, or a date for sessions.</summary>
+        public string WhenIso { get; set; }
+
+        public string Title { get; set; }
+        public string Detail { get; set; }
+
+        /// <summary>Set for "session" and "pr" items; kudos are given on sessions.</summary>
+        public string SessionId { get; set; }
+        public bool IsPr { get; set; }
+
+        public List<KudosCountView> Kudos { get; set; } = new List<KudosCountView>();
+
+        /// <summary>The reaction you left, or null.</summary>
+        public string MyReaction { get; set; }
+
+        /// <summary>Who reacted, newest first (up to 10), for the tooltip.</summary>
+        public List<string> KudosFrom { get; set; } = new List<string>();
+    }
+
+    public class KudosCountView
+    {
+        public string Reaction { get; set; }
+        public int Count { get; set; }
     }
 }

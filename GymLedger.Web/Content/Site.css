@@ -506,6 +506,23 @@ a:hover { text-decoration: underline; }
 .friend-share-list .form-check-label strong { display: block; font-weight: 600; }
 .friend-share-list .form-check-label span { display: block; font-size: .8rem; color: var(--gl-muted); }
 
+/* Activity feed and kudos */
+.friend-feed-item { padding-top: .85rem; padding-bottom: .85rem; }
+.friend-kudos-row:empty { display: none; }
+.friend-kudos { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .45rem; min-width: 0; }
+.friend-kudos-btn {
+    border: 1px solid var(--gl-border, #eaecf0); background: var(--gl-surface, #fff); border-radius: 999px;
+    padding: .1rem .6rem; font-size: .85rem; line-height: 1.5; color: var(--gl-text);
+    transition: background-color .15s, border-color .15s, transform .1s;
+}
+.friend-kudos-btn:hover { background: #f2f4f7; }
+.friend-kudos-btn:active { transform: scale(.94); }
+.friend-kudos-btn:disabled { opacity: .6; }
+.friend-kudos-btn.is-on { background: var(--gl-primary-soft); border-color: rgba(var(--gl-primary-rgb), .45); font-weight: 600; }
+.friend-kudos-btn span, .friend-kudos-chip span { font-size: .78rem; font-weight: 600; }
+.friend-kudos-chip { display: inline-flex; align-items: center; gap: .2rem; padding: .05rem .5rem; border-radius: 999px; background: #f2f4f7; font-size: .85rem; }
+.friend-kudos.is-mine .text-truncate { max-width: 16rem; }
+
 /* ---------- Footer link ---------- */
 .gl-footer-link { color: var(--gl-muted); text-decoration: none; }
 .gl-footer-link:hover, .gl-footer-link:focus { color: var(--gl-primary); text-decoration: underline; }

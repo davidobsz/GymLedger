@@ -53,6 +53,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Account\AccountFactory.cs" />
+    <Compile Include="Account\AccountSecurity.cs" />
+    <Compile Include="Account\LoginGuard.cs" />
     <Compile Include="Account\CommandHandlers\LoginAccountCommandHandler.cs" />
     <Compile Include="Account\CommandHandlers\RegisterAccountCommandHandler.cs" />
     <Compile Include="Account\Commands\LoginAccountCommand.cs" />
@@ -69,6 +71,7 @@
     <Compile Include="Api\CommandHandlers\EditExerciseCommandHandler.cs" />
     <Compile Include="Api\CommandHandlers\EditSessionCommandHandlerApi.cs" />
     <Compile Include="Api\CommandHandlers\LoginApiAccountCommandHandler.cs" />
+    <Compile Include="Api\Auth\ApiAuthTokens.cs" />
     <Compile Include="Api\CommandHandlers\RegisterAccountCommandHandlerApi.cs" />
     <Compile Include="Api\Commands\AddExerciseCommand.cs" />
     <Compile Include="Api\Commands\AddSessionCommandApi.cs" />
@@ -132,6 +135,7 @@
     <Compile Include="Areas\Ledger\QueryHandlers\FastQueryHandlers.cs" />
     <Compile Include="Areas\Ledger\LedgerFactory.Friends.cs" />
     <Compile Include="Areas\Ledger\FriendStats.cs" />
+    <Compile Include="Areas\Ledger\FriendFeed.cs" />
     <Compile Include="Areas\Ledger\Commands\FriendCommands.cs" />
     <Compile Include="Areas\Ledger\CommandHandlers\FriendCommandHandlers.cs" />
     <Compile Include="Areas\Ledger\Querys\FriendQueries.cs" />

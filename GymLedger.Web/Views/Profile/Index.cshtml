@@ -26,6 +26,20 @@
             </div>
         </div>
 
+        <div class="card mb-4">
+            <div class="card-body d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+                <span class="gl-list-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+                <div class="flex-grow-1">
+                    <h2 class="card-title h6 fw-semibold mb-1">Sign out of all devices</h2>
+                    <div class="small text-muted">Lost a phone, or signed in on a shared computer? This signs out every browser and app using your account, this one included.</div>
+                </div>
+                @using (Html.BeginForm("SignOutEverywhere", "Profile", FormMethod.Post, new { id = "signOutEverywhereForm", @class = "flex-shrink-0 m-0" }))
+                {
+                    <button type="submit" class="btn btn-outline-secondary text-nowrap">Sign out everywhere</button>
+                }
+            </div>
+        </div>
+
         <div class="card card-danger">
             <div class="card-body d-flex flex-column flex-sm-row align-items-sm-center gap-3">
                 <div class="flex-grow-1">

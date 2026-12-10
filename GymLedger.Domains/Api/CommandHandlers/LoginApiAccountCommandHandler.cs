@@ -1,8 +1,9 @@
 ﻿using GymLedger.Data;
+using GymLedger.Domains.Account;
 using GymLedger.Domains.Api.Commands;
 using GymLedger.Domains.BaseCommands;
 using GymLedger.Helpers.JwtAuth;
-using GymLedger.Helpers.PasswordHelper;
+using GymLedger.Helpers.RateLimiting;
 using GymLedger.Models.Models;
 using System;
 using System.Collections.Generic;
@@ -27,43 +28,9 @@ namespace GymLedger.Domains.Api.CommandHandlers
 
             using (var db = new DataContext())
             {
-                var user = db.Users.SingleOrDefault(u => u.Username == command.View.Username);
-
-                if (user == null)
-                {
-                    throw new Exception("Username or password incorrect.");
-                }
-
-                if (user.IsLockedOut && user.LockedOutDate.HasValue && user.LockedOutDate.Value.AddMinutes(15) > DateTime.UtcNow)
-                {
-                    throw new Exception("Your account is locked. Please try again later.");
-                }
-
-                if (!PasswordHelper.VerifyPassword(command.View.Password, user.Password))
-                {
-                    user.FailedLoginAttempts++;
-
-                    if (user.FailedLoginAttempts > 4)
-                    {
-                        user.LockedOutDate = DateTime.UtcNow;
-                        user.IsLockedOut = true;
-                    }
-
-                    db.SaveChanges();
-                    throw new Exception("Username or password incorrect.");
-                }
-
-                user.FailedLoginAttempts = 0;
-                user.IsLockedOut = false;
-                user.LockedOutDate = null;
-
-                // Upgrade old unsalted hashes now that we know the plain-text password
-                if (PasswordHelper.NeedsRehash(user.Password))
-                {
-                    user.Password = PasswordHelper.HashPassword(command.View.Password);
-                }
-
-                db.SaveChanges();
+                // Lockout, per-IP limits and the password check (shared with the website)
+                var user = LoginGuard.Verify(db, command.View.Username, command.View.Password);
+                command.View.Username = user.Username;
             }
 
             return decorated.Execute();
@@ -103,12 +70,12 @@ namespace GymLedger.Domains.Api.CommandHandlers
                 user.PreviousLogins.Add(login);
                 db.SaveChanges();
 
-                string token = JwtTokenHelper.GenerateToken(user);
-
                 return new ApiDataCommandResponse
                 {
                     Success = true,
-                    Token = token,
+                    Token = JwtTokenHelper.GenerateToken(user),
+                    RefreshToken = RefreshTokenHelper.Issue(db, user, ClientIp.Current()),
+                    ExpiresIn = JwtTokenHelper.AccessTokenMinutes * 60,
                     Message = "Login successful."
                 };
             }

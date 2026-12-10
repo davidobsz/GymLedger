@@ -72,17 +72,19 @@ namespace GymLedger.Helpers.CookieAuth
         {
             using (var db = new DataContext())
             {
-                var storedHash = db.Users
+                var stored = db.Users
                     .Where(u => u.Username == username)
-                    .Select(u => u.Password)
+                    .Select(u => new { u.Password, u.SecurityVersion })
                     .FirstOrDefault();
 
-                if (storedHash == null)
+                if (stored == null || stored.Password == null)
                 {
                     return false;
                 }
 
-                return PasswordHelper.PasswordHelper.FixedTimeEquals(PasswordHelper.PasswordHelper.GetSecurityStamp(storedHash), securityStamp);
+                // Changes when the password changes or the user signs out of all devices
+                var current = PasswordHelper.PasswordHelper.GetSecurityStamp(stored.Password, stored.SecurityVersion);
+                return PasswordHelper.PasswordHelper.FixedTimeEquals(current, securityStamp);
             }
         }
 

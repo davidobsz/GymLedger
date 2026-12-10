@@ -30,6 +30,10 @@ namespace GymLedger.Domains.Api.Commands
             {
                 throw new Exception("You must add at least one set");
             }
+            if (View.Sets.Count > 50)
+            {
+                throw new Exception("A session can have up to 50 sets");
+            }
             if (View.ExerciseName == null)
             {
                 throw new Exception("you must add an exercise");

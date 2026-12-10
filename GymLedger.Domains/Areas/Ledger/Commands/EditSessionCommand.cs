@@ -26,6 +26,10 @@ namespace GymLedger.Domains.Areas.Ledger.Commands
             {
                 throw new Exception("UniqueId of session not found");
             }
+            if (this.View.Sets != null && this.View.Sets.Count > 50)
+            {
+                throw new Exception("A session can have up to 50 sets");
+            }
         }
     }
 }

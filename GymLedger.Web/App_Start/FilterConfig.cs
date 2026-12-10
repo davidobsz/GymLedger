@@ -11,6 +11,9 @@ namespace GymLedger.Web
 
             // CSRF protection for every POST/PUT/PATCH/DELETE (form field or AJAX header)
             filters.Add(new ValidateAntiForgeryOnUnsafeVerbsAttribute());
+
+            // Lengths and ranges from the view models' validation attributes, on every POST
+            filters.Add(new ValidateModelOnPostAttribute());
         }
     }
 }

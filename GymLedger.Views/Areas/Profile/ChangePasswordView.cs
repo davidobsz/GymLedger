@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -13,12 +13,15 @@ namespace GymLedger.Views.Areas.Profile
         public string UniqueId { get; set; }
 
         [Display(Name="Current Password")]
+        [StringLength(128, ErrorMessage = "That password is too long")]
         public string CurrentPassword { get; set; }
 
         [Display(Name ="New Password")]
+        [StringLength(128, ErrorMessage = "Password can't be longer than 128 characters")]
         public string NewPassword { get; set; }
 
         [Display(Name = "Confirm New Password")]
+        [StringLength(128, ErrorMessage = "Password can't be longer than 128 characters")]
         public string ConfirmNewPassword { get; set; }
     }
 }

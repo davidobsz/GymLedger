@@ -23,6 +23,12 @@ namespace GymLedger.Models.Models
         public DateTime? LockedOutDate { get; set; }
         public bool IsLockedOut { get; set; }
 
+        /// <summary>
+        /// Bumped by "Sign out of all devices". Part of the security stamp in auth cookies and
+        /// access tokens, so bumping it signs out every existing session.
+        /// </summary>
+        public int SecurityVersion { get; set; }
+
         public ICollection<PreviousLogin> PreviousLogins { get; set; }
 
         public ICollection<PreviousPassword> PreviousPasswords { get; set; }

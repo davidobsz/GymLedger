@@ -57,6 +57,25 @@ namespace GymLedger.Web.Controllers
             return Json(new { success = false, responseText = "Failed to change password" }, JsonRequestBehavior.AllowGet);
         }
 
+        /// <summary>Signs out every browser and app, this one included.</summary>
+        [HttpPost]
+        public JsonResult SignOutEverywhere()
+        {
+            try
+            {
+                var me = Helpers.CookieAuth.AuthCookieHelper.getUserIdentity();
+                if (me == null) throw new UnauthorizedAccessException("Please log in again");
+
+                Domains.Account.AccountSecurity.SignOutEverywhere(me.Username);
+                Helpers.CookieAuth.AuthCookieHelper.Logout();
+                return Json(new { success = true, responseText = "Signed out of all devices", redirectUrl = Url.Action("Login", "Account") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) });
+            }
+        }
+
         [HttpGet]
         public PartialViewResult DeleteAccount()
         {

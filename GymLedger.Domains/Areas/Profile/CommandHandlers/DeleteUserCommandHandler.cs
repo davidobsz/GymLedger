@@ -98,8 +98,8 @@ namespace GymLedger.Domains.Areas.Profile.CommandHandlers
 
                 var user = db.Users.Where(u => u.Username == this.Command.UserIdentity.Username).SingleOrDefault();
 
-                // Friendships point at two users, so the database can't cascade them; remove them here
-                db.Friendships.RemoveRange(db.Friendships.Where(f => f.RequesterId == user.Id || f.AddresseeId == user.Id));
+                // Friendships, blocks and kudos given aren't cascaded by the database; remove them here
+                GymLedger.Domains.Account.AccountSecurity.RemoveSocialRows(db, user.Id);
                 db.Users.Remove(user);
                 db.SaveChanges();
 

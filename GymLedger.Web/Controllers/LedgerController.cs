@@ -840,6 +840,64 @@ namespace GymLedger.Web.Controllers
         }
 
         [HttpPost]
+        public JsonResult BlockUser(string username)
+        {
+            try
+            {
+                var response = LedgerFactory.BlockUserCommandHandler(new BlockUserCommand(username, this.HttpContext)).Execute();
+                return Json(new { success = true, responseText = response.Message, responseReload = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) });
+            }
+        }
+
+        [HttpPost]
+        public JsonResult UnblockUser(string username)
+        {
+            try
+            {
+                var response = LedgerFactory.UnblockUserCommandHandler(new UnblockUserCommand(username, this.HttpContext)).Execute();
+                return Json(new { success = true, responseText = response.Message, responseReload = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) });
+            }
+        }
+
+        /// <summary>Activity feed: recent sessions, PRs, goals and fasts of you and your friends.</summary>
+        [HttpGet]
+        public JsonResult GetFriendFeed()
+        {
+            try
+            {
+                var response = LedgerFactory.GetFriendFeedQueryHandler(new GetFriendFeedQuery(this.HttpContext)).Get();
+                return Json(new { success = true, data = response }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        /// <summary>Kudos on a friend's session. An empty reaction takes yours back.</summary>
+        [HttpPost]
+        public JsonResult ReactToSession(string sessionId, string reaction)
+        {
+            try
+            {
+                var response = LedgerFactory.ReactToSessionCommandHandler(new ReactToSessionCommand(sessionId, reaction, this.HttpContext)).Execute();
+                return Json(new { success = true, responseText = response.Message, data = response.Data });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) });
+            }
+        }
+
+        [HttpPost]
         public JsonResult SaveFriendSettings(FriendSettingsView view)
         {
             try

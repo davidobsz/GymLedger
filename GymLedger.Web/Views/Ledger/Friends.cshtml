@@ -12,7 +12,11 @@
 <div id="friendsPage"
      data-url="@Url.Action("GetFriends", "Ledger")"
      data-respond-url="@Url.Action("RespondFriendRequest", "Ledger")"
-     data-remove-url="@Url.Action("RemoveFriend", "Ledger")">
+     data-remove-url="@Url.Action("RemoveFriend", "Ledger")"
+     data-block-url="@Url.Action("BlockUser", "Ledger")"
+     data-unblock-url="@Url.Action("UnblockUser", "Ledger")"
+     data-feed-url="@Url.Action("GetFriendFeed", "Ledger")"
+     data-react-url="@Url.Action("ReactToSession", "Ledger")">
 
     <div id="friendsLoading" class="text-center text-muted py-5">
         <span class="spinner-border spinner-border-sm me-2"></span>Loading your friends&hellip;
@@ -44,6 +48,17 @@
                     </div>
                 </div>
             </div>
+
+            @* Sessions, PRs, goals and fasts from you and your friends, with kudos. Filled in by friends.js *@
+            <section id="friendFeedSection" class="d-none">
+                <h2 class="section-title"><i class="fa-solid fa-bolt text-warning me-2"></i>Activity</h2>
+                <div class="card">
+                    <div class="list-group list-group-flush friend-feed" id="friendFeed"></div>
+                    <div class="card-footer bg-transparent text-center d-none" id="friendFeedMoreRow">
+                        <button type="button" class="btn btn-sm btn-light" id="friendFeedMore">Show more</button>
+                    </div>
+                </div>
+            </section>
 
             <section id="friendBoardsSection" class="d-none">
                 <h2 class="section-title"><i class="fa-solid fa-ranking-star text-warning me-2"></i>Leaderboards</h2>
@@ -103,6 +118,14 @@
                     </div>
                 </div>
             </section>
+
+            <section id="friendBlockedSection" class="d-none">
+                <h2 class="section-title"><i class="fa-solid fa-ban text-muted me-2"></i>Blocked <span class="gl-pill ms-1" id="friendBlockedCount"></span></h2>
+                <div class="card">
+                    <div class="list-group list-group-flush" id="friendBlocked"></div>
+                    <div class="card-footer bg-transparent small text-muted">Blocked people can't send you requests or see anything of yours. They aren't told.</div>
+                </div>
+            </section>
         </div>
     </div>
 </div>
@@ -152,7 +175,10 @@
             </div>
             <div class="modal-body" id="friendCompareBody"></div>
             <div class="modal-footer justify-content-between">
-                <button type="button" class="btn btn-outline-danger" id="friendRemove"><i class="fa-solid fa-user-minus me-1"></i> Remove friend</button>
+                <span class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-outline-danger" id="friendRemove"><i class="fa-solid fa-user-minus me-1"></i> Remove friend</button>
+                    <button type="button" class="btn btn-light text-danger" id="friendBlock"><i class="fa-solid fa-ban me-1"></i> Block</button>
+                </span>
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
             </div>
         </div>

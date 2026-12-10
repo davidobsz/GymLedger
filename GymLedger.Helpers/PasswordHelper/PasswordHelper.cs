@@ -96,6 +96,33 @@ namespace GymLedger.Helpers.PasswordHelper
             }
         }
 
+        /// <summary>
+        /// The stamp for a user's current sign-ins. It changes when the password changes and when the
+        /// user picks "Sign out of all devices" (which bumps <paramref name="securityVersion"/>).
+        /// Version 0 gives the same value as the old single-argument stamp, so nobody is signed out
+        /// just by deploying this.
+        /// </summary>
+        public static string GetSecurityStamp(string storedHash, int securityVersion)
+        {
+            if (securityVersion == 0) return GetSecurityStamp(storedHash);
+            if (storedHash == null) return string.Empty;
+            using (var sha = SHA256.Create())
+            {
+                return Convert.ToBase64String(sha.ComputeHash(Encoding.UTF8.GetBytes("stamp:" + storedHash + "|v" + securityVersion)));
+            }
+        }
+
+        private static readonly Lazy<string> DummyHash = new Lazy<string>(() => HashPassword("not-a-real-password-" + Guid.NewGuid().ToString("N")));
+
+        /// <summary>
+        /// Spends the same time as checking a real password. Called when the username doesn't exist,
+        /// so response times don't reveal which usernames are taken.
+        /// </summary>
+        public static void SimulateVerify(string password)
+        {
+            VerifyPassword(password ?? string.Empty, DummyHash.Value);
+        }
+
         public static bool FixedTimeEquals(string a, string b)
         {
             if (a == null || b == null) return false;

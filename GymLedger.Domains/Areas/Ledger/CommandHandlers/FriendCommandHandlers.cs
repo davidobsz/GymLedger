@@ -1,6 +1,7 @@
 using GymLedger.Data;
 using GymLedger.Domains.Areas.Ledger.Commands;
 using GymLedger.Domains.BaseCommands;
+using GymLedger.Helpers.RateLimiting;
 using GymLedger.Models.Models;
 using System;
 using System.Linq;
@@ -44,10 +45,29 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 var me = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
                 if (me == null) throw new Exception("Please log in again");
 
+                // Every try counts, whether the username exists or not, so this box can't be used to
+                // test long lists of usernames
+                TimeSpan wait;
+                if (!RateLimiter.TryHit("friend-request-ip:" + ClientIp.Current(), FriendRules.RequestsPerIpPerHour, TimeSpan.FromHours(1), out wait) ||
+                    !RateLimiter.TryHit("friend-request-day:" + me.Id, FriendRules.RequestsPerDay, TimeSpan.FromDays(1), out wait) ||
+                    !RateLimiter.TryHit("friend-request-hour:" + me.Id, FriendRules.RequestsPerHour, TimeSpan.FromHours(1), out wait))
+                {
+                    throw new Exception("You've sent a lot of friend requests. Please wait " + RateLimiter.Describe(wait) + " before sending more.");
+                }
+
                 var name = this.Command.View.Username.Trim();
+                var notFound = "No one is using the username \"" + name + "\". Check the spelling with your friend.";
                 var other = db.Users.FirstOrDefault(u => u.Username == name); // SQL Server compares case-insensitively
-                if (other == null) throw new Exception("No one is using the username \"" + name + "\". Check the spelling with your friend.");
+                if (other == null) throw new Exception(notFound);
                 if (other.Id == me.Id) throw new Exception("That's you! Add a friend's username instead.");
+
+                if (db.BlockedUsers.Any(b => b.BlockerId == me.Id && b.BlockedId == other.Id))
+                {
+                    throw new Exception("You've blocked " + other.Username + ". Unblock them on the Friends page first.");
+                }
+
+                // Someone who blocked you looks exactly like a username that doesn't exist
+                if (db.BlockedUsers.Any(b => b.BlockerId == other.Id && b.BlockedId == me.Id)) throw new Exception(notFound);
 
                 var existing = db.Friendships.FirstOrDefault(f =>
                     (f.RequesterId == me.Id && f.AddresseeId == other.Id) ||
@@ -198,6 +218,196 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 db.SaveChanges();
 
                 return new DataCommandResponse { Success = true, Message = wasFriend ? "Friend removed" : "Request cancelled" };
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Block / unblock
+    // -----------------------------------------------------------------------
+    public class BlockUserCommandValidator : ICommandHandler<BlockUserCommand, DataCommandResponse>
+    {
+        readonly ICommandHandler<BlockUserCommand, DataCommandResponse> decorated;
+        BlockUserCommand Command;
+
+        public BlockUserCommandValidator(ICommandHandler<BlockUserCommand, DataCommandResponse> decorated, BlockUserCommand command)
+        {
+            this.decorated = decorated;
+            this.Command = command;
+        }
+
+        public DataCommandResponse Execute()
+        {
+            Command.ValidateMe();
+            return this.decorated.Execute();
+        }
+    }
+
+    public class BlockUserCommandHandler : ICommandHandler<BlockUserCommand, DataCommandResponse>
+    {
+        BlockUserCommand Command;
+
+        public BlockUserCommandHandler(ICommandHandler<BlockUserCommand, DataCommandResponse> decorated, BlockUserCommand command)
+        {
+            this.Command = command;
+        }
+
+        public DataCommandResponse Execute()
+        {
+            using (DataContext db = new DataContext())
+            {
+                var me = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
+                if (me == null) throw new UnauthorizedAccessException("Please log in again");
+
+                var other = db.Users.FirstOrDefault(u => u.Username == this.Command.Username);
+                if (other == null) throw new Exception("User not found");
+                if (other.Id == me.Id) throw new Exception("You can't block yourself");
+
+                var now = DateTime.UtcNow;
+
+                // Whatever was between you goes: friendship, or a request either way
+                db.Friendships.RemoveRange(db.Friendships.Where(f =>
+                    (f.RequesterId == me.Id && f.AddresseeId == other.Id) ||
+                    (f.RequesterId == other.Id && f.AddresseeId == me.Id)));
+
+                if (!db.BlockedUsers.Any(b => b.BlockerId == me.Id && b.BlockedId == other.Id))
+                {
+                    if (db.BlockedUsers.Count(b => b.BlockerId == me.Id) >= FriendRules.MaxBlocked)
+                    {
+                        throw new Exception("You can block up to " + FriendRules.MaxBlocked + " people");
+                    }
+                    db.BlockedUsers.Add(new BlockedUser { BlockerId = me.Id, BlockedId = other.Id, DateAdded = now, DateModified = now });
+                }
+
+                db.SaveChanges();
+                return new DataCommandResponse { Success = true, Message = other.Username + " is blocked. They can't send you friend requests or see your activity." };
+            }
+        }
+    }
+
+    public class UnblockUserCommandValidator : ICommandHandler<UnblockUserCommand, DataCommandResponse>
+    {
+        readonly ICommandHandler<UnblockUserCommand, DataCommandResponse> decorated;
+        UnblockUserCommand Command;
+
+        public UnblockUserCommandValidator(ICommandHandler<UnblockUserCommand, DataCommandResponse> decorated, UnblockUserCommand command)
+        {
+            this.decorated = decorated;
+            this.Command = command;
+        }
+
+        public DataCommandResponse Execute()
+        {
+            Command.ValidateMe();
+            return this.decorated.Execute();
+        }
+    }
+
+    public class UnblockUserCommandHandler : ICommandHandler<UnblockUserCommand, DataCommandResponse>
+    {
+        UnblockUserCommand Command;
+
+        public UnblockUserCommandHandler(ICommandHandler<UnblockUserCommand, DataCommandResponse> decorated, UnblockUserCommand command)
+        {
+            this.Command = command;
+        }
+
+        public DataCommandResponse Execute()
+        {
+            using (DataContext db = new DataContext())
+            {
+                var me = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
+                if (me == null) throw new UnauthorizedAccessException("Please log in again");
+
+                var other = db.Users.FirstOrDefault(u => u.Username == this.Command.Username);
+                var row = other == null ? null : db.BlockedUsers.FirstOrDefault(b => b.BlockerId == me.Id && b.BlockedId == other.Id);
+                if (row == null) throw new Exception("That user isn't blocked");
+
+                db.BlockedUsers.Remove(row);
+                db.SaveChanges();
+                return new DataCommandResponse { Success = true, Message = other.Username + " is unblocked. You can add each other as friends again." };
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Kudos on a friend's session
+    // -----------------------------------------------------------------------
+    public class ReactToSessionCommandValidator : ICommandHandler<ReactToSessionCommand, DataCommandResponse>
+    {
+        readonly ICommandHandler<ReactToSessionCommand, DataCommandResponse> decorated;
+        ReactToSessionCommand Command;
+
+        public ReactToSessionCommandValidator(ICommandHandler<ReactToSessionCommand, DataCommandResponse> decorated, ReactToSessionCommand command)
+        {
+            this.decorated = decorated;
+            this.Command = command;
+        }
+
+        public DataCommandResponse Execute()
+        {
+            Command.ValidateMe();
+            return this.decorated.Execute();
+        }
+    }
+
+    public class ReactToSessionCommandHandler : ICommandHandler<ReactToSessionCommand, DataCommandResponse>
+    {
+        ReactToSessionCommand Command;
+
+        public ReactToSessionCommandHandler(ICommandHandler<ReactToSessionCommand, DataCommandResponse> decorated, ReactToSessionCommand command)
+        {
+            this.Command = command;
+        }
+
+        public DataCommandResponse Execute()
+        {
+            using (DataContext db = new DataContext())
+            {
+                var me = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
+                if (me == null) throw new UnauthorizedAccessException("Please log in again");
+
+                var session = db.Sessions.AsNoTracking().FirstOrDefault(s => s.UniqueId == this.Command.SessionId);
+                if (session != null && session.UserId == me.Id) throw new Exception("You can't give kudos to your own session");
+
+                // Same answer for "doesn't exist" and "not yours to see", so ids can't be probed
+                if (session == null || !FriendFeed.CanReactTo(db, me.Id, session)) throw new Exception("Session not found");
+
+                TimeSpan wait;
+                if (!RateLimiter.TryHit("kudos:" + me.Id, FriendRules.ReactionsPerHour, TimeSpan.FromHours(1), out wait))
+                {
+                    throw new Exception("That's a lot of kudos! Please wait " + RateLimiter.Describe(wait) + ".");
+                }
+
+                var now = DateTime.UtcNow;
+                var existing = db.Kudos.FirstOrDefault(k => k.SessionId == session.Id && k.UserId == me.Id);
+                string message;
+
+                if (this.Command.Reaction == null)
+                {
+                    if (existing != null) db.Kudos.Remove(existing);
+                    message = "Kudos removed";
+                }
+                else if (existing == null)
+                {
+                    db.Kudos.Add(new Kudos { SessionId = session.Id, UserId = me.Id, Reaction = this.Command.Reaction, DateAdded = now, DateModified = now });
+                    message = "Kudos sent";
+                }
+                else
+                {
+                    existing.Reaction = this.Command.Reaction;
+                    existing.DateModified = now;
+                    message = "Kudos updated";
+                }
+
+                db.SaveChanges();
+
+                // Fresh numbers for the card that was clicked
+                var item = new GymLedger.Views.Areas.Ledger.FeedItemView { SessionId = session.UniqueId };
+                FriendFeed.AddKudos(db, me, new System.Collections.Generic.List<GymLedger.Views.Areas.Ledger.FeedItemView> { item },
+                    new System.Collections.Generic.Dictionary<string, int> { { session.UniqueId, session.Id } });
+
+                return new DataCommandResponse { Success = true, Message = message, Data = new { item.Kudos, item.MyReaction } };
             }
         }
     }

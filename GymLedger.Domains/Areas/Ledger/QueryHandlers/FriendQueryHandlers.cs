@@ -85,6 +85,16 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
 
                 view.Friends = view.Friends.OrderBy(f => f.Username).ToList();
 
+                // People you've blocked (only you see this). Who blocked you is never shown.
+                var blocks = db.BlockedUsers.AsNoTracking().Where(b => b.BlockerId == me.Id).ToList();
+                var blockedIds = blocks.Select(b => b.BlockedId).ToList();
+                var blockedNames = db.Users.AsNoTracking().Where(u => blockedIds.Contains(u.Id)).Select(u => new { u.Id, u.Username }).ToList().ToDictionary(u => u.Id, u => u.Username);
+                view.Blocked = blocks
+                    .Where(b => blockedNames.ContainsKey(b.BlockedId))
+                    .Select(b => new BlockedUserView { Username = blockedNames[b.BlockedId], SinceIso = Iso(b.DateAdded) })
+                    .OrderBy(b => b.Username)
+                    .ToList();
+
                 // Stats for you and your accepted friends only; pending requests see nothing
                 var people = new[] { me }
                     .Concat(view.Friends.Select(f => others.Values.First(u => u.Username == f.Username)))
@@ -98,6 +108,44 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
         private static string Iso(DateTime? date)
         {
             return date.HasValue ? date.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null;
+        }
+    }
+
+    public class GetFriendFeedQueryValidator : IQueryHandler<GetFriendFeedQuery, FriendFeedView>
+    {
+        readonly IQueryHandler<GetFriendFeedQuery, FriendFeedView> decorated;
+        GetFriendFeedQuery Query;
+
+        public GetFriendFeedQueryValidator(IQueryHandler<GetFriendFeedQuery, FriendFeedView> decorated, GetFriendFeedQuery query)
+        {
+            this.decorated = decorated;
+            this.Query = query;
+        }
+
+        public FriendFeedView Get()
+        {
+            Query.ValidateMe();
+            return this.decorated.Get();
+        }
+    }
+
+    public class GetFriendFeedQueryHandler : IQueryHandler<GetFriendFeedQuery, FriendFeedView>
+    {
+        GetFriendFeedQuery Query;
+
+        public GetFriendFeedQueryHandler(GetFriendFeedQuery query)
+        {
+            this.Query = query;
+        }
+
+        public FriendFeedView Get()
+        {
+            using (DataContext db = new DataContext())
+            {
+                var me = db.Users.AsNoTracking().FirstOrDefault(u => u.Username == this.Query.UserIdentity.Username);
+                if (me == null) throw new UnauthorizedAccessException("Please log in again");
+                return FriendFeed.Build(db, me);
+            }
         }
     }
 

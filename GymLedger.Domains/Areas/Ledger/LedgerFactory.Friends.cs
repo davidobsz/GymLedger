@@ -30,6 +30,26 @@ namespace GymLedger.Domains.Areas.Ledger
             return new SaveFriendSettingsCommandValidator(new SaveFriendSettingsCommandHandler(null, command), command);
         }
 
+        public static ICommandHandler<BlockUserCommand, DataCommandResponse> BlockUserCommandHandler(BlockUserCommand command)
+        {
+            return new BlockUserCommandValidator(new BlockUserCommandHandler(null, command), command);
+        }
+
+        public static ICommandHandler<UnblockUserCommand, DataCommandResponse> UnblockUserCommandHandler(UnblockUserCommand command)
+        {
+            return new UnblockUserCommandValidator(new UnblockUserCommandHandler(null, command), command);
+        }
+
+        public static ICommandHandler<ReactToSessionCommand, DataCommandResponse> ReactToSessionCommandHandler(ReactToSessionCommand command)
+        {
+            return new ReactToSessionCommandValidator(new ReactToSessionCommandHandler(null, command), command);
+        }
+
+        public static IQueryHandler<GetFriendFeedQuery, FriendFeedView> GetFriendFeedQueryHandler(GetFriendFeedQuery query)
+        {
+            return new GetFriendFeedQueryValidator(new GetFriendFeedQueryHandler(query), query);
+        }
+
         public static IQueryHandler<GetFriendsQuery, FriendsView> GetFriendsQueryHandler(GetFriendsQuery query)
         {
             return new GetFriendsQueryValidator(new GetFriendsQueryHandler(query), query);

@@ -11,6 +11,9 @@ namespace GymLedger.Api
         {
             // Web API configuration and services
 
+            // Reject bodies that break the view models' length/range attributes with a clear 400
+            config.Filters.Add(new Filters.ValidateModelAttribute());
+
             // Web API routes
             config.MapHttpAttributeRoutes();
 
