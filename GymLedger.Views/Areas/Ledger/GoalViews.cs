@@ -20,6 +20,24 @@ namespace GymLedger.Views.Areas.Ledger
         public string UniqueId { get; set; }
         public GoalType GoalType { get; set; }
         public bool IsBodyweight { get { return GoalType == GoalType.Bodyweight; } }
+        public bool IsCardio { get { return GoalType >= GoalType.CardioSessions; } }
+
+        /// <summary>Weekly cardio, weekly distance and daily steps goals: ongoing habits, never "achieved" for good.</summary>
+        public bool IsHabit { get { return GoalType == GoalType.CardioSessions || GoalType == GoalType.CardioDistance || GoalType == GoalType.Steps; } }
+
+        /// <summary>Font Awesome icon, e.g. "fa-person-running".</summary>
+        public string Icon { get; set; }
+
+        // Cardio goals
+        /// <summary>"Run", "Cycle", ... or null for any cardio.</summary>
+        public string CardioType { get; set; }
+        public int? TargetMeters { get; set; }
+
+        /// <summary>The target in words, e.g. "3 a week", "20 km a week", "10,000 a day", "25:00".</summary>
+        public string TargetText { get; set; }
+
+        /// <summary>Cardio goals: what it takes to hit the target date, e.g. "Needs ~10 s faster a week".</summary>
+        public string NeededText { get; set; }
 
         public string Title { get; set; }
         public string Detail { get; set; }
@@ -75,6 +93,14 @@ namespace GymLedger.Views.Areas.Ledger
 
         public DateTime? TargetDate { get; set; }
 
+        // Cardio goals (the target number itself is TargetWeight; time goals use the h / m / s below)
+        /// <summary>"Run", "Cycle", ... Empty means any cardio (habit goals only).</summary>
+        public string CardioType { get; set; }
+        public int? TargetMeters { get; set; }
+        public int? TargetTimeHours { get; set; }
+        public int? TargetTimeMinutes { get; set; }
+        public int? TargetTimeSeconds { get; set; }
+
         public List<Exercise> Exercises { get; set; }
 
         /// <summary>From My Stats, to fill in "Current bodyweight".</summary>
@@ -91,5 +117,10 @@ namespace GymLedger.Views.Areas.Ledger
 
         /// <summary>Bodyweight goals: a new weigh-in. Left empty to keep the current one.</summary>
         public double? CurrentValue { get; set; }
+
+        /// <summary>Cardio time goals: the target time.</summary>
+        public int? TargetTimeHours { get; set; }
+        public int? TargetTimeMinutes { get; set; }
+        public int? TargetTimeSeconds { get; set; }
     }
 }

@@ -47,6 +47,10 @@ namespace GymLedger.Domains.Areas.Ledger
                 .Where(m => ids.Contains(m.UserId) && m.IncludeInGoals)
                 .Select(m => new { m.UserId, m.ExerciseId, m.Date, m.DateAdded, m.Weight })
                 .ToList();
+            var cardio = CardioStats.LoadRows(db, ids);
+            var heights = db.UserStats.AsNoTracking().Where(s => ids.Contains(s.UserId))
+                .Select(s => new { s.UserId, s.HeightCm }).ToList()
+                .ToDictionary(s => s.UserId, s => s.HeightCm);
 
             var result = new List<FriendStatsView>();
 
@@ -70,6 +74,11 @@ namespace GymLedger.Domains.Areas.Ledger
                 data.Maxes = maxes.Where(m => m.UserId == person.Id)
                     .Select(m => new GoalTrainingData.MaxData { ExerciseId = m.ExerciseId, Date = (m.Date ?? m.DateAdded ?? DateTime.Now).Date, Weight = m.Weight })
                     .ToList();
+                // Cardio goals only count cardio that's shared (and are left out when it isn't)
+                bool cardioShared = isMe || share.ShareCardio;
+                if (cardioShared) data.Cardio = cardio.Where(c => c.UserId == person.Id).ToList();
+                double? height;
+                if (heights.TryGetValue(person.Id, out height)) data.HeightCm = height;
 
                 var myExercises = exercises.Where(e => e.UserId == person.Id).ToDictionary(e => e.Id);
 
@@ -81,6 +90,7 @@ namespace GymLedger.Domains.Areas.Ledger
                     SharesStrength = isMe || share.ShareStrength,
                     SharesGoals = isMe || share.ShareGoals,
                     SharesFasting = isMe || share.ShareFasting,
+                    SharesCardio = isMe || share.ShareCardio,
                 };
 
                 if (view.SharesActivity) view.Activity = Activity(data, today);
@@ -103,8 +113,9 @@ namespace GymLedger.Domains.Areas.Ledger
                     }
                     view.Lifts = Lifts(liftData, myExercises);
                 }
-                if (view.SharesGoals) view.Goals = Goals(goals.Where(g => g.UserId == person.Id), myExercises, data, today, isMe || share.ShareBodyweight);
+                if (view.SharesGoals) view.Goals = Goals(goals.Where(g => g.UserId == person.Id && (cardioShared || !GoalCardio.IsCardio(g.GoalType))), myExercises, data, today, isMe || share.ShareBodyweight);
                 if (view.SharesFasting) view.Fasting = Fasting(fasts.Where(f => f.UserId == person.Id), nowUtc);
+                if (view.SharesCardio) view.Cardio = Cardio(cardio.Where(c => c.UserId == person.Id).ToList(), nowUtc);
 
                 result.Add(view);
             }
@@ -239,6 +250,30 @@ namespace GymLedger.Domains.Areas.Ledger
             view.Hours30Days = Math.Round(view.Hours30Days, 1);
             view.LongestHours30Days = Math.Round(view.LongestHours30Days, 1);
             view.Running = view.Running.OrderBy(f => f.StartUtc).ToList();
+            return view;
+        }
+
+        /// <summary>Last 30 days of cardio, plus the best 5K ever. No routes.</summary>
+        private static FriendCardioView Cardio(List<CardioStats.Row> rows, DateTime nowUtc)
+        {
+            var since = nowUtc.AddDays(-30);
+            var recent = rows.Where(r => r.StartUtc >= since).ToList();
+            var view = new FriendCardioView
+            {
+                Activities30Days = recent.Count,
+                DistanceKm30Days = Math.Round(recent.Sum(r => r.Km ?? 0), 1),
+                Seconds30Days = recent.Sum(r => r.Duration),
+                LongestRunKm30Days = Math.Round(recent.Where(r => r.Type == CardioType.Run).Select(r => r.Km ?? 0).DefaultIfEmpty(0).Max(), 2),
+            };
+
+            foreach (var run in rows.Where(r => r.Type == CardioType.Run))
+            {
+                CardioStats.Effort effort;
+                if (CardioStats.Efforts(run).TryGetValue(5000, out effort) && (!view.Best5kSeconds.HasValue || effort.Seconds < view.Best5kSeconds.Value))
+                {
+                    view.Best5kSeconds = effort.Seconds;
+                }
+            }
             return view;
         }
 

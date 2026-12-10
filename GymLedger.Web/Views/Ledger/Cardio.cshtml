@@ -1,0 +1,159 @@
+﻿@{
+    ViewBag.Title = "Cardio";
+    ViewBag.Subtitle = "Log your runs, rides, swims and more, track them live with GPS, and watch your pace and fitness improve.";
+}
+
+@section actions {
+    <a class="btn btn-light" href="@Url.Action("CardioTrack", "Ledger")"><i class="fa-solid fa-location-crosshairs me-1"></i> Track with GPS</a>
+    <button type="button" class="btn btn-primary" id="addCardio"><i class="fa-solid fa-plus me-1"></i> Log activity</button>
+}
+
+<div id="cardioPage"
+     data-url="@Url.Action("GetCardio", "Ledger")"
+     data-details-url="@Url.Action("GetCardioDetails", "Ledger")"
+     data-add-url="@Url.Action("AddCardioPartial", "Ledger")"
+     data-stats-url="@Url.Action("MyStats", "Ledger")"
+     data-track-url="@Url.Action("CardioTrack", "Ledger")">
+
+    <div id="cardioLoading" class="text-center text-muted py-5">
+        <span class="spinner-border spinner-border-sm me-2"></span>Loading your cardio&hellip;
+    </div>
+
+    <div id="cardioEmpty" class="card d-none mb-4">
+        <div class="card-body">
+            <div class="empty-state py-5">
+                <div class="empty-state-icon"><i class="fa-solid fa-person-running"></i></div>
+                <h6>No cardio yet</h6>
+                <div class="small mb-3">
+                    Log a run, ride, swim or any other cardio you've done, or track one live with your phone's GPS.
+                    Your pace, best times and an estimated VO2 max appear here as you go.
+                </div>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <button type="button" class="btn btn-primary btn-sm" data-empty-trigger="#addCardio"><i class="fa-solid fa-plus me-1"></i> Log an activity</button>
+                    <a class="btn btn-light btn-sm" href="@Url.Action("CardioTrack", "Ledger")"><i class="fa-solid fa-location-crosshairs me-1"></i> Track with GPS</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cardioContent" class="d-none">
+        <div class="cardio-type-filter mb-3" id="cardioTypeFilter" role="group" aria-label="Show activities of type"></div>
+
+        <!-- Stats -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3">
+                <div class="card card-body stat-card">
+                    <span class="stat-icon blue"><i class="fa-solid fa-route"></i></span>
+                    <div class="min-w-0">
+                        <div class="stat-label">This week</div>
+                        <div class="stat-value" id="cardioStatWeek">&ndash;</div>
+                        <div class="small text-muted text-truncate" id="cardioStatWeekSub"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="card card-body stat-card">
+                    <span class="stat-icon green"><i class="fa-solid fa-calendar-days"></i></span>
+                    <div class="min-w-0">
+                        <div class="stat-label">Last 30 days</div>
+                        <div class="stat-value" id="cardioStatMonth">&ndash;</div>
+                        <div class="small text-muted text-truncate" id="cardioStatMonthSub"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="card card-body stat-card">
+                    <span class="stat-icon amber"><i class="fa-solid fa-stopwatch"></i></span>
+                    <div class="min-w-0">
+                        <div class="stat-label" id="cardioStatPaceLabel">Average pace</div>
+                        <div class="stat-value" id="cardioStatPace">&ndash;</div>
+                        <div class="small text-muted text-truncate" id="cardioStatPaceSub">Last 30 days</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="card card-body stat-card">
+                    <span class="stat-icon purple"><i class="fa-solid fa-heart-pulse"></i></span>
+                    <div class="min-w-0">
+                        <div class="stat-label">VO2 max <span class="gl-pill ms-1">estimate</span></div>
+                        <div class="stat-value" id="cardioStatVo2">&ndash;</div>
+                        <div class="small text-muted text-truncate" id="cardioStatVo2Sub"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-xl-8 d-flex flex-column gap-4">
+                <!-- Progress -->
+                <div class="card">
+                    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <h2 class="card-title" id="cardioChartTitle">Progress</h2>
+                            <div class="card-subtitle" id="cardioChartSubtitle"></div>
+                        </div>
+                        <div class="btn-group btn-group-sm cardio-chart-modes" role="group" aria-label="Chart" id="cardioChartModes">
+                            <button type="button" class="btn btn-light" data-chart-mode="weekly">Weekly</button>
+                            <button type="button" class="btn btn-light" data-chart-mode="pace">Pace</button>
+                            <button type="button" class="btn btn-light" data-chart-mode="effort">Best times</button>
+                            <button type="button" class="btn btn-light" data-chart-mode="vo2">VO2 max</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="cardio-effort-picker mb-2 d-none" id="cardioEffortPicker" role="group" aria-label="Distance"></div>
+                        <div class="cardio-chart-wrap">
+                            <canvas id="cardioChart" aria-label="Cardio progress chart" role="img"></canvas>
+                            <div class="empty-state cardio-chart-empty d-none" id="cardioChartEmpty">
+                                <div class="empty-state-icon"><i class="fa-solid fa-chart-line"></i></div>
+                                <h6 id="cardioChartEmptyTitle">Not enough data yet</h6>
+                                <div class="small" id="cardioChartEmptyText"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activities -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="card-title">Activities</h2>
+                            <div class="card-subtitle">Click one to see its route, splits and details.</div>
+                        </div>
+                        <span class="gl-pill" id="cardioCount"></span>
+                    </div>
+                    <div class="list-group list-group-flush gl-list" id="cardioList"></div>
+                    <div class="card-footer bg-transparent text-center d-none" id="cardioMoreRow">
+                        <button type="button" class="btn btn-sm btn-light" id="cardioMore">Show more</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-xl-4 d-flex flex-column gap-4">
+                <!-- VO2 max -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-heart-pulse text-danger me-2"></i>Estimated VO2 max</h2>
+                        <div class="card-subtitle">How much oxygen your body can use, in ml per kg per minute.</div>
+                    </div>
+                    <div class="card-body" id="cardioVo2"></div>
+                </div>
+
+                <!-- Best efforts -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fa-solid fa-medal text-warning me-2"></i>Best times</h2>
+                        <div class="card-subtitle" id="cardioBestsSubtitle">Your fastest time over each distance.</div>
+                    </div>
+                    <div class="list-group list-group-flush" id="cardioBests"></div>
+                    <div class="card-footer bg-transparent small text-muted" id="cardioBestsFooter"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @* Leaflet + OpenStreetMap for the route maps (free, no API key). Integrity hashes pin the exact files. *@
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+}

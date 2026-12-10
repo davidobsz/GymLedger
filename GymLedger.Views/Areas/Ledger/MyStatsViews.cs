@@ -13,6 +13,8 @@ namespace GymLedger.Views.Areas.Ledger
         public Sex Sex { get; set; }
         public int? TrainingDaysPerWeek { get; set; }
         public ActivityLevel ActivityLevel { get; set; }
+        public int? RestingHeartRate { get; set; }
+        public int? MaxHeartRate { get; set; }
 
         // Worked out
         public int? Age { get; set; }
@@ -41,6 +43,8 @@ namespace GymLedger.Views.Areas.Ledger
         public Sex Sex { get; set; }
         public int? TrainingDaysPerWeek { get; set; }
         public ActivityLevel ActivityLevel { get; set; }
+        public int? RestingHeartRate { get; set; }
+        public int? MaxHeartRate { get; set; }
     }
 
     /// <summary>Daily calories to reach a bodyweight goal by its date. An estimate (Mifflin-St Jeor x activity, 7700 kcal per kg).</summary>

@@ -7,7 +7,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <span class="modal-header-icon"><i class="fa-solid @(Model.IsBodyweight ? "fa-weight-scale" : "fa-bullseye")"></i></span>
+                <span class="modal-header-icon"><i class="fa-solid @(Model.IsCardio ? Model.Icon : Model.IsBodyweight ? "fa-weight-scale" : "fa-bullseye")"></i></span>
                 <div class="me-auto min-w-0">
                     <h5 class="modal-title text-truncate" id="goalDetailModalLabel">@Model.Title</h5>
                     <div class="modal-subtitle"><span class="goal-status goal-status-@Model.Status">@Model.StatusText</span></div>
@@ -16,6 +16,24 @@
             </div>
 
             <div class="modal-body">
+                @if (Model.IsCardio)
+                {
+                    <div class="goal-summary mb-4">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>@(Model.IsHabit ? "" : "Best so far ") <strong>@(Model.CurrentText ?? (Model.IsHabit ? "0" : "none yet"))</strong></span>
+                            <span class="fw-semibold">@Model.Progress%</span>
+                        </div>
+                        <div class="progress goal-progress" role="progressbar" aria-valuenow="@Model.Progress" aria-valuemin="0" aria-valuemax="100" aria-label="Goal progress">
+                            <div class="progress-bar @(Model.IsAchieved ? "bg-success" : "")" style="width: @Model.Progress%"></div>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted mt-1">
+                            <span>@Model.StartText</span>
+                            <span>@(Model.NeededText ?? "Target " + Model.TargetText)</span>
+                        </div>
+                    </div>
+                }
+                else
+                {
                 <div class="goal-summary mb-4">
                     <div class="d-flex justify-content-between small mb-1">
                         <span>
@@ -32,6 +50,7 @@
                         <span>Target @w(Model.TargetWeight) kg</span>
                     </div>
                 </div>
+                }
 
                 @if (Model.Calories != null)
                 {
@@ -61,7 +80,53 @@
                 {
                     @Html.HiddenFor(m => m.UniqueId)
 
-                    if (Model.IsBodyweight)
+                    if (Model.IsCardio)
+                    {
+                        <input type="hidden" name="TargetSets" value="0" />
+                        <input type="hidden" name="TargetReps" value="0" />
+
+                        if (Model.GoalType == GymLedger.Models.Models.GoalType.CardioTime)
+                        {
+                            var secs = (int)Math.Round(Model.TargetWeight);
+                            <input type="hidden" name="TargetWeight" value="0" />
+                            <label class="form-label" id="editGoalTimeLabel">Target time</label>
+                            <div class="cardio-duration" role="group" aria-labelledby="editGoalTimeLabel">
+                                <div class="input-group">
+                                    <input type="number" class="form-control" name="TargetTimeHours" min="0" max="48" step="1" inputmode="numeric" value="@(secs / 3600)" aria-label="Hours" />
+                                    <span class="input-group-text">h</span>
+                                </div>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" name="TargetTimeMinutes" min="0" max="2880" step="1" inputmode="numeric" value="@((secs % 3600) / 60)" aria-label="Minutes" />
+                                    <span class="input-group-text">min</span>
+                                </div>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" name="TargetTimeSeconds" min="0" max="59" step="1" inputmode="numeric" value="@(secs % 60)" aria-label="Seconds" />
+                                    <span class="input-group-text">s</span>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <label for="editGoalDate" class="form-label">Target date <span class="text-muted fw-normal">(optional)</span></label>
+                                <input type="date" id="editGoalDate" name="TargetDate" class="form-control" value="@Model.TargetDateIso" />
+                            </div>
+                        }
+                        else
+                        {
+                            var isSteps = Model.GoalType == GymLedger.Models.Models.GoalType.Steps;
+                            var isKm = Model.GoalType == GymLedger.Models.Models.GoalType.CardioDistance;
+                            <label for="editGoalTarget" class="form-label">@(isSteps ? "Steps a day" : isKm ? "Every week" : "Times a week")</label>
+                            <div class="input-group">
+                                <input type="number" id="editGoalTarget" name="TargetWeight" class="form-control"
+                                       min="@(isSteps ? "500" : isKm ? "0.1" : "1")" max="@(isSteps ? "100000" : isKm ? "2000" : "21")" step="@(isKm ? "any" : "1")"
+                                       value="@w(Model.TargetWeight)" required />
+                                @if (isKm)
+                                {
+                                    <span class="input-group-text">km</span>
+                                }
+                            </div>
+                            <div class="form-text">@(isSteps ? "Averaged over the last 7 days." : "Counted Monday to Sunday.") Change it any time; your history stays.</div>
+                        }
+                    }
+                    else if (Model.IsBodyweight)
                     {
                         <input type="hidden" name="TargetSets" value="0" />
                         <input type="hidden" name="TargetReps" value="0" />

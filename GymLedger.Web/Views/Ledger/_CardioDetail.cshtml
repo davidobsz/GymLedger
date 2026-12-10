@@ -1,0 +1,52 @@
+﻿@model GymLedger.Views.Areas.Ledger.CardioDetailView
+
+<div class="modal fade" id="cardioDetailModal" tabindex="-1" aria-labelledby="cardioDetailModalLabel" aria-hidden="true"
+     data-type="@Model.Type" data-start-utc="@Model.StartUtc" data-duration="@Model.DurationSeconds" data-name="@Model.Name">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-header-icon" id="cardioDetailIcon"><i class="fa-solid fa-person-running"></i></span>
+                <div class="me-auto min-w-0">
+                    <h5 class="modal-title text-truncate" id="cardioDetailModalLabel">Activity</h5>
+                    <div class="modal-subtitle" id="cardioDetailSummary"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                @if (Model.HasRoute)
+                {
+                    @* The route is only ever sent to its owner *@
+                    <div class="cardio-map cardio-map-detail mb-3" id="cardioDetailMap" data-route="@Model.RouteJson" role="img" aria-label="Map of the route"></div>
+                    <div class="mb-4 d-none" id="cardioSplitsWrap">
+                        <h6 class="fw-semibold mb-2"><i class="fa-solid fa-flag-checkered text-primary me-2"></i>Splits</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm cardio-splits mb-0" id="cardioSplits"></table>
+                        </div>
+                    </div>
+                }
+
+                @using (Html.BeginForm("EditCardio", "Ledger", FormMethod.Post, new { role = "form", id = "editCardioForm", novalidate = "novalidate", data_cardio_form = "true" }))
+                {
+                    @Html.HiddenFor(m => m.UniqueId)
+                    @Html.Partial("_CardioFields", Model, new ViewDataDictionary { { "prefix", "editCardio" } })
+                }
+
+                @using (Html.BeginForm("DeleteCardio", "Ledger", FormMethod.Post, new { id = "deleteCardioForm" }))
+                {
+                    @Html.HiddenFor(m => m.UniqueId, new { id = "deleteCardioUniqueId" })
+                }
+            </div>
+
+            <div class="modal-footer justify-content-between">
+                <button type="submit" form="deleteCardioForm" class="btn btn-outline-danger">
+                    <i class="fa-solid fa-trash-can me-1"></i> Delete
+                </button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="editCardioForm" class="btn btn-primary px-4">Save changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

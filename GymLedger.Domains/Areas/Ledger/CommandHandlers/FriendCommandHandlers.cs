@@ -509,6 +509,7 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 settings.ShareGoals = view.ShareGoals;
                 settings.ShareBodyweight = view.ShareBodyweight;
                 settings.ShareFasting = view.ShareFasting;
+                settings.ShareCardio = view.ShareCardio;
                 settings.DateModified = now;
                 db.SaveChanges();
 

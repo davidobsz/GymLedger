@@ -47,7 +47,15 @@ var GL_FRIEND_BOARDS = [
       text: function (v) { return glNumber(v) + 'h'; } },
     { key: 'longestFast', title: 'Longest fast, last 30 days', icon: 'fa-stopwatch', shared: 'fasting',
       value: glFriendLongestFast,
-      text: function (v) { return glFastDuration(v * 3600000); } }
+      text: function (v) { return glFastDuration(v * 3600000); } },
+    { key: 'cardioKm', title: 'Cardio distance, last 30 days', icon: 'fa-route', shared: 'cardio',
+      value: function (p) { return p.Cardio ? p.Cardio.DistanceKm30Days : null; },
+      text: function (v) { return glNumber(v) + ' km'; } },
+    // Lower is better: the fastest time wins
+    { key: 'best5k', title: 'Fastest 5K', icon: 'fa-stopwatch-20', shared: 'cardio', lower: true,
+      shares: function (p) { return !!p.Cardio; },
+      value: function (p) { return p.Cardio && p.Cardio.Best5kSeconds ? p.Cardio.Best5kSeconds : null; },
+      text: function (v) { return glCardioClock(v); } }
 ];
 
 var glFriendsData = null;
@@ -68,13 +76,13 @@ function glRankIcon(rank) {
 }
 
 // Sorted rows with shared ranks for ties: [{ person, value, rank }]
-function glFriendRank(people, valueFn) {
+function glFriendRank(people, valueFn, lower) {
     var rows = people.map(function (p) { return { person: p, value: valueFn(p) }; })
         .filter(function (r) { return r.value != null; })
-        .sort(function (a, b) { return b.value - a.value; });
+        .sort(function (a, b) { return lower ? a.value - b.value : b.value - a.value; });
     var rank = 0, last = null;
     $.each(rows, function (i, r) {
-        if (last === null || r.value < last) { rank = i + 1; last = r.value; }
+        if (last === null || (lower ? r.value > last : r.value < last)) { rank = i + 1; last = r.value; }
         r.rank = rank;
     });
     return rows;
@@ -82,11 +90,14 @@ function glFriendRank(people, valueFn) {
 
 function glFriendBoardHtml(board, people) {
     var esc = GL.escapeHtml;
-    var rows = glFriendRank(people, board.value);
-    var hidden = people.length - rows.length;
+    var rows = glFriendRank(people, board.value, board.lower);
+    // shares() tells "doesn't share" apart from "shares but has none yet" (no 5K run)
+    var hidden = board.shares
+        ? people.filter(function (p) { return !board.shares(p); }).length
+        : people.length - rows.length;
     var anyone = rows.some(function (r) { return r.value > 0; });
 
-    var body = !rows.length
+    var body = hidden === people.length
         ? '<div class="small text-muted py-2">No one is sharing this yet.</div>'
         : !anyone
             ? '<div class="small text-muted py-2">No one has any yet. Be the first!</div>'
@@ -173,6 +184,11 @@ function glFriendStatusHtml(p) {
         var streak = p.Activity.StreakWeeks > 1 ? ' · ' + p.Activity.StreakWeeks + ' week streak' : '';
         return '<i class="fa-solid fa-dumbbell text-primary me-1"></i>Trained ' + esc(when + streak);
     }
+    if (p.Cardio && p.Cardio.Activities30Days > 0) {
+        return '<i class="fa-solid fa-person-running text-primary me-1"></i>' +
+            esc(glPlural(p.Cardio.Activities30Days, 'cardio activity', 'cardio activities') +
+                (p.Cardio.DistanceKm30Days > 0 ? ' · ' + glNumber(p.Cardio.DistanceKm30Days) + ' km' : '') + ', last 30 days');
+    }
     return '<span class="text-muted">Nothing shared yet</span>';
 }
 
@@ -235,8 +251,8 @@ function glFriendCompare(username) {
     var esc = GL.escapeHtml;
     var wins = { me: 0, them: 0 };
 
-    function cell(value, text, other, mine) {
-        var win = value != null && other != null && value > other;
+    function cell(value, text, other, mine, lower) {
+        var win = value != null && other != null && (lower ? value < other : value > other);
         if (win) wins[mine ? 'me' : 'them']++;
         return '<td class="text-end' + (win ? ' friend-win' : '') + '">' +
             (value == null ? '<span class="text-muted small">Not shared</span>' : (win ? '<i class="fa-solid fa-crown text-warning me-1"></i>' : '') + esc(text(value))) +
@@ -245,7 +261,7 @@ function glFriendCompare(username) {
 
     var rows = GL_FRIEND_BOARDS.map(function (b) {
         var a = b.value(me), c = b.value(them);
-        return '<tr><td>' + '<i class="fa-solid ' + b.icon + ' text-muted me-2"></i>' + esc(b.title) + '</td>' + cell(a, b.text, c, true) + cell(c, b.text, a, false) + '</tr>';
+        return '<tr><td>' + '<i class="fa-solid ' + b.icon + ' text-muted me-2"></i>' + esc(b.title) + '</td>' + cell(a, b.text, c, true, b.lower) + cell(c, b.text, a, false, b.lower) + '</tr>';
     }).join('');
 
     // Lifts both of you have
@@ -353,7 +369,8 @@ var GL_FEED_ICONS = {
     session: 'fa-dumbbell text-primary',
     pr: 'fa-trophy text-warning',
     goal: 'fa-bullseye text-success',
-    fast: 'fa-hourglass-half text-primary'
+    fast: 'fa-hourglass-half text-primary',
+    cardio: 'fa-person-running text-success'
 };
 
 var GL_FEED_PAGE = 15;
@@ -409,8 +426,9 @@ function glFeedKudosHtml(item) {
 function glFeedItemHtml(item) {
     var esc = GL.escapeHtml;
     var who = item.IsMine ? 'You' : item.Username;
-    var icon = GL_FEED_ICONS[item.Type] || 'fa-circle text-muted';
-    var badge = item.IsPr && item.Type === 'session' ? ' <span class="badge text-bg-warning ms-1"><i class="fa-solid fa-trophy me-1"></i>PR</span>' : '';
+    var icon = item.Type === 'cardio' && window.GL_CARDIO_TYPES ? glCardioType(item.CardioType).icon + ' text-success' : (GL_FEED_ICONS[item.Type] || 'fa-circle text-muted');
+    var badge = item.IsPr && item.Type === 'session' ? ' <span class="badge text-bg-warning ms-1"><i class="fa-solid fa-trophy me-1"></i>PR</span>'
+        : item.IsPr && item.Type === 'cardio' ? ' <span class="badge text-bg-warning ms-1"><i class="fa-solid fa-medal me-1"></i>Best</span>' : '';
 
     return '<div class="list-group-item friend-feed-item" data-feed-session="' + esc(item.SessionId || '') + '">' +
         '<div class="d-flex gap-3">' +
@@ -432,7 +450,7 @@ function glFeedRender() {
     var items = glFeedItems.slice(0, glFeedShown);
     var html = items.length
         ? items.map(glFeedItemHtml).join('')
-        : '<div class="list-group-item text-muted small py-4 text-center">Nothing in the last 30 days yet. Sessions, PRs, goals and fasts from you and your friends show up here.</div>';
+        : '<div class="list-group-item text-muted small py-4 text-center">Nothing in the last 30 days yet. Sessions, PRs, goals, fasts and cardio from you and your friends show up here.</div>';
     $('#friendFeed').html(html);
     $('#friendFeedMoreRow').toggleClass('d-none', glFeedItems.length <= glFeedShown);
 }
@@ -522,6 +540,7 @@ $(function () {
         $('#shareGoals').prop('checked', s.ShareGoals);
         $('#shareBodyweight').prop('checked', s.ShareBodyweight);
         $('#shareFasting').prop('checked', s.ShareFasting);
+        $('#shareCardio').prop('checked', s.ShareCardio);
         glFriendSyncBodyweight();
 
         glFriendTick();

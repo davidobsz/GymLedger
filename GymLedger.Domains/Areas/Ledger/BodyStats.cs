@@ -183,19 +183,30 @@ namespace GymLedger.Domains.Areas.Ledger
             return view;
         }
 
-        /// <summary>Distinct days trained Monday to Sunday of the week containing <paramref name="today"/>.</summary>
+        /// <summary>Distinct days trained (lifting sessions or cardio) Monday to Sunday of the week containing <paramref name="today"/>.</summary>
         public static int TrainingDaysThisWeek(DataContext db, int userId, DateTime today)
         {
             var start = WeekStart(today);
             var end = start.AddDays(7);
-            return db.Sessions.AsNoTracking()
+            var days = db.Sessions.AsNoTracking()
                 .Where(s => s.UserId == userId && ((s.Date != null && s.Date >= start && s.Date < end) || (s.Date == null && s.DateAdded >= start && s.DateAdded < end)))
                 .Select(s => s.Date ?? s.DateAdded)
                 .ToList()
                 .Where(d => d.HasValue)
                 .Select(d => d.Value.Date)
-                .Distinct()
-                .Count();
+                .ToList();
+
+            // Cardio starts are stored in UTC; a day either side covers any time zone, then it's filtered exactly
+            var fromUtc = start.AddDays(-1);
+            var toUtc = end.AddDays(1);
+            days.AddRange(db.CardioActivities.AsNoTracking()
+                .Where(c => c.UserId == userId && c.StartTime >= fromUtc && c.StartTime < toUtc)
+                .Select(c => c.StartTime)
+                .ToList()
+                .Select(t => DateTime.SpecifyKind(t, DateTimeKind.Utc).ToLocalTime().Date)
+                .Where(d => d >= start && d < end));
+
+            return days.Distinct().Count();
         }
 
         /// <summary>Text for the login congratulation, or null when the plan isn't reached (or there is no plan).</summary>
@@ -247,6 +258,8 @@ namespace GymLedger.Domains.Areas.Ledger
                 Sex = stats?.Sex ?? Sex.NotSet,
                 TrainingDaysPerWeek = stats?.TrainingDaysPerWeek,
                 ActivityLevel = stats?.ActivityLevel ?? ActivityLevel.NotSet,
+                RestingHeartRate = stats?.RestingHeartRate,
+                MaxHeartRate = stats?.MaxHeartRate,
                 Age = Age(stats, today),
                 Bmi = Bmi(stats),
                 TrainingDaysThisWeek = TrainingDaysThisWeek(db, userId, today),

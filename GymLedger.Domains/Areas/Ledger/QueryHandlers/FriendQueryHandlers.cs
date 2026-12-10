@@ -54,6 +54,7 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                         ShareGoals = settings.ShareGoals,
                         ShareBodyweight = settings.ShareBodyweight,
                         ShareFasting = settings.ShareFasting,
+                        ShareCardio = settings.ShareCardio,
                     }
                 };
 

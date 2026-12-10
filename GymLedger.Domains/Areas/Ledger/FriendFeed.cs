@@ -16,6 +16,7 @@ namespace GymLedger.Domains.Areas.Ledger
     ///   PRs       need Strength             (shown on their own when Activity is off)
     ///   goals     need Goals                (bodyweight goals also need "Bodyweight goals too")
     ///   fasts     need Fasting
+    ///   cardio    needs Cardio (time, distance and pace only; GPS routes are never shared)
     /// Bodyweight sets (pull-ups, dips) show "bodyweight + 10 kg" with no estimate unless "Bodyweight" is shared.
     /// Kudos go on sessions and on achieved goals. Counts are shown to everyone who can see the item;
     /// the names of who reacted only to its owner.
@@ -94,6 +95,11 @@ namespace GymLedger.Domains.Areas.Ledger
                 .Select(m => new { m.UserId, m.ExerciseId, m.Date, m.DateAdded, m.Weight })
                 .ToList();
 
+            // Whole history, so "new 5K best" compares against every earlier effort
+            var cardio = CardioStats.LoadRows(db, ids);
+            var cardioBests = CardioStats.NewBests(cardio);
+            var cardioSince = nowUtc.AddDays(-Days);
+
             var items = new List<KeyValuePair<DateTime, FeedItemView>>();
 
             foreach (var personId in ids)
@@ -109,6 +115,7 @@ namespace GymLedger.Domains.Areas.Ledger
                 bool shareGoals = isMe || share.ShareGoals;
                 bool bodyweight = isMe || share.ShareBodyweight;
                 bool fasting = isMe || share.ShareFasting;
+                bool shareCardio = isMe || share.ShareCardio;
 
                 var mine = sessions.Where(s => s.UserId == personId).ToList();
 
@@ -179,10 +186,13 @@ namespace GymLedger.Domains.Areas.Ledger
                     data.Maxes = maxes.Where(m => m.UserId == personId)
                         .Select(m => new GoalTrainingData.MaxData { ExerciseId = m.ExerciseId, Date = (m.Date ?? m.DateAdded ?? DateTime.Now).Date, Weight = m.Weight })
                         .ToList();
+                    if (shareCardio) data.Cardio = cardio.Where(c => c.UserId == personId).ToList();
 
                     foreach (var goal in goals.Where(g => g.UserId == personId))
                     {
                         if (goal.GoalType == GoalType.Bodyweight && !bodyweight) continue;
+                        // Habits are never achieved; cardio goals need cardio shared
+                        if (GoalCardio.IsHabit(goal.GoalType) || (GoalCardio.IsCardio(goal.GoalType) && !shareCardio)) continue;
 
                         Exercise exercise = null;
                         if (goal.ExerciseId.HasValue) exercises.TryGetValue(goal.ExerciseId.Value, out exercise);
@@ -221,6 +231,34 @@ namespace GymLedger.Domains.Areas.Ledger
                             Title = "Finished a " + Hours(hours) + " fast",
                             Detail = (string.IsNullOrWhiteSpace(fast.Name) ? "" : fast.Name.Trim() + " · ") +
                                      (reached ? "Reached the " + fast.TargetHours + "h target" : "Target was " + fast.TargetHours + "h"),
+                        }));
+                    }
+                }
+
+                // Cardio (never the route)
+                if (shareCardio)
+                {
+                    foreach (var c in cardio.Where(x => x.UserId == personId && x.StartUtc >= cardioSince && x.StartUtc <= nowUtc.AddMinutes(5)))
+                    {
+                        List<string> bests;
+                        cardioBests.TryGetValue(c.Id, out bests);
+
+                        var detail = new List<string> { CardioStats.Clock(c.Duration) };
+                        var pace = CardioStats.PaceText(c.Type, c.Duration, c.Km);
+                        if (pace != null) detail.Add(pace);
+                        if (!string.IsNullOrWhiteSpace(c.Name)) detail.Add(c.Name.Trim());
+                        if (bests != null && bests.Count > 0) detail.Add("New " + string.Join(", ", bests) + " best");
+
+                        items.Add(new KeyValuePair<DateTime, FeedItemView>(c.StartUtc.ToLocalTime().AddSeconds(c.Duration), new FeedItemView
+                        {
+                            Type = "cardio",
+                            Username = username,
+                            IsMine = isMe,
+                            WhenIso = CardioStats.Iso(c.StartUtc),
+                            Title = CardioStats.Headline(c.Type, c.Duration, c.Km),
+                            Detail = string.Join(" · ", detail),
+                            IsPr = bests != null && bests.Count > 0,
+                            CardioType = c.Type.ToString(),
                         }));
                     }
                 }

@@ -89,6 +89,27 @@
                         </div>
                     </div>
 
+                    <h2 class="section-title mb-3 mt-4"><i class="fa-solid fa-heart-pulse text-primary me-2"></i>Heart rate <span class="text-muted fw-normal small">(optional)</span></h2>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label for="statsRestingHr" class="form-label">Resting heart rate</label>
+                            <div class="input-group">
+                                <input type="number" id="statsRestingHr" name="RestingHeartRate" class="form-control" min="25" max="120" step="1" value="@Model.RestingHeartRate" placeholder="60" />
+                                <span class="input-group-text">bpm</span>
+                            </div>
+                            <div class="form-text">Measure it lying down, first thing in the morning.</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="statsMaxHr" class="form-label">Max heart rate</label>
+                            <div class="input-group">
+                                <input type="number" id="statsMaxHr" name="MaxHeartRate" class="form-control" min="100" max="230" step="1" value="@Model.MaxHeartRate" placeholder="@(Model.Age.HasValue ? ((int)Math.Round(208 - 0.7 * Model.Age.Value)).ToString() : "190")" />
+                                <span class="input-group-text">bpm</span>
+                            </div>
+                            <div class="form-text">Only if you know it. Otherwise it's estimated from your age.</div>
+                        </div>
+                    </div>
+                    <div class="form-text mt-2">Used for the estimated VO2 max on the <a href="@Url.Action("Cardio", "Ledger")">Cardio</a> page.</div>
+
                     <div class="d-flex justify-content-between align-items-center mt-4 gap-2 flex-wrap">
                         <span class="small text-muted"><i class="fa-solid fa-lock me-1"></i>Private. Friends only see your bodyweight if you share it on the Friends page.</span>
                         <button type="submit" class="btn btn-primary px-4">Save</button>

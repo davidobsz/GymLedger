@@ -43,5 +43,8 @@ namespace GymLedger.Models.Models
 
         /// <summary>Running fasts and fasting totals.</summary>
         public bool ShareFasting { get; set; } = true;
+
+        /// <summary>Runs, rides and other cardio: distance, time and pace. GPS routes are never shared.</summary>
+        public bool ShareCardio { get; set; } = true;
     }
 }

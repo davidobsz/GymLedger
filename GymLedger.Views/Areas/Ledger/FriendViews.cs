@@ -23,6 +23,7 @@ namespace GymLedger.Views.Areas.Ledger
         public bool ShareGoals { get; set; }
         public bool ShareBodyweight { get; set; }
         public bool ShareFasting { get; set; }
+        public bool ShareCardio { get; set; }
     }
 
     public class FriendView
@@ -50,11 +51,27 @@ namespace GymLedger.Views.Areas.Ledger
         public bool SharesStrength { get; set; }
         public bool SharesGoals { get; set; }
         public bool SharesFasting { get; set; }
+        public bool SharesCardio { get; set; }
 
         public FriendActivityView Activity { get; set; }
         public List<FriendLiftView> Lifts { get; set; }
         public FriendGoalsView Goals { get; set; }
         public FriendFastingView Fasting { get; set; }
+        public FriendCardioView Cardio { get; set; }
+    }
+
+    /// <summary>Cardio totals for the last 30 days. Never includes GPS routes.</summary>
+    public class FriendCardioView
+    {
+        public int Activities30Days { get; set; }
+        public double DistanceKm30Days { get; set; }
+        public int Seconds30Days { get; set; }
+
+        /// <summary>Longest run in the last 30 days, in km.</summary>
+        public double LongestRunKm30Days { get; set; }
+
+        /// <summary>Best 5K time ever, in seconds, from runs.</summary>
+        public double? Best5kSeconds { get; set; }
     }
 
     public class FriendActivityView
@@ -138,7 +155,7 @@ namespace GymLedger.Views.Areas.Ledger
 
     public class FeedItemView
     {
-        /// <summary>"session", "pr", "goal" or "fast".</summary>
+        /// <summary>"session", "pr", "goal", "fast" or "cardio".</summary>
         public string Type { get; set; }
 
         public string Username { get; set; }
@@ -156,6 +173,9 @@ namespace GymLedger.Views.Areas.Ledger
 
         /// <summary>Set for "goal" items; kudos on those go on the goal.</summary>
         public string GoalId { get; set; }
+
+        /// <summary>Set for "cardio" items: "Run", "Cycle", ... (picks the icon).</summary>
+        public string CardioType { get; set; }
 
         public List<KudosCountView> Kudos { get; set; } = new List<KudosCountView>();
 

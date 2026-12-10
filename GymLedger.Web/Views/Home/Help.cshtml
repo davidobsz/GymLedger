@@ -35,6 +35,7 @@
                     <li><a href="#goals">Goals</a></li>
                     <li><a href="#my-stats">My stats and bodyweight exercises</a></li>
                     <li><a href="#fasting">Fasting</a></li>
+                    <li><a href="#cardio">Cardio and GPS tracking</a></li>
                     <li><a href="#friends">Friends</a></li>
                     <li><a href="#progress">Progress charts</a></li>
                     <li><a href="#dashboard">Dashboard</a></li>
@@ -61,7 +62,7 @@
                     <div class="help-flow-item"><span class="gl-list-icon"><i class="fa-solid fa-chart-line"></i></span><span>See charts, goals and your dashboard fill up</span></div>
                 </div>
 
-                <p class="mb-0 text-muted small">The top bar takes you to each page: Dashboard, Exercises, Sessions, One rep maxes, Goals, Fasting, Friends and Progress. Your name on the right opens your account settings.</p>
+                <p class="mb-0 text-muted small">The top bar takes you to each page: Dashboard, Exercises, Sessions, Cardio, One rep maxes, Goals, Body (My stats and Fasting), Friends and Progress. Your name on the right opens your account settings.</p>
             </div>
         </section>
 
@@ -190,7 +191,8 @@
         <section id="goals" class="card help-section">
             <div class="card-body">
                 <h2 class="help-title"><span class="help-step">5</span> Goals</h2>
-                <p>Set a target and GymLedger fills it in from the sessions you log. There are two kinds: a <strong>lift</strong> goal (sets &times; reps at a weight, like "Bench 100 kg &times; 7") and a <strong>bodyweight</strong> goal (like "Reach 80 kg").</p>
+                <p>Set a target and GymLedger fills it in from the sessions you log. There are three kinds: a <strong>lift</strong> goal (sets &times; reps at a weight, like "Bench 100 kg &times; 7"), a <strong>bodyweight</strong> goal (like "Reach 80 kg") and a <strong>cardio</strong> goal.</p>
+                <p>Cardio goals come from your <a href="#cardio">cardio log</a>: a number of times a week ("Run 3 times a week"), a distance every week ("20 km a week"), an average number of steps a day over the last 7 days, or a time to beat over a distance ("5K in 25:00"). The weekly ones and steps are habits: they reset each Monday (steps look at the last 7 days), show a streak instead of a target date, and stay in progress. A time goal is achieved by your first run at or under the time, from a GPS stretch or a logged run within 1% of the distance.</p>
                 <div class="row g-4 align-items-start">
                     <div class="col-12 col-md-7">
                         <div class="help-mock" aria-hidden="true">
@@ -300,10 +302,29 @@
             </div>
         </section>
 
-        @* 7. Friends *@
+        @* 8. Cardio *@
+        <section id="cardio" class="card help-section">
+            <div class="card-body">
+                <h2 class="help-title"><span class="help-step">8</span> Cardio</h2>
+                <p><strong>Cardio</strong> in the top bar is for runs, walks, rides, swims, rows, hikes, the elliptical and anything else that gets your heart going.</p>
+                <ul>
+                    <li><strong>Log activity</strong> adds one you've already done: pick the type, when you started, the distance and how long it took. Heart rate, elevation and notes are optional.</li>
+                    <li><strong>Track with GPS</strong> records one live on your phone. Press Start and allow location when your browser asks. You'll see your route on a map, your time, distance and pace. Pause when you stop for a coffee (paused time doesn't count), then Finish and Save.</li>
+                    <li><strong>GPS limits.</strong> Browsers only share your location with secure (https) pages, and only while the page is open and on screen. GymLedger keeps the screen awake where your browser allows it, but if your phone locks or you switch apps, tracking pauses until you come back, and the gap is joined with a straight line. The track is kept on your phone as you go, so a refresh doesn't lose it. For long runs with the phone in a pocket, a watch or a running app will be more reliable; you can log those runs here by hand.</li>
+                    <li><strong>Progress.</strong> Charts show your weekly distance, your pace over time (with a trend line), your times over standard distances and your VO2 max trend. Use the buttons above the stats to look at one type, like just your runs.</li>
+                    <li><strong>Best times</strong> are your fastest 1K, mile, 5K, 10K, half and marathon (other distances for rides, swims and rows). With GPS it's your fastest stretch of any route, so a 10K run can set your 5K best. A manual entry counts when its distance is within a few percent of one of these, with the time scaled to the exact distance.</li>
+                    <li><strong>Estimated VO2 max.</strong> From running, it's Jack Daniels' VDOT, worked out from your best run (or GPS split) of 1.5 km or more in the last 12 weeks. Hard efforts, like a timed 5K, give the best estimate. If you add your resting heart rate in My stats, you also get a heart rate estimate (15.3 &times; max heart rate &divide; resting heart rate). Both are estimates; only a lab test measures VO2 max.</li>
+                    <li><strong>Steps.</strong> Walks, hikes and runs have a Steps box. A web page can't read your phone's step counter, so copy the number from your phone or watch. Leave it empty and GymLedger estimates it from the distance and your height in My stats (shown with a "~").</li>
+                    <li>Cardio days count towards your weekly training plan, and you can set <a href="#goals">cardio goals</a> like "Run 3 times a week" or "10,000 steps a day".</li>
+                </ul>
+                <p class="small text-muted mb-0">Friends see your cardio (distance, time and pace, in the activity feed and on the leaderboards) if <strong>Cardio</strong> is on under "What you share". Your GPS routes are never shared, because a map can show where you live.</p>
+            </div>
+        </section>
+
+        @* 9. Friends *@
         <section id="friends" class="card help-section">
             <div class="card-body">
-                <h2 class="help-title"><span class="help-step">8</span> Friends</h2>
+                <h2 class="help-title"><span class="help-step">9</span> Friends</h2>
                 <div class="row g-4 align-items-start">
                     <div class="col-12 col-md-7">
                         <div class="help-mock" aria-hidden="true">
@@ -327,7 +348,7 @@
                     </div>
                     <div class="col-12 col-md-5">
                         <ol class="help-notes">
-                            <li><strong>Leaderboards</strong> rank you and your friends on sessions this week, training streak, volume, goals achieved and fasting.</li>
+                            <li><strong>Leaderboards</strong> rank you and your friends on sessions this week, training streak, volume, goals achieved, fasting, cardio distance and fastest 5K.</li>
                             <li><strong>Head to head.</strong> Click a friend to compare yourselves side by side: activity, the lifts you both do, goals and fasts, with a running score.</li>
                         </ol>
                         <p class="small text-muted mb-2">Press <strong>Add a friend</strong> and type their username. They accept the request on their own Friends page. If they've already sent you one, adding them back accepts it.</p>
@@ -342,7 +363,7 @@
         @* 8. Progress *@
         <section id="progress" class="card help-section">
             <div class="card-body">
-                <h2 class="help-title"><span class="help-step">9</span> Progress charts</h2>
+                <h2 class="help-title"><span class="help-step">10</span> Progress charts</h2>
                 <div class="row g-4 align-items-start">
                     <div class="col-12 col-md-7">
                         <div class="help-mock" aria-hidden="true">
@@ -388,7 +409,7 @@
         @* 7. Dashboard *@
         <section id="dashboard" class="card help-section">
             <div class="card-body">
-                <h2 class="help-title"><span class="help-step">10</span> Dashboard</h2>
+                <h2 class="help-title"><span class="help-step">11</span> Dashboard</h2>
                 <div class="row g-4 align-items-start">
                     <div class="col-12 col-md-7">
                         <div class="help-mock" aria-hidden="true">
@@ -428,7 +449,7 @@
         @* 8. Account *@
         <section id="account" class="card help-section">
             <div class="card-body">
-                <h2 class="help-title"><span class="help-step">11</span> Your account</h2>
+                <h2 class="help-title"><span class="help-step">12</span> Your account</h2>
                 <p class="mb-2">Click your name in the top right, then <strong>Account settings</strong>. There you can see your account details and recent sign-ins, change your password, sign out of all devices, or delete your account. <strong>Log out</strong> is in the same menu.</p>
                 <p class="small text-muted mb-2"><strong>Sign out of all devices</strong> signs out every browser and app using your account, including the one you're on. Use it if you lose a phone or signed in somewhere public. Changing your password does the same.</p>
                 <p class="small text-muted mb-0">Your password needs at least 8 characters. After 5 wrong passwords in a row your account is locked for 15 minutes, and too many failed logins from one network are paused for a while. Everything you log is private to your account.</p>
@@ -438,7 +459,7 @@
         @* 9. Tips *@
         <section id="tips" class="card help-section">
             <div class="card-body">
-                <h2 class="help-title"><span class="help-step">12</span> Tips</h2>
+                <h2 class="help-title"><span class="help-step">13</span> Tips</h2>
                 <ul class="help-tips">
                     <li><i class="fa-solid fa-lightbulb"></i> Log sessions on the day you train, so your charts and goal pace stay accurate.</li>
                     <li><i class="fa-solid fa-lightbulb"></i> Use the same exercise every time for a lift. "Bench Press" and "Bench" count as two different exercises.</li>

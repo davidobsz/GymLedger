@@ -56,7 +56,23 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                     DateModified = now,
                 };
 
-                if (view.GoalType == GoalType.Lift)
+                if (GoalCardio.IsCardio(view.GoalType))
+                {
+                    var target = this.Command.CardioGoal;
+                    goal.CardioType = target.Type;
+                    goal.TargetMeters = target.Meters;
+                    goal.TargetWeight = target.Value;
+
+                    if (view.GoalType == GoalType.CardioTime)
+                    {
+                        var best = GoalCardio.BestRealSeconds(CardioStats.LoadRows(db, new System.Collections.Generic.List<int> { user.Id }), target.Type.Value, target.Meters.Value);
+                        if (best.HasValue && best.Value <= target.Value + 0.05)
+                        {
+                            throw new Exception("You've already done this: " + CardioStats.Clock(best.Value) + ". Set a faster time.");
+                        }
+                    }
+                }
+                else if (view.GoalType == GoalType.Lift)
                 {
                     var exercise = db.Exercises.SingleOrDefault(e => e.Name == view.ExerciseName && e.UserId == user.Id);
                     if (exercise == null) throw new Exception("Choose one of your exercises");
@@ -133,6 +149,17 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
 
                 var now = DateTime.UtcNow;
                 string message = "Goal updated";
+
+                if (GoalCardio.IsCardio(goal.GoalType))
+                {
+                    var target = GoalCommandRules.CheckCardio(goal.GoalType, goal.CardioType.HasValue ? goal.CardioType.Value.ToString() : null,
+                        goal.TargetMeters, view.TargetWeight, view.TargetTimeHours, view.TargetTimeMinutes, view.TargetTimeSeconds);
+                    goal.TargetWeight = target.Value;
+                    goal.TargetDate = GoalCardio.IsHabit(goal.GoalType) ? null : view.TargetDate?.Date;
+                    goal.DateModified = now;
+                    db.SaveChanges();
+                    return new DataCommandResponse { Success = true, Message = message };
+                }
 
                 if (goal.GoalType == GoalType.Lift)
                 {

@@ -36,6 +36,15 @@ namespace GymLedger.Domains.Areas.Ledger.Commands
             if (View.TrainingDaysPerWeek.HasValue && (View.TrainingDaysPerWeek.Value < 1 || View.TrainingDaysPerWeek.Value > 7))
                 throw new Exception("Training days must be between 1 and 7 a week");
 
+            if (View.RestingHeartRate.HasValue && (View.RestingHeartRate.Value < 25 || View.RestingHeartRate.Value > 120))
+                throw new Exception("Resting heart rate must be between 25 and 120 bpm");
+
+            if (View.MaxHeartRate.HasValue && (View.MaxHeartRate.Value < 100 || View.MaxHeartRate.Value > 230))
+                throw new Exception("Max heart rate must be between 100 and 230 bpm");
+
+            if (View.RestingHeartRate.HasValue && View.MaxHeartRate.HasValue && View.MaxHeartRate.Value <= View.RestingHeartRate.Value)
+                throw new Exception("Max heart rate has to be higher than your resting heart rate");
+
             if (!Enum.IsDefined(typeof(Sex), View.Sex)) throw new Exception("Choose a sex, or leave it as not set");
             if (!Enum.IsDefined(typeof(ActivityLevel), View.ActivityLevel)) throw new Exception("Choose an activity level");
         }

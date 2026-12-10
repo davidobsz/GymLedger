@@ -205,6 +205,16 @@ $(document).on('click', '[data-empty-trigger]', function (e) {
                 danger: true
             }
         },
+        '#addCardioForm': {},
+        '#editCardioForm': {},
+        '#deleteCardioForm': {
+            confirm: {
+                title: 'Delete this activity?',
+                message: 'The activity and its GPS route will be permanently deleted.',
+                confirmText: 'Delete activity',
+                danger: true
+            }
+        },
         '#deleteExerciseForm': {
             confirm: {
                 title: 'Delete this exercise?',

@@ -42,6 +42,8 @@ namespace GymLedger.Web
                 "~/Scripts/Ledger/chart.js",
                 "~/Scripts/Site/goals.js",
                 "~/Scripts/Site/fasting.js",
+                "~/Scripts/Site/cardio.js",
+                "~/Scripts/Site/cardio-track.js",
                 "~/Scripts/Site/friends.js",
                 "~/Scripts/Site/dashboard.js",
                 "~/Scripts/Site/Profile/profile.js"

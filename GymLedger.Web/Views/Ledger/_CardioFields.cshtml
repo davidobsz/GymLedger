@@ -1,0 +1,120 @@
+﻿@model GymLedger.Views.Areas.Ledger.CardioDetailView
+@{
+    // Shared by the add and edit forms. "p" keeps the ids apart when both are on the page.
+    var p = (ViewData["prefix"] as string) ?? "cardio";
+    var isNew = string.IsNullOrEmpty(Model.UniqueId);
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var types = new[]
+    {
+        new { Value = "Run", Text = "Run", Icon = "fa-person-running" },
+        new { Value = "Walk", Text = "Walk", Icon = "fa-person-walking" },
+        new { Value = "Cycle", Text = "Ride", Icon = "fa-person-biking" },
+        new { Value = "Swim", Text = "Swim", Icon = "fa-person-swimming" },
+        new { Value = "Row", Text = "Row", Icon = "fa-water" },
+        new { Value = "Hike", Text = "Hike", Icon = "fa-person-hiking" },
+        new { Value = "Elliptical", Text = "Elliptical", Icon = "fa-stairs" },
+        new { Value = "Other", Text = "Other", Icon = "fa-heart-pulse" },
+    };
+    var hasDuration = Model.DurationSeconds > 0;
+    var hasMore = Model.AvgHeartRate.HasValue || Model.MaxHeartRate.HasValue || Model.ElevationGainM.HasValue || !string.IsNullOrEmpty(Model.Notes);
+}
+
+<div class="mb-3">
+    <label class="form-label" id="@(p)TypeLabel">What did you do?</label>
+    <div class="cardio-type-picker" role="radiogroup" aria-labelledby="@(p)TypeLabel">
+        @foreach (var t in types)
+        {
+            <input type="radio" class="btn-check" name="Type" id="@(p)Type@(t.Value)" value="@t.Value" autocomplete="off" @(string.Equals(Model.Type, t.Value, StringComparison.OrdinalIgnoreCase) ? "checked" : "") />
+            <label class="btn" for="@(p)Type@(t.Value)"><i class="fa-solid @t.Icon"></i><span>@t.Text</span></label>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-sm-6">
+        <label for="@(p)Start" class="form-label">Started</label>
+        <input type="datetime-local" id="@(p)Start" class="form-control" data-utc="@Model.StartUtc" data-utc-target="#@(p)StartUtc" @(isNew ? "data-default-now=true" : "") required />
+        <input type="hidden" name="StartTimeUtc" id="@(p)StartUtc" value="@Model.StartUtc" />
+    </div>
+    <div class="col-sm-6" data-cardio-distance>
+        <label for="@(p)Distance" class="form-label">Distance</label>
+        <div class="input-group">
+            <input type="number" id="@(p)Distance" name="DistanceKm" class="form-control" min="0.01" max="1000" step="0.01" inputmode="decimal"
+                   value="@(Model.DistanceKm.HasValue ? Model.DistanceKm.Value.ToString("0.###", inv) : "")" placeholder="5.00" />
+            <span class="input-group-text">km</span>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <label class="form-label" id="@(p)DurationLabel">Time</label>
+    <div class="cardio-duration" role="group" aria-labelledby="@(p)DurationLabel">
+        <div class="input-group">
+            <input type="number" class="form-control" name="DurationHours" id="@(p)Hours" min="0" max="48" step="1" inputmode="numeric" placeholder="0" value="@(hasDuration ? Model.DurationHours.ToString() : "")" aria-label="Hours" />
+            <span class="input-group-text">h</span>
+        </div>
+        <div class="input-group">
+            <input type="number" class="form-control" name="DurationMinutes" id="@(p)Minutes" min="0" max="2880" step="1" inputmode="numeric" placeholder="30" value="@(hasDuration ? Model.DurationMinutesPart.ToString() : "")" aria-label="Minutes" />
+            <span class="input-group-text">min</span>
+        </div>
+        <div class="input-group">
+            <input type="number" class="form-control" name="DurationSeconds" id="@(p)Seconds" min="0" max="172800" step="1" inputmode="numeric" placeholder="0" value="@(hasDuration ? Model.DurationSecondsPart.ToString() : "")" aria-label="Seconds" />
+            <span class="input-group-text">s</span>
+        </div>
+    </div>
+    @if (Model.IsGpsTracked)
+    {
+        <div class="form-text"><i class="fa-solid fa-location-crosshairs me-1"></i>Moving time from GPS. Pauses aren't counted.</div>
+    }
+</div>
+
+<div class="mt-3" data-cardio-steps>
+    <label for="@(p)Steps" class="form-label">Steps <span class="text-muted fw-normal">(optional)</span></label>
+    <div class="input-group">
+        <input type="number" id="@(p)Steps" name="Steps" class="form-control" min="1" max="200000" step="1" inputmode="numeric"
+               value="@(Model.Steps.HasValue && !Model.StepsIsEstimate ? Model.Steps.Value.ToString(inv) : "")"
+               placeholder="@(Model.Steps.HasValue && Model.StepsIsEstimate ? "~" + Model.Steps.Value.ToString("N0", inv) + " estimated" : "From your phone or watch")" />
+        <span class="input-group-text">steps</span>
+    </div>
+    <div class="form-text">A web page can't read your phone's step counter, so copy the number from your phone or watch. Leave it empty and we'll estimate it from the distance and your height in My Stats.</div>
+</div>
+
+<div class="goal-preview mt-3" data-cardio-preview aria-live="polite"></div>
+
+<div class="mt-3">
+    <label for="@(p)Name" class="form-label">Name <span class="text-muted fw-normal">(optional)</span></label>
+    <input type="text" id="@(p)Name" name="Name" class="form-control" maxlength="60" value="@Model.Name" placeholder="e.g. Parkrun, Long run, Commute" />
+</div>
+
+<button class="btn btn-link btn-sm px-0 mt-2 @(hasMore ? "d-none" : "")" type="button" data-bs-toggle="collapse" data-bs-target="#@(p)More" aria-expanded="@(hasMore ? "true" : "false")" aria-controls="@(p)More">
+    <i class="fa-solid fa-plus me-1"></i>Heart rate, elevation and notes
+</button>
+<div class="collapse @(hasMore ? "show" : "")" id="@(p)More">
+    <div class="row g-3 mt-0">
+        <div class="col-6 col-sm-4">
+            <label for="@(p)AvgHr" class="form-label">Avg heart rate</label>
+            <div class="input-group">
+                <input type="number" id="@(p)AvgHr" name="AvgHeartRate" class="form-control" min="30" max="240" step="1" inputmode="numeric" value="@Model.AvgHeartRate" />
+                <span class="input-group-text">bpm</span>
+            </div>
+        </div>
+        <div class="col-6 col-sm-4">
+            <label for="@(p)MaxHr" class="form-label">Max heart rate</label>
+            <div class="input-group">
+                <input type="number" id="@(p)MaxHr" name="MaxHeartRate" class="form-control" min="40" max="240" step="1" inputmode="numeric" value="@Model.MaxHeartRate" />
+                <span class="input-group-text">bpm</span>
+            </div>
+        </div>
+        <div class="col-sm-4" data-cardio-distance>
+            <label for="@(p)Elevation" class="form-label">Elevation gain</label>
+            <div class="input-group">
+                <input type="number" id="@(p)Elevation" name="ElevationGainM" class="form-control" min="0" max="20000" step="1" inputmode="numeric" value="@Model.ElevationGainM" />
+                <span class="input-group-text">m</span>
+            </div>
+        </div>
+        <div class="col-12">
+            <label for="@(p)Notes" class="form-label">Notes</label>
+            <textarea id="@(p)Notes" name="Notes" class="form-control" rows="2" maxlength="1000" placeholder="How did it feel? Weather, route, shoes...">@Model.Notes</textarea>
+        </div>
+    </div>
+</div>

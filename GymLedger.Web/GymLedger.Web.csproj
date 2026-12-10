@@ -188,6 +188,8 @@
     <Content Include="Scripts\Site\dashboard.js" />
     <Content Include="Scripts\Site\goals.js" />
     <Content Include="Scripts\Site\fasting.js" />
+    <Content Include="Scripts\Site\cardio.js" />
+    <Content Include="Scripts\Site\cardio-track.js" />
     <Content Include="Scripts\Site\friends.js" />
     <Content Include="Views\Ledger\Goals.cshtml" />
     <Content Include="Views\Ledger\_AddGoal.cshtml" />
@@ -195,6 +197,11 @@
     <Content Include="Views\Ledger\Fasting.cshtml" />
     <Content Include="Views\Ledger\_AddFast.cshtml" />
     <Content Include="Views\Ledger\_FastDetail.cshtml" />
+    <Content Include="Views\Ledger\Cardio.cshtml" />
+    <Content Include="Views\Ledger\CardioTrack.cshtml" />
+    <Content Include="Views\Ledger\_AddCardio.cshtml" />
+    <Content Include="Views\Ledger\_CardioDetail.cshtml" />
+    <Content Include="Views\Ledger\_CardioFields.cshtml" />
     <Content Include="Views\Ledger\Friends.cshtml" />
     <Content Include="Views\Ledger\MyStats.cshtml" />
     <Content Include="Scripts\bootstrap-table.min.js" />

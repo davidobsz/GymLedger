@@ -36,7 +36,13 @@ namespace GymLedger.Domains.Areas.Ledger
         internal List<SessionData> Sessions = new List<SessionData>();
         internal List<MaxData> Maxes = new List<MaxData>();
 
-        /// <summary>Loads every session, set and one rep max of the user in three queries.</summary>
+        /// <summary>Cardio activities, oldest first, for cardio goals. Empty when they aren't shared.</summary>
+        internal List<CardioStats.Row> Cardio = new List<CardioStats.Row>();
+
+        /// <summary>From My Stats, for estimating steps when they weren't typed in.</summary>
+        internal double? HeightCm;
+
+        /// <summary>Loads every session, set, one rep max and cardio activity of the user.</summary>
         public static GoalTrainingData Load(DataContext db, int userId)
         {
             var data = new GoalTrainingData();
@@ -68,6 +74,9 @@ namespace GymLedger.Domains.Areas.Ledger
                 .ToList()
                 .Select(m => new MaxData { ExerciseId = m.ExerciseId, Date = (m.Date ?? m.DateAdded ?? DateTime.Now).Date, Weight = m.Weight })
                 .ToList();
+
+            data.Cardio = CardioStats.LoadRows(db, new List<int> { userId });
+            data.HeightCm = db.UserStats.AsNoTracking().Where(s => s.UserId == userId).Select(s => s.HeightCm).FirstOrDefault();
 
             return data;
         }
@@ -159,6 +168,8 @@ namespace GymLedger.Domains.Areas.Ledger
 
         public static string Title(Goal goal, string exerciseName)
         {
+            if (GoalCardio.IsCardio(goal.GoalType)) return GoalCardio.Title(goal);
+
             if (goal.GoalType == GoalType.Bodyweight)
             {
                 return $"Reach {Kg(goal.TargetWeight)} bodyweight";
@@ -188,7 +199,10 @@ namespace GymLedger.Domains.Areas.Ledger
                 StartValue = goal.StartValue,
                 StartDateIso = Iso(startDate),
                 TargetDateIso = Iso(goal.TargetDate),
+                Icon = goal.GoalType == GoalType.Bodyweight ? "fa-weight-scale" : "fa-dumbbell",
             };
+
+            if (GoalCardio.IsCardio(goal.GoalType)) return GoalCardio.Build(goal, data, today, view);
 
             double? current;
             DateTime? achievedDate;

@@ -47,6 +47,7 @@
     <Compile Include="Models\OneRepMax.cs" />
     <Compile Include="Models\Goal.cs" />
     <Compile Include="Models\Fast.cs" />
+    <Compile Include="Models\CardioActivity.cs" />
     <Compile Include="Models\Friendship.cs" />
     <Compile Include="Models\RefreshToken.cs" />
     <Compile Include="Models\Social.cs" />

@@ -59,6 +59,8 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 stats.Sex = view.Sex;
                 stats.TrainingDaysPerWeek = view.TrainingDaysPerWeek;
                 stats.ActivityLevel = view.ActivityLevel;
+                stats.RestingHeartRate = view.RestingHeartRate;
+                stats.MaxHeartRate = view.MaxHeartRate;
                 stats.DateModified = now;
 
                 string message = "Stats saved";

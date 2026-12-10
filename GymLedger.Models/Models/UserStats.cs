@@ -50,5 +50,11 @@ namespace GymLedger.Models.Models
         public int? TrainingDaysPerWeek { get; set; }
 
         public ActivityLevel ActivityLevel { get; set; }
+
+        /// <summary>Resting heart rate (bpm), e.g. measured first thing in the morning. Used for the heart rate VO2 max estimate.</summary>
+        public int? RestingHeartRate { get; set; }
+
+        /// <summary>Known maximum heart rate (bpm). When empty, the highest one logged on cardio or 208 - 0.7 x age is used.</summary>
+        public int? MaxHeartRate { get; set; }
     }
 }

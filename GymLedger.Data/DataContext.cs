@@ -33,6 +33,7 @@ namespace GymLedger.Data
         public DbSet<Kudos> Kudos { get; set; }
         public DbSet<GoalKudos> GoalKudos { get; set; }
         public DbSet<UserStats> UserStats { get; set; }
+        public DbSet<CardioActivity> CardioActivities { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
@@ -59,6 +60,14 @@ namespace GymLedger.Data
 
             // My Stats: one row per user
             modelBuilder.Entity<UserStats>().HasIndex(s => s.UserId).IsUnique();
+
+            // Cardio: listed per user, newest first
+            modelBuilder.Entity<CardioActivity>().Property(c => c.UniqueId).HasMaxLength(32);
+            modelBuilder.Entity<CardioActivity>().Property(c => c.Name).HasMaxLength(60);
+            modelBuilder.Entity<CardioActivity>().Property(c => c.Notes).HasMaxLength(1000);
+            modelBuilder.Entity<CardioActivity>().Property(c => c.BestEfforts).HasMaxLength(400);
+            modelBuilder.Entity<CardioActivity>().HasIndex(c => new { c.UserId, c.StartTime });
+            modelBuilder.Entity<CardioActivity>().HasIndex(c => c.UniqueId);
         }
     }
 }

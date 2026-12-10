@@ -14,6 +14,7 @@ function glKg(value) {
 }
 
 function glGoalDeadline(g) {
+    if (g.IsHabit) return g.GoalType === 'Steps' || g.GoalType === 5 ? 'Every day, averaged over a week' : 'Every week';
     if (!g.TargetDateIso) return 'No target date';
     var text = 'By ' + glFormatDate(glIsoDate(g.TargetDateIso));
     if (g.DaysLeft == null || g.IsAchieved) return text;
@@ -33,6 +34,10 @@ function glGoalProgressBar(g) {
 }
 
 function glGoalCurrentText(g) {
+    if (g.IsCardio) {
+        var label = g.IsHabit ? '' : 'Best ';
+        return label + '<strong>' + GL.escapeHtml(g.CurrentText || (g.IsHabit ? '0' : 'none yet')) + '</strong>';
+    }
     if (g.IsBodyweight) {
         var weighed = g.CurrentValueDateIso ? ' <span class="text-muted">(' + glFormatDate(glIsoDate(g.CurrentValueDateIso)) + ')</span>' : '';
         return 'Now <strong>' + glKg(g.CurrentValue) + '</strong>' + weighed;
@@ -53,10 +58,12 @@ function glGoalStart(g) {
 
 function glGoalCardHtml(g) {
     var esc = GL.escapeHtml;
-    var footLeft = g.StartValue != null ? 'Started at ' + glGoalStart(g) : 'Target ' + glKg(g.TargetWeight);
-    var footRight = g.NeededPerWeek != null && g.NeededPerWeek > 0
-        ? 'Needs ~' + glNumber(g.NeededPerWeek) + ' kg a week'
-        : (g.StartValue != null ? 'Target ' + glKg(g.TargetWeight) : '');
+    var footLeft = g.IsCardio ? (g.StartText || '')
+        : g.StartValue != null ? 'Started at ' + glGoalStart(g) : 'Target ' + glKg(g.TargetWeight);
+    var footRight = g.IsCardio ? (g.NeededText || 'Target ' + g.TargetText)
+        : g.NeededPerWeek != null && g.NeededPerWeek > 0
+            ? 'Needs ~' + glNumber(g.NeededPerWeek) + ' kg a week'
+            : (g.StartValue != null ? 'Target ' + glKg(g.TargetWeight) : '');
 
     var actions = g.IsBodyweight
         ? '<button type="button" class="btn btn-sm btn-light mt-3 w-100" data-goal-open="' + esc(g.UniqueId) + '"><i class="fa-solid fa-weight-scale me-1 text-primary"></i>Log a weigh-in</button>'
@@ -66,7 +73,7 @@ function glGoalCardHtml(g) {
         '<div class="card goal-card h-100" data-goal="' + esc(g.UniqueId) + '" tabindex="0" role="button" aria-label="Open goal ' + esc(g.Title) + '">' +
         '  <div class="card-body d-flex flex-column">' +
         '    <div class="d-flex align-items-start gap-3 mb-3">' +
-        '      <span class="gl-list-icon"><i class="fa-solid ' + (g.IsBodyweight ? 'fa-weight-scale' : 'fa-dumbbell') + '"></i></span>' +
+        '      <span class="gl-list-icon"><i class="fa-solid ' + esc(g.Icon || (g.IsBodyweight ? 'fa-weight-scale' : 'fa-dumbbell')) + '"></i></span>' +
         '      <div class="min-w-0 flex-grow-1">' +
         '        <div class="fw-semibold goal-title">' + esc(g.Title) + '</div>' +
         '        <div class="small text-muted">' + esc(glGoalDeadline(g)) + '</div>' +
@@ -95,7 +102,7 @@ function glGoalAchievedHtml(g) {
         '    <span class="d-block fw-semibold text-truncate">' + esc(g.Title) + '</span>' +
         '    <span class="d-block small text-muted">' + esc(g.StatusText) + '</span>' +
         '  </span>' +
-        '  <span class="small text-muted text-end">' + (g.CurrentValue != null ? (g.IsBodyweight ? 'Now ' + esc(glKg(g.CurrentValue)) : 'Best ' + esc(glGoalBest(g))) : '') + '</span>' +
+        '  <span class="small text-muted text-end">' + (g.CurrentValue != null ? (g.IsBodyweight ? 'Now ' + esc(glKg(g.CurrentValue)) : 'Best ' + esc(g.IsCardio ? g.CurrentText : glGoalBest(g))) : '') + '</span>' +
         '</a>';
 }
 
@@ -175,12 +182,69 @@ $(document).on('click', '#addGoal', function (e) {
 // ---------------------------------------------------------------------------
 function glSetupAddGoal($modal) {
     function type() {
-        return $modal.find('input[name="GoalType"]:checked').val();
+        return $modal.find('input[name="GoalKind"]:checked').val();
+    }
+
+    function cardioKind() {
+        return $modal.find('#goalCardioKind').val();
+    }
+
+    // Cardio: show the fields for the chosen kind of goal (disabled inputs aren't sent)
+    function switchCardio() {
+        var cardio = type() === 'Cardio';
+        var kind = cardioKind();
+        $modal.find('[data-cardio-goal]').each(function () {
+            var on = cardio && (' ' + $(this).data('cardio-goal') + ' ').indexOf(' ' + kind + ' ') >= 0;
+            $(this).toggleClass('d-none', !on).find('input, select').addBack('input, select').prop('disabled', !on);
+        });
+
+        // Time goals need a kind with best-time distances; distance goals can't be on the elliptical
+        var $type = $modal.find('#goalCardioType');
+        $type.find('[data-any]').prop('hidden', kind === 'CardioTime');
+        $type.find('[data-no-distance]').prop('hidden', kind !== 'CardioSessions');
+        $type.find('[data-no-distance-goal]').prop('hidden', kind === 'CardioTime');
+        if ($type.find('option:selected').prop('hidden')) $type.val(kind === 'CardioTime' ? 'Run' : '');
+
+        var t = $type.val() || 'Run';
+        var $dist = $modal.find('#goalDistance');
+        $dist.find('option').each(function () {
+            $(this).prop('hidden', (' ' + $(this).data('for') + ' ').indexOf(' ' + t + ' ') < 0);
+        });
+        if ($dist.find('option:selected').prop('hidden')) $dist.val($dist.find('option:not([hidden])').first().val());
+
+        // Habits repeat every week, so there's no target date
+        var habit = cardio && kind !== 'CardioTime';
+        $modal.find('#goalTargetDateField').toggleClass('d-none', habit).find('input').prop('disabled', habit);
+    }
+
+    function cardioPreview() {
+        var kind = cardioKind();
+        var $type = $modal.find('#goalCardioType');
+        var label = $type.val() ? $type.find('option:selected').text() : '';
+        if (kind === 'CardioSessions') {
+            var n = parseInt($modal.find('#goalSessions').val(), 10);
+            return n ? (label || 'Cardio') + ' ' + (n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times') + ' a week' : '';
+        }
+        if (kind === 'CardioDistance') {
+            var km = parseFloat($modal.find('#goalWeeklyKm').val());
+            return km ? (label ? label + ' ' + glNumber(km) + ' km a week' : glNumber(km) + ' km of cardio a week') : '';
+        }
+        if (kind === 'Steps') {
+            var steps = parseInt($modal.find('#goalSteps').val(), 10);
+            return steps ? steps.toLocaleString() + ' steps a day' : '';
+        }
+        var secs = (parseInt($modal.find('#goalTimeHours').val(), 10) || 0) * 3600 +
+            (parseInt($modal.find('#goalTimeMinutes').val(), 10) || 0) * 60 +
+            (parseInt($modal.find('#goalTimeSeconds').val(), 10) || 0);
+        var dist = $modal.find('#goalDistance option:selected').text();
+        return secs ? (label && label !== 'Run' ? label + ' ' : '') + dist + ' in ' + glCardioClock(secs) : '';
     }
 
     function preview() {
         var text;
-        if (type() === 'Bodyweight') {
+        if (type() === 'Cardio') {
+            text = cardioPreview();
+        } else if (type() === 'Bodyweight') {
             var from = parseFloat($modal.find('#goalStartWeight').val());
             var to = parseFloat($modal.find('#goalTargetBodyweight').val());
             text = to ? 'Reach ' + glKg(to) + ' bodyweight' + (from ? ' (' + (to < from ? 'lose ' : 'gain ') + glKg(Math.abs(to - from)) + ')' : '') : '';
@@ -195,7 +259,8 @@ function glSetupAddGoal($modal) {
                     : ex + ' ' + sets + '\u00d7' + reps + ' at ' + glKg(w);
             }
         }
-        var date = glIsoDate($modal.find('#goalTargetDate').val());
+        var $date = $modal.find('#goalTargetDate');
+        var date = $date.prop('disabled') ? null : glIsoDate($date.val());
         $modal.find('#goalPreview').html(text
             ? '<i class="fa-solid fa-bullseye me-2"></i><span>Goal: <strong>' + GL.escapeHtml(text) + '</strong>' +
               (date ? ' by ' + GL.escapeHtml(glFormatDate(date)) : '') + '</span>'
@@ -209,10 +274,12 @@ function glSetupAddGoal($modal) {
             // Disabled fieldsets are left out of validation and of the submitted form
             $(this).toggleClass('d-none', !on).prop('disabled', !on);
         });
+        switchCardio();
         preview();
     }
 
-    $modal.on('change', 'input[name="GoalType"]', switchType);
+    $modal.on('change', 'input[name="GoalKind"]', switchType);
+    $modal.on('change', '#goalCardioKind, #goalCardioType', function () { switchCardio(); preview(); });
     $modal.on('input change', 'input, select', preview);
     switchType();
 }
