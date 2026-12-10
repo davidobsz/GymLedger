@@ -156,6 +156,19 @@ namespace GymLedger.Web.Controllers
                     exercises.Add(exercise);
                 }
                 var view = new AddSessionView { Exercises = exercises };
+
+                // Bodyweight from My Stats, and the exercises that used it last time (ticked for you)
+                try
+                {
+                    var stats = LedgerFactory.GetMyStatsQueryHandler(new GetMyStatsQuery(this.HttpContext, includeBodyweightExercises: true)).Get();
+                    view.CurrentBodyweight = stats.WeightKg;
+                    view.BodyweightExercises = stats.BodyweightExercises;
+                }
+                catch (Exception)
+                {
+                    // The form still works without them
+                }
+
                 return PartialView("_AddSession",view);
             }
             catch (Exception ex)
@@ -599,7 +612,17 @@ namespace GymLedger.Web.Controllers
                 .Select(e => new Exercise { Name = e.Name })
                 .ToList();
 
-            return PartialView("_AddGoal", new AddGoalView { Exercises = exercises, TargetSets = 1, TargetReps = 1 });
+            double? bodyweight = null;
+            try
+            {
+                bodyweight = LedgerFactory.GetMyStatsQueryHandler(new GetMyStatsQuery(this.HttpContext)).Get().WeightKg;
+            }
+            catch (Exception)
+            {
+                // Optional: only fills in "Current bodyweight"
+            }
+
+            return PartialView("_AddGoal", new AddGoalView { Exercises = exercises, TargetSets = 1, TargetReps = 1, CurrentBodyweight = bodyweight });
         }
 
         [HttpPost]
@@ -654,6 +677,43 @@ namespace GymLedger.Web.Controllers
             }
             catch (Exception ex)
             {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) });
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // My Stats
+        // -------------------------------------------------------------------
+
+        [HttpGet]
+        public ActionResult MyStats()
+        {
+            MyStatsView view;
+            try
+            {
+                view = LedgerFactory.GetMyStatsQueryHandler(new GetMyStatsQuery(this.HttpContext)).Get();
+            }
+            catch (Exception)
+            {
+                view = new MyStatsView();
+            }
+            return View("MyStats", view);
+        }
+
+        [HttpPost]
+        public ActionResult SaveMyStats(SaveMyStatsView view)
+        {
+            // Normally posted by site.js (AJAX, JSON back). A plain form post (script not loaded) goes back to the page.
+            bool ajax = Request.IsAjaxRequest();
+            try
+            {
+                var response = LedgerFactory.SaveMyStatsCommandHandler(new SaveMyStatsCommand(view, this.HttpContext)).Execute();
+                if (!ajax) return RedirectToAction("MyStats");
+                return Json(new { success = true, responseText = response.Message, responseReload = true });
+            }
+            catch (Exception ex)
+            {
+                if (!ajax) return RedirectToAction("MyStats");
                 return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) });
             }
         }
@@ -882,13 +942,13 @@ namespace GymLedger.Web.Controllers
             }
         }
 
-        /// <summary>Kudos on a friend's session. An empty reaction takes yours back.</summary>
+        /// <summary>Kudos on a friend's session, or on their achieved goal (goalId instead). An empty reaction takes yours back.</summary>
         [HttpPost]
-        public JsonResult ReactToSession(string sessionId, string reaction)
+        public JsonResult ReactToSession(string sessionId, string goalId, string reaction)
         {
             try
             {
-                var response = LedgerFactory.ReactToSessionCommandHandler(new ReactToSessionCommand(sessionId, reaction, this.HttpContext)).Execute();
+                var response = LedgerFactory.ReactToSessionCommandHandler(new ReactToSessionCommand(sessionId, goalId, reaction, this.HttpContext)).Execute();
                 return Json(new { success = true, responseText = response.Message, data = response.Data });
             }
             catch (Exception ex)

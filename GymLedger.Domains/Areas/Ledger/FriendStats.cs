@@ -1,4 +1,4 @@
-using GymLedger.Data;
+﻿using GymLedger.Data;
 using GymLedger.Domains.Areas.Ledger.QueryHandlers;
 using GymLedger.Models.Models;
 using GymLedger.Views.Areas.Ledger;
@@ -36,7 +36,7 @@ namespace GymLedger.Domains.Areas.Ledger
 
             var sets = db.Sets.AsNoTracking()
                 .Where(s => ids.Contains(s.Session.UserId))
-                .Select(s => new { s.SessionId, s.Weight, s.Reps })
+                .Select(s => new { s.SessionId, s.Weight, s.Reps, s.BodyweightKg })
                 .ToList()
                 .ToLookup(s => s.SessionId);
 
@@ -84,7 +84,25 @@ namespace GymLedger.Domains.Areas.Ledger
                 };
 
                 if (view.SharesActivity) view.Activity = Activity(data, today);
-                if (view.SharesStrength) view.Lifts = Lifts(data, myExercises);
+                if (view.SharesStrength)
+                {
+                    // A bodyweight lift's estimate gives the bodyweight away, so those only count when it's shared
+                    var liftData = data;
+                    if (!isMe && !share.ShareBodyweight)
+                    {
+                        liftData = new GoalTrainingData();
+                        foreach (var s in sessions.Where(x => x.UserId == person.Id && !sets[x.Id].Any(y => y.BodyweightKg.HasValue)))
+                        {
+                            liftData.Sessions.Add(new GoalTrainingData.SessionData
+                            {
+                                ExerciseId = s.ExerciseId,
+                                Date = (s.Date ?? s.DateAdded ?? DateTime.Now).Date,
+                                Sets = sets[s.Id].Select(x => new KeyValuePair<int, int>(x.Weight, x.Reps)).ToList()
+                            });
+                        }
+                    }
+                    view.Lifts = Lifts(liftData, myExercises);
+                }
                 if (view.SharesGoals) view.Goals = Goals(goals.Where(g => g.UserId == person.Id), myExercises, data, today, isMe || share.ShareBodyweight);
                 if (view.SharesFasting) view.Fasting = Fasting(fasts.Where(f => f.UserId == person.Id), nowUtc);
 

@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Fasting: the fasting page, the start/edit fast forms and the fasting card on the dashboard.
  * The server stores start and end times in UTC; everything shown here (elapsed, time left,
  * the current phase) is worked out in the browser and updated every second.

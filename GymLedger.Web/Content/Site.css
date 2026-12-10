@@ -618,3 +618,53 @@ a:hover { text-decoration: underline; }
 .help-tips { list-style: none; padding: 0; margin: 0; }
 .help-tips li { display: flex; gap: .6rem; margin-bottom: .6rem; }
 .help-tips i { color: var(--gl-warning); margin-top: .25rem; }
+
+/* ---------- My stats, bodyweight sets, calorie estimate, weekly check-in ---------- */
+.stats-list { display: grid; gap: .6rem; }
+.stats-list > div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px dashed var(--gl-border); padding-bottom: .5rem; }
+.stats-list > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.stats-list dt { font-weight: 500; color: var(--gl-muted); }
+.stats-list dd { margin: 0; font-weight: 600; text-align: right; }
+
+.weekly-congrats { background: #ecfdf3; color: #067647; border: 1px solid #abefc6; border-radius: var(--gl-radius); }
+.weekly-congrats a { color: #067647; font-weight: 600; }
+.weekly-congrats-icon {
+    width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #d1fadf; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem;
+}
+
+.bodyweight-options { background: var(--gl-primary-soft); border-radius: var(--gl-radius-sm); padding: .75rem 1rem; }
+.bodyweight-options .form-check { margin-bottom: 0; }
+.bodyweight-options .form-check + .form-check { margin-top: .35rem; }
+.bw-chip {
+    display: flex; align-items: center; height: 100%; min-height: calc(1.5em + .75rem + 2px);
+    padding: 0 .75rem; border-radius: var(--gl-radius-sm); background: var(--gl-primary-soft);
+    color: var(--gl-primary-dark); font-weight: 600; font-size: .875rem; white-space: nowrap;
+}
+.bw-tag { font-size: .75rem; color: var(--gl-primary-dark); background: var(--gl-primary-soft); border-radius: 999px; padding: .05rem .45rem; margin-left: .35rem; white-space: nowrap; }
+
+.goal-calories { border-radius: var(--gl-radius-sm); background: var(--gl-primary-soft); color: var(--gl-primary-dark); padding: .6rem .75rem; font-size: .8125rem; }
+.goal-calories .goal-calories-value { font-weight: 700; font-size: 1rem; }
+.goal-calories-warning { color: #b54708; margin-top: .35rem; }
+
+/* BMI scale on My stats */
+.stats-list > .bmi-scale { display: block; position: relative; padding: 1.6rem 0 .25rem; }
+.bmi-bar { display: flex; height: .55rem; border-radius: 999px; overflow: hidden; }
+.bmi-under { background: #7cb7f5; }
+.bmi-healthy { background: #32d583; }
+.bmi-over { background: #fdb022; }
+.bmi-obese { background: #f97066; }
+.bmi-pointer {
+    position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column;
+    align-items: center; line-height: 1; color: var(--gl-text); font-size: .75rem; font-weight: 700;
+}
+.bmi-pointer .fa-caret-down { font-size: 1rem; margin-top: -.1rem; }
+.bmi-ticks { position: relative; height: 1rem; font-size: .6875rem; color: var(--gl-muted); }
+.bmi-ticks span { position: absolute; top: .15rem; transform: translateX(-50%); }
+.bmi-legend { display: flex; flex-wrap: wrap; gap: .25rem .75rem; font-size: .6875rem; color: var(--gl-muted); margin-top: .15rem; }
+.bmi-legend i { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .3rem; vertical-align: -1px; }
+
+/* "Add extra weight" appears as soon as "Use my bodyweight" is ticked, even before any script runs */
+.bodyweight-options .bw-extra-row { display: none; }
+.bodyweight-options:has([data-bw-toggle]:checked) .bw-extra-row,
+.bodyweight-options.bw-on .bw-extra-row { display: block; }

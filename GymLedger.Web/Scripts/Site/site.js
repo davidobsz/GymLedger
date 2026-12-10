@@ -91,7 +91,13 @@ function glVolumeSorter(a, b, rowA, rowB) {
 
 function glTopSetFormatter(value, row) {
     var top = glTopSet(row);
-    return top ? glNumber(top.Weight) + ' kg × ' + top.Reps : '<span class="text-muted">—</span>';
+    if (!top) return '<span class="text-muted">—</span>';
+    // Bodyweight sets: the weight already includes bodyweight; show how it splits
+    var extra = top.BodyweightKg != null ? top.Weight - top.BodyweightKg : null;
+    var tag = top.BodyweightKg != null
+        ? '<span class="bw-tag" title="Bodyweight ' + glNumber(top.BodyweightKg) + ' kg' + (extra > 0 ? ' + ' + glNumber(extra) + ' kg extra' : '') + '">BW' + (extra > 0 ? ' +' + glNumber(extra) : '') + '</span>'
+        : '';
+    return glNumber(top.Weight) + ' kg × ' + top.Reps + tag;
 }
 
 function glTopSetSorter(a, b, rowA, rowB) {
@@ -159,6 +165,7 @@ $(document).on('click', '[data-empty-trigger]', function (e) {
             }
         },
         '#sendFriendRequestForm': {},
+        '#myStatsForm': {},
         '#addFastForm': {},
         '#editFastForm': {},
         '#endFastForm': {
@@ -236,14 +243,91 @@ $(document).on('click', '[data-empty-trigger]', function (e) {
 // ---------------------------------------------------------------------------
 function glUpdateSetsSummary($container) {
     var sets = 0, volume = 0;
+    var bw = glBodyweightState($container.closest('form'));
     $container.find('.set-entry').each(function () {
         var w = parseFloat($(this).find('input[name$=".Weight"]').val()) || 0;
         var r = parseFloat($(this).find('input[name$=".Reps"]').val()) || 0;
+        if (bw.on) w = bw.kg + (bw.extra ? w : 0);
         sets++;
         volume += w * r;
     });
-    $($container.data('summary')).text(sets + (sets === 1 ? ' set' : ' sets') + ' · ' + glNumber(volume) + ' kg total volume');
+    $($container.data('summary')).text(sets + (sets === 1 ? ' set' : ' sets') + ' · ' + glNumber(volume) + ' kg total volume' +
+        (bw.on ? ' (incl. bodyweight)' : ''));
 }
+
+// ---------------------------------------------------------------------------
+// Bodyweight sets: "Use my bodyweight" counts your My Stats bodyweight in every set,
+// "Add extra weight" turns the weight column into the extra kg (belt, vest)
+// ---------------------------------------------------------------------------
+function glBodyweightState($form) {
+    var $opts = $form.find('[data-bw-options]');
+    var on = $opts.find('[data-bw-toggle]').is(':checked');
+    return {
+        on: on,
+        extra: on && $opts.find('[data-bw-extra]').is(':checked'),
+        kg: parseFloat($opts.data('bodyweight')) || 0
+    };
+}
+
+function glSyncBodyweight($form) {
+    if (!$form.find('[data-bw-options]').length) return;
+    var bw = glBodyweightState($form);
+
+    // CSS shows the extra-weight switch whenever bodyweight is ticked (:has); the class covers older browsers
+    $form.find('[data-bw-options]').toggleClass('bw-on', bw.on);
+    $form.find('[data-weight-label]').text(bw.on ? (bw.extra ? 'Extra weight (kg)' : 'Weight') : 'Weight (kg)');
+
+    $form.find('input[name$=".Weight"]').each(function () {
+        var $input = $(this);
+        var $chip = $input.next('.bw-chip');
+        if (!$chip.length) $chip = $('<span class="bw-chip d-none"></span>').insertAfter($input);
+        var bodyweightOnly = bw.on && !bw.extra;
+
+        // Bodyweight only: the weight is your bodyweight, nothing to type (the server ignores the value)
+        if (bodyweightOnly) $input.val(0);
+        $input.toggleClass('d-none', bodyweightOnly);
+        $chip.text('Bodyweight' + (bw.kg ? ' · ' + glNumber(bw.kg) + ' kg' : '')).toggleClass('d-none', !bodyweightOnly);
+        $input.attr('aria-label', bw.extra ? 'Extra weight in kg' : 'Weight in kg');
+    });
+
+    var $sets = $form.find('.sets-container');
+    if ($sets.length) glUpdateSetsSummary($sets);
+}
+
+$(document).on('change', '[data-bw-toggle], [data-bw-extra]', function () {
+    var $form = $(this).closest('form');
+
+    // Switching bodyweight off: put the bodyweight back into each set so the weights stay the full load
+    if ($(this).is('[data-bw-toggle]') && !this.checked) {
+        var $opts = $form.find('[data-bw-options]');
+        var kg = parseFloat($opts.data('bodyweight')) || 0;
+        var hadExtra = $opts.find('[data-bw-extra]').is(':checked');
+        $form.find('input[name$=".Weight"]').each(function () {
+            var extra = hadExtra ? (parseFloat(this.value) || 0) : 0;
+            this.value = Math.round(kg + extra);
+        });
+        $opts.find('[data-bw-extra]').prop('checked', false);
+    }
+
+    glSyncBodyweight($form);
+});
+
+// Picking an exercise you last did with bodyweight (e.g. Pull-ups) ticks "Use my bodyweight" for you
+$(document).on('change', '#addSessionForm select[name="ExerciseName"]', function () {
+    var $form = $(this).closest('form');
+    var $opts = $form.find('[data-bw-options]');
+    var $toggle = $opts.find('[data-bw-toggle]');
+    if (!$opts.length || $toggle.prop('disabled')) return;
+
+    var names = $opts.data('bw-exercises') || [];
+    $toggle.prop('checked', $.inArray(this.value, names) !== -1);
+    glSyncBodyweight($form);
+});
+
+$(document).on('show.bs.modal', '.modal', function () {
+    var $form = $(this).find('form').has('[data-bw-options]').first();
+    if ($form.length) glSyncBodyweight($form);
+});
 
 function glAddSetRow($container, templateHtml) {
     var index = $container.find('.set-entry').length;
@@ -262,7 +346,8 @@ function glAddSetRow($container, templateHtml) {
         $row.find('input[name$=".Weight"]').val($last.find('input[name$=".Weight"]').val());
         $row.find('input[name$=".Reps"]').val($last.find('input[name$=".Reps"]').val());
     }
-    $row.find('input[name$=".Weight"]').trigger('focus').trigger('select');
+    glSyncBodyweight($container.closest('form'));
+    $row.find('input[name$=".Weight"]:visible, input[name$=".Reps"]').first().trigger('focus').trigger('select');
     glUpdateSetsSummary($container);
 }
 
@@ -368,7 +453,7 @@ $(document).on('click', '#addSession', function (e) {
     var exercise = $(this).data('exercise');
     glLoadModal($('#addSessionContainer').data('url'), null, 'sessionModal', 'Could not load the add session form.', $('#addSessionContainer'),
         function ($modal) {
-            if (exercise) $modal.find('select[name="ExerciseName"]').val(exercise);
+            if (exercise) $modal.find('select[name="ExerciseName"]').val(exercise).trigger('change');
         });
 });
 

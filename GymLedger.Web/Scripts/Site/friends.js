@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Friends: requests, sharing settings, leaderboards, strength head to head and the
  * "you vs a friend" comparison. The server only sends what each friend shares
  * (FriendStats.cs); a missing section here means "not shared".
@@ -217,11 +217,20 @@ function glFriendRequestHtml(r, incoming) {
 // ---------------------------------------------------------------------------
 function glFriendCompare(username) {
     var data = glFriendsData;
-    if (!data) return;
+    if (!data) {
+        GL.toast('info', 'Still loading your friends. Try again in a moment.');
+        return;
+    }
+    // Usernames are compared as text, case-insensitively, so names like "1234" or "Sam" vs "sam" still match
+    var key = String(username == null ? '' : username).toLowerCase();
+    function same(name) { return String(name == null ? '' : name).toLowerCase() === key; }
     var me = data.People.filter(function (p) { return p.IsMe; })[0];
-    var them = data.People.filter(function (p) { return !p.IsMe && p.Username === username; })[0];
-    var friend = data.Friends.filter(function (f) { return f.Username === username; })[0];
-    if (!me || !them || !friend) return;
+    var them = data.People.filter(function (p) { return !p.IsMe && same(p.Username); })[0];
+    var friend = data.Friends.filter(function (f) { return same(f.Username); })[0];
+    if (!me || !them || !friend) {
+        GL.toast('error', 'Could not load the comparison for ' + username + '. Please refresh the page.');
+        return;
+    }
 
     var esc = GL.escapeHtml;
     var wins = { me: 0, them: 0 };
@@ -368,13 +377,13 @@ function glFeedWhen(iso) {
 
 function glFeedKudosHtml(item) {
     var esc = GL.escapeHtml;
-    if (!item.SessionId) return '';
+    if (!item.SessionId && !item.GoalId) return ''; // sessions, PRs and achieved goals take kudos
 
     var counts = {};
     $.each(item.Kudos || [], function (i, k) { counts[k.Reaction] = k.Count; });
 
     if (item.IsMine) {
-        // Your own session: what friends left, and who (read only)
+        // Your own session or goal: what friends left, and who (read only)
         var any = glFeedReactions.filter(function (r) { return counts[r]; });
         if (!any.length) return '';
         var who = (item.KudosFrom || []).join(', ');
@@ -390,7 +399,7 @@ function glFeedKudosHtml(item) {
         glFeedReactions.map(function (r) {
             var on = item.MyReaction === r;
             var k = GL_KUDOS[r];
-            return '<button type="button" class="friend-kudos-btn' + (on ? ' is-on' : '') + '" data-kudos="' + esc(r) + '" data-session="' + esc(item.SessionId) + '"' +
+            return '<button type="button" class="friend-kudos-btn' + (on ? ' is-on' : '') + '" data-kudos="' + esc(r) + '"' + (item.GoalId ? ' data-goal="' + esc(item.GoalId) + '"' : ' data-session="' + esc(item.SessionId) + '"') +
                 ' aria-pressed="' + on + '" title="' + esc(on ? 'Take back your kudos' : k.label) + '">' +
                 k.emoji + (counts[r] ? ' <span>' + counts[r] + '</span>' : '') + '</button>';
         }).join('') +
@@ -532,20 +541,21 @@ $(function () {
     // Kudos: click a reaction to give it, click it again to take it back
     $page.on('click', '[data-kudos]', function () {
         var $b = $(this);
-        var sessionId = $b.attr('data-session'); // attr, not data(): ids must stay strings
+        var sessionId = $b.attr('data-session') || null; // attr, not data(): ids must stay strings
+        var goalId = $b.attr('data-goal') || null;
         var reaction = $b.hasClass('is-on') ? '' : $b.attr('data-kudos');
         var $group = $b.closest('.friend-kudos');
         $group.find('button').prop('disabled', true);
 
-        $.ajax({ url: $page.data('react-url'), type: 'POST', data: { sessionId: sessionId, reaction: reaction }, timeout: 15000 })
+        $.ajax({ url: $page.data('react-url'), type: 'POST', data: goalId ? { goalId: goalId, reaction: reaction } : { sessionId: sessionId, reaction: reaction }, timeout: 15000 })
             .done(function (res) {
                 if (!res || !res.success) {
                     GL.toast('error', (res && res.responseText) || 'Could not send your kudos. Please try again.');
                     return;
                 }
-                // Every card for this session (a session and its PR share one) gets the new numbers
+                // Every card for this session (a session and its PR share one) or goal gets the new numbers
                 $.each(glFeedItems, function (i, item) {
-                    if (item.SessionId === sessionId) {
+                    if (goalId ? item.GoalId === goalId : item.SessionId === sessionId) {
                         item.Kudos = (res.data && res.data.Kudos) || [];
                         item.MyReaction = (res.data && res.data.MyReaction) || null;
                     }
@@ -566,7 +576,7 @@ $(function () {
     }
 
     $page.on('click', '[data-friend-block]', function () {
-        glFriendBlock($(this).data('friend-block'));
+        glFriendBlock($(this).attr('data-friend-block'));
     });
 
     $('#friendBlock').on('click', function () {
@@ -576,7 +586,7 @@ $(function () {
     });
 
     $page.on('click', '[data-friend-unblock]', function () {
-        var name = $(this).data('friend-unblock');
+        var name = $(this).attr('data-friend-unblock');
         glFriendPost($page.data('unblock-url'), { username: name }, {
             title: 'Unblock ' + name + '?',
             message: 'They\'ll be able to send you friend requests again. You won\'t become friends unless one of you sends a request and the other accepts.',
@@ -586,7 +596,7 @@ $(function () {
 
     $page.on('click', '[data-friend]', function (e) {
         e.preventDefault();
-        glFriendCompare($(this).data('friend'));
+        glFriendCompare($(this).attr('data-friend')); // attr, not data(): a name like "1234" must stay text
     });
 
     $page.on('click', '[data-friend-respond]', function () {
@@ -606,15 +616,14 @@ $(function () {
     });
 
     // Sharing switches save as soon as they change
+    // Bodyweight used to hang off Goals; it now also covers bodyweight exercises, so it stands on its own
     function glFriendSyncBodyweight() {
-        var goals = $('#shareGoals').is(':checked');
-        $('#shareBodyweight').prop('disabled', !goals);
-        $('#shareBodyweightRow').toggleClass('opacity-50', !goals);
+        $('#shareBodyweight').prop('disabled', false);
+        $('#shareBodyweightRow').removeClass('opacity-50');
     }
     window.glFriendSyncBodyweight = glFriendSyncBodyweight;
 
     $('#friendSettingsForm').on('change', 'input', function () {
-        if (this.id === 'shareGoals' && !this.checked) $('#shareBodyweight').prop('checked', false);
         glFriendSyncBodyweight();
         GL.submitForm($('#friendSettingsForm'), {
             onSuccess: function () { $('#friendSettingsStatus').text('Saved. Your friends see the change next time they open Friends.'); }

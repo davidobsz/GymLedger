@@ -13,6 +13,19 @@
      data-sessions-url="@Url.Action("GetSessions", "Ledger")"
      data-exercise-url="@Url.Action("ExerciseDetails", "Ledger")">
 
+    @if (!string.IsNullOrEmpty(ViewBag.WeeklyCongrats as string))
+    {
+        <div class="alert weekly-congrats alert-dismissible fade show d-flex align-items-center gap-3 mb-4" role="status">
+            <span class="weekly-congrats-icon"><i class="fa-solid fa-medal"></i></span>
+            <div class="flex-grow-1">
+                <div class="fw-semibold">Weekly training plan reached</div>
+                <div class="small">@ViewBag.WeeklyCongrats</div>
+            </div>
+            <a class="small text-nowrap me-4" href="@Url.Action("MyStats", "Ledger")">Your plan</a>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
     <!-- Stats -->
     <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3">
@@ -158,3 +171,12 @@
 <div id="sessionTableContainer" data-url="@Url.Action("GetSessionDetails", "Ledger")"></div>
 <div id="addSessionContainer" data-url="@Url.Action("AddSessionPartial", "Ledger")"></div>
 <div id="addExerciseContainer" data-url="@Url.Action("AddExercisePartial", "Ledger")"></div>
+
+@section scripts {
+    <script>
+        // Show the login congratulation once: drop ?welcome=1 so a refresh doesn't repeat it
+        if (window.history && history.replaceState && /[?&]welcome=1/.test(location.search)) {
+            history.replaceState(null, '', location.pathname);
+        }
+    </script>
+}

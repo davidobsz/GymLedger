@@ -117,26 +117,45 @@ namespace GymLedger.Domains.Areas.Ledger.Commands
         }
     }
 
-    /// <summary>Leaves, changes or takes back a reaction on a friend's session.</summary>
+    /// <summary>
+    /// Leaves, changes or takes back a reaction on a friend's session, or (with a goal id instead)
+    /// on a friend's achieved goal.
+    /// </summary>
     public class ReactToSessionCommand : ICommand<DataCommandResponse>
     {
         public string SessionId { get; set; }
+
+        /// <summary>Set instead of SessionId for kudos on a goal.</summary>
+        public string GoalId { get; set; }
 
         /// <summary>One of KudosReactions.All, or empty to take your reaction back.</summary>
         public string Reaction { get; set; }
         public User UserIdentity { get; set; }
 
         public ReactToSessionCommand(string sessionId, string reaction, HttpContextBase context)
+            : this(sessionId, null, reaction, context)
         {
-            this.SessionId = sessionId;
+        }
+
+        public ReactToSessionCommand(string sessionId, string goalId, string reaction, HttpContextBase context)
+        {
+            this.SessionId = string.IsNullOrWhiteSpace(sessionId) ? null : sessionId.Trim();
+            this.GoalId = string.IsNullOrWhiteSpace(goalId) ? null : goalId.Trim();
             this.Reaction = string.IsNullOrWhiteSpace(reaction) ? null : reaction.Trim().ToLowerInvariant();
             this.UserIdentity = GymLedger.Helpers.CookieAuth.AuthCookieHelper.getUserIdentity();
         }
 
+        public bool IsGoal { get { return GoalId != null; } }
+
         public void ValidateMe()
         {
             if (UserIdentity == null) throw new UnauthorizedAccessException("Please log in again");
-            if (string.IsNullOrEmpty(SessionId) || SessionId.Length > 64) throw new Exception("Session not found");
+            if (SessionId != null && GoalId != null) throw new Exception("Pick a session or a goal");
+            if (IsGoal)
+            {
+                if (GoalId.Length > 64) throw new Exception("Goal not found");
+            }
+            else if (string.IsNullOrEmpty(SessionId) || SessionId.Length > 64) throw new Exception("Session not found");
             if (Reaction != null && Array.IndexOf(KudosReactions.All, Reaction) < 0) throw new Exception("Pick one of the reactions");
         }
     }

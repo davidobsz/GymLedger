@@ -62,7 +62,7 @@ namespace GymLedger.Web.Controllers
                     var handler = AccountFactory.LoginAccountCommandHandler(new LoginAccountCommand(view));
                     var response = handler.Execute();
 
-                    return Json(new { success = true, responseText = $"{response.Message}", responseReload = false, redirectUrl = Url.Action("Index", "Home") }, JsonRequestBehavior.AllowGet);
+                    return Json(new { success = true, responseText = $"{response.Message}", responseReload = false, redirectUrl = Url.Action("Index", "Home", new { welcome = 1 }) }, JsonRequestBehavior.AllowGet);
                 }
                 catch (Exception ex)
                 {

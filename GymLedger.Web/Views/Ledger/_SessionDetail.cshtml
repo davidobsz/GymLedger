@@ -30,6 +30,27 @@
                         </div>
                     </div>
 
+                    <div class="bodyweight-options mb-4" data-bw-options data-bodyweight="@(Model.BodyweightKg.HasValue ? Model.BodyweightKg.Value.ToString() : "")">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="editUseBodyweight" name="UseBodyweight" value="true" data-bw-toggle @(Model.UseBodyweight ? "checked" : "") @(Model.HasBodyweight ? "" : "disabled") />
+                            <label class="form-check-label" for="editUseBodyweight">
+                                Use my bodyweight
+                                @if (Model.HasBodyweight)
+                                {
+                                    <span class="text-muted">(@Model.BodyweightKg kg @(Model.UseBodyweight ? "when logged" : "from My stats"))</span>
+                                }
+                            </label>
+                        </div>
+                        <div class="form-check form-switch ms-4 bw-extra-row" data-bw-extra-row>
+                            <input class="form-check-input" type="checkbox" role="switch" id="editExtraWeight" name="AddExtraWeight" value="true" data-bw-extra @(Model.AddExtraWeight ? "checked" : "") />
+                            <label class="form-check-label" for="editExtraWeight">Add extra weight <span class="text-muted">(belt, vest or dumbbell)</span></label>
+                        </div>
+                        @if (!Model.HasBodyweight)
+                        {
+                            <div class="small text-muted mt-1">For pull-ups and dips, <a href="@Url.Action("MyStats", "Ledger")">add your bodyweight in My stats</a> and it counts in your volume and PRs.</div>
+                        }
+                    </div>
+
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h6 class="fw-semibold mb-0">Sets</h6>
                         <span class="sets-summary" id="editSetsSummary"></span>
@@ -37,7 +58,7 @@
 
                     <div class="row g-2 sets-header px-2 mb-1">
                         <div class="col-3">Set</div>
-                        <div class="col-4">Weight (kg)</div>
+                        <div class="col-4" data-weight-label>Weight (kg)</div>
                         <div class="col-3">Reps</div>
                         <div class="col-2"></div>
                     </div>
@@ -48,7 +69,7 @@
                             <div class="set-entry">
                                 <div class="row g-2 align-items-center">
                                     <div class="col-3"><input type="number" min="1" class="form-control" name="Sets[@i].SetNumber" value="@Model.Sets[i].SetNumber" aria-label="Set number" required /></div>
-                                    <div class="col-4"><input type="number" min="0" class="form-control" name="Sets[@i].Weight" value="@Model.Sets[i].Weight" aria-label="Weight in kg" required /></div>
+                                    <div class="col-4"><input type="number" min="0" class="form-control" name="Sets[@i].Weight" value="@(Model.Sets[i].Weight - (Model.Sets[i].BodyweightKg ?? 0))" aria-label="Weight in kg" required /></div>
                                     <div class="col-3"><input type="number" min="0" class="form-control" name="Sets[@i].Reps" value="@Model.Sets[i].Reps" aria-label="Reps" required /></div>
                                     <div class="col-2"><button type="button" class="btn btn-light remove-set" title="Remove set" aria-label="Remove set"><i class="fa-solid fa-xmark"></i></button></div>
                                 </div>

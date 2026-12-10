@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace GymLedger.Views.Areas.Ledger
 {
@@ -153,6 +153,9 @@ namespace GymLedger.Views.Areas.Ledger
         /// <summary>Set for "session" and "pr" items; kudos are given on sessions.</summary>
         public string SessionId { get; set; }
         public bool IsPr { get; set; }
+
+        /// <summary>Set for "goal" items; kudos on those go on the goal.</summary>
+        public string GoalId { get; set; }
 
         public List<KudosCountView> Kudos { get; set; } = new List<KudosCountView>();
 

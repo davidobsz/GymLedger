@@ -33,6 +33,30 @@
                     </div>
                 </div>
 
+                @if (Model.Calories != null)
+                {
+                    var c = Model.Calories;
+                    <div class="goal-calories mb-4">
+                        <div class="fw-semibold mb-1"><i class="fa-solid fa-utensils me-1"></i>Daily calories <span class="fw-normal text-muted">(estimate)</span></div>
+                        @if (!c.Available)
+                        {
+                            <div>@c.MissingText <a href="@Url.Action("MyStats", "Ledger")">Open My stats</a></div>
+                        }
+                        else
+                        {
+                            <div>@c.Summary</div>
+                            if (!string.IsNullOrEmpty(c.Warning))
+                            {
+                                <div class="goal-calories-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>@c.Warning</div>
+                            }
+                            <div class="text-muted mt-1">
+                                From your <a href="@Url.Action("MyStats", "Ledger")">My stats</a> (@(c.ActivityGuessed ? "Mifflin-St Jeor, activity guessed from your training days" : "Mifflin-St Jeor"), ~7,700 kcal per kg).
+                                Bodies vary, so adjust after a couple of weeks of weigh-ins.
+                            </div>
+                        }
+                    </div>
+                }
+
                 @using (Html.BeginForm("EditGoal", "Ledger", FormMethod.Post, new { role = "form", id = "editGoalForm", novalidate = "novalidate" }))
                 {
                     @Html.HiddenFor(m => m.UniqueId)
@@ -48,7 +72,7 @@
                                 <input type="number" id="goalWeighIn" name="CurrentValue" class="form-control" min="20" max="400" step="any" placeholder="@w(Model.CurrentValue)" />
                                 <span class="input-group-text">kg</span>
                             </div>
-                            <div class="form-text">Leave empty to only change the target.</div>
+                            <div class="form-text">Leave empty to only change the target. A weigh-in also updates your bodyweight in My stats.</div>
                         </div>
 
                         <div class="row g-3">

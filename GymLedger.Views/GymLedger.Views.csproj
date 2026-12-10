@@ -57,6 +57,7 @@
     <Compile Include="Areas\Ledger\GoalViews.cs" />
     <Compile Include="Areas\Ledger\FastViews.cs" />
     <Compile Include="Areas\Ledger\FriendViews.cs" />
+    <Compile Include="Areas\Ledger\MyStatsViews.cs" />
     <Compile Include="Areas\Ledger\EditSessionView.cs" />
     <Compile Include="Areas\Ledger\GetDatesReportView.cs" />
     <Compile Include="Areas\Ledger\GetExercisesPiechartDataView.cs" />

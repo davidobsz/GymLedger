@@ -50,6 +50,7 @@
     <Compile Include="Models\Friendship.cs" />
     <Compile Include="Models\RefreshToken.cs" />
     <Compile Include="Models\Social.cs" />
+    <Compile Include="Models\UserStats.cs" />
     <Compile Include="Models\PreviousLogin.cs" />
     <Compile Include="Models\PreviousPassword.cs" />
     <Compile Include="Models\Session.cs" />

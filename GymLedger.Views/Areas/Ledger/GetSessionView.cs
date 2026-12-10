@@ -33,6 +33,11 @@ namespace GymLedger.Views.Areas.Ledger
         public DateTime? DateModified { get; set; }
         public int? UserId { get; set; }
 
+        // Edit form: whether the session used bodyweight, and the bodyweight it counts (its own, or My Stats for a new one)
+        public bool UseBodyweight { get; set; }
+        public bool AddExtraWeight { get; set; }
+        public int? BodyweightKg { get; set; }
+        public bool HasBodyweight { get; set; }
     }
 
     public class SetView
@@ -44,5 +49,8 @@ namespace GymLedger.Views.Areas.Ledger
         [Range(0, 2000, ErrorMessage = "Weight must be between 0 and 2000 kg")]
         public int Weight { get; set; }
         public int SetNumber { get; set; }
+
+        /// <summary>Bodyweight sets: the bodyweight included in Weight. Null otherwise.</summary>
+        public int? BodyweightKg { get; set; }
     }
 }

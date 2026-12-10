@@ -80,7 +80,7 @@ function glGoalCardHtml(g) {
         '      <div class="d-flex justify-content-between align-items-center small text-muted mt-2 gap-2">' +
         '        <span>' + esc(footLeft) + '</span><span class="text-end">' + esc(footRight) + '</span>' +
         '      </div>' +
-        '      <div class="mt-2">' + glGoalStatus(g) + '</div>' + actions +
+        '      <div class="mt-2">' + glGoalStatus(g) + '</div>' + glGoalCaloriesHtml(g) + actions +
         '    </div>' +
         '  </div>' +
         '</div>' +
@@ -217,10 +217,30 @@ function glSetupAddGoal($modal) {
     switchType();
 }
 
-// Show yyyy-MM-dd dates in modals as "8 Dec 2026"
-$(document).on('show.bs.modal', '.modal', function () {
-    $(this).find('[data-iso-date]').each(function () {
-        var d = glIsoDate($(this).data('iso-date'));
+// Show yyyy-MM-dd dates as "8 Dec 2026", in modals and on pages (e.g. My stats)
+function glFormatIsoDates($root) {
+    $root.find('[data-iso-date]').each(function () {
+        var d = glIsoDate(String($(this).data('iso-date')));
         if (d) $(this).text(glFormatDate(d));
     });
-});
+}
+$(document).on('show.bs.modal', '.modal', function () { glFormatIsoDates($(this)); });
+$(function () { glFormatIsoDates($('main')); });
+
+// Calorie estimate on a bodyweight goal (your own goals only; friends never get it)
+function glGoalCaloriesHtml(g) {
+    var c = g.Calories;
+    if (!c) return '';
+    var esc = GL.escapeHtml;
+    if (!c.Available) {
+        return '<div class="goal-calories mt-2"><i class="fa-solid fa-utensils me-1"></i>' + esc(c.MissingText || '') + '</div>';
+    }
+    var head = c.TargetKcal != null
+        ? '<span class="goal-calories-value">~' + glNumber(c.TargetKcal) + ' kcal</span> a day'
+        : '<span class="goal-calories-value">~' + glNumber(c.MaintenanceKcal) + ' kcal</span> a day to maintain';
+    return '<div class="goal-calories mt-2" title="' + esc(c.Summary || '') + '">' +
+        '<i class="fa-solid fa-utensils me-1"></i>' + head +
+        ' <span class="text-muted">(estimate)</span>' +
+        (c.Warning ? '<div class="goal-calories-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>' + esc(c.Warning) + '</div>' : '') +
+        '</div>';
+}

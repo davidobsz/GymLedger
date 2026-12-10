@@ -140,6 +140,10 @@
     <Compile Include="Areas\Ledger\CommandHandlers\FriendCommandHandlers.cs" />
     <Compile Include="Areas\Ledger\Querys\FriendQueries.cs" />
     <Compile Include="Areas\Ledger\QueryHandlers\FriendQueryHandlers.cs" />
+    <Compile Include="Areas\Ledger\BodyStats.cs" />
+    <Compile Include="Areas\Ledger\LedgerFactory.MyStats.cs" />
+    <Compile Include="Areas\Ledger\Commands\MyStatsCommands.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\MyStatsHandlers.cs" />
     <Compile Include="Areas\Ledger\QueryHandlers\GetExerciseDetailQueryHandler.cs" />
     <Compile Include="Areas\Ledger\QueryHandlers\GetExercisesQueryHandler.cs" />
     <Compile Include="Areas\Ledger\QueryHandlers\GetExercisesSetsBarchartQueryHandler.cs" />

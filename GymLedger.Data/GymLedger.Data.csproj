@@ -95,6 +95,14 @@
     <Compile Include="Migrations\202612101034327_v_1.8_SecurityAndSocial.Designer.cs">
       <DependentUpon>202612101034327_v_1.8_SecurityAndSocial.cs</DependentUpon>
     </Compile>
+    <Compile Include="Migrations\202612101107405_v_1.9_BodyweightAndMyStats.cs" />
+    <Compile Include="Migrations\202612101107405_v_1.9_BodyweightAndMyStats.Designer.cs">
+      <DependentUpon>202612101107405_v_1.9_BodyweightAndMyStats.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202612101127090_v_1.10_GoalKudos.cs" />
+    <Compile Include="Migrations\202612101127090_v_1.10_GoalKudos.Designer.cs">
+      <DependentUpon>202612101127090_v_1.10_GoalKudos.cs</DependentUpon>
+    </Compile>
     <Compile Include="Migrations\Configuration.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
@@ -139,6 +147,12 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Migrations\202612101034327_v_1.8_SecurityAndSocial.resx">
       <DependentUpon>202612101034327_v_1.8_SecurityAndSocial.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612101107405_v_1.9_BodyweightAndMyStats.resx">
+      <DependentUpon>202612101107405_v_1.9_BodyweightAndMyStats.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612101127090_v_1.10_GoalKudos.resx">
+      <DependentUpon>202612101127090_v_1.10_GoalKudos.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

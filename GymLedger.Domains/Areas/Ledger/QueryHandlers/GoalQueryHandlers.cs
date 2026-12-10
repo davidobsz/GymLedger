@@ -50,12 +50,13 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                 var exercises = db.Exercises.AsNoTracking().Where(e => e.UserId == user.Id).ToDictionary(e => e.Id);
                 var data = GoalTrainingData.Load(db, user.Id);
                 var today = DateTime.Now.Date;
+                var stats = db.UserStats.AsNoTracking().FirstOrDefault(s => s.UserId == user.Id);
 
                 foreach (var goal in goals)
                 {
                     Exercise exercise = null;
                     if (goal.ExerciseId.HasValue) exercises.TryGetValue(goal.ExerciseId.Value, out exercise);
-                    view.Goals.Add(GoalProgress.Build(goal, exercise, data, today));
+                    view.Goals.Add(GoalCalories.With(GoalProgress.Build(goal, exercise, data, today), goal, stats, today));
                 }
 
                 // Active goals by nearest deadline (no deadline last), then achieved goals newest first
@@ -110,8 +111,23 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                     ? db.Exercises.AsNoTracking().SingleOrDefault(e => e.Id == goal.ExerciseId.Value && e.UserId == user.Id)
                     : null;
 
-                return GoalProgress.Build(goal, exercise, GoalTrainingData.Load(db, user.Id), DateTime.Now.Date);
+                var today = DateTime.Now.Date;
+                var stats = db.UserStats.AsNoTracking().FirstOrDefault(s => s.UserId == user.Id);
+                return GoalCalories.With(GoalProgress.Build(goal, exercise, GoalTrainingData.Load(db, user.Id), today), goal, stats, today);
             }
+        }
+    }
+
+    /// <summary>Adds the calorie estimate to your own active bodyweight goals. Never used for friends.</summary>
+    internal static class GoalCalories
+    {
+        public static GoalView With(GoalView view, Goal goal, UserStats stats, DateTime today)
+        {
+            if (goal.GoalType == GoalType.Bodyweight && !view.IsAchieved)
+            {
+                view.Calories = BodyStats.CalorieEstimate(goal, stats, today);
+            }
+            return view;
         }
     }
 }

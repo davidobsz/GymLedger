@@ -31,6 +31,8 @@ namespace GymLedger.Data
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<BlockedUser> BlockedUsers { get; set; }
         public DbSet<Kudos> Kudos { get; set; }
+        public DbSet<GoalKudos> GoalKudos { get; set; }
+        public DbSet<UserStats> UserStats { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
@@ -49,6 +51,14 @@ namespace GymLedger.Data
             modelBuilder.Entity<Kudos>().Property(k => k.Reaction).IsRequired().HasMaxLength(16);
             modelBuilder.Entity<Kudos>().HasIndex(k => new { k.SessionId, k.UserId }).IsUnique();
             modelBuilder.Entity<Kudos>().HasIndex(k => k.UserId);
+
+            // And per friend per goal
+            modelBuilder.Entity<GoalKudos>().Property(k => k.Reaction).IsRequired().HasMaxLength(16);
+            modelBuilder.Entity<GoalKudos>().HasIndex(k => new { k.GoalId, k.UserId }).IsUnique();
+            modelBuilder.Entity<GoalKudos>().HasIndex(k => k.UserId);
+
+            // My Stats: one row per user
+            modelBuilder.Entity<UserStats>().HasIndex(s => s.UserId).IsUnique();
         }
     }
 }

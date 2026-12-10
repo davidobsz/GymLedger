@@ -196,6 +196,7 @@
     <Content Include="Views\Ledger\_AddFast.cshtml" />
     <Content Include="Views\Ledger\_FastDetail.cshtml" />
     <Content Include="Views\Ledger\Friends.cshtml" />
+    <Content Include="Views\Ledger\MyStats.cshtml" />
     <Content Include="Scripts\bootstrap-table.min.js" />
     <Content Include="Content\bootstrap-table.min.css" />
     <Content Include="Web.config" />

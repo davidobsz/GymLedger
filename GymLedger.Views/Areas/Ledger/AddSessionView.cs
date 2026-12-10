@@ -15,7 +15,17 @@ namespace GymLedger.Views.Areas.Ledger
         public string ExerciseName { get; set; }  // Selected Exercise
         public DateTime? Date { get; set; }
         public List<Exercise> Exercises { get; set; }  // List of Exercises for dropdown
-        public List<SetViewModel> Sets { get; set; } 
+        public List<SetViewModel> Sets { get; set; }
+
+        /// <summary>Bodyweight exercise (pull-ups, dips): each set's load is your bodyweight from My Stats plus its Weight.</summary>
+        public bool UseBodyweight { get; set; }
+
+        /// <summary>With UseBodyweight: the Weight column is extra weight (belt, vest). Without it, extra weight is 0.</summary>
+        public bool AddExtraWeight { get; set; }
+
+        // For the form only
+        public double? CurrentBodyweight { get; set; }
+        public List<string> BodyweightExercises { get; set; }
     }
 
     public class SetViewModel

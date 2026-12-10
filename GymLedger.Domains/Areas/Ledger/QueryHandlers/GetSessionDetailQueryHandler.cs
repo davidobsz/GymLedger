@@ -81,9 +81,19 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                         Reps = set.Reps,
                         Weight = set.Weight,
                         SetNumber = set.SetNumber,
+                        BodyweightKg = set.BodyweightKg,
                     };
                     view.Sets.Add(sv);
                 }
+
+                view.Sets = view.Sets.OrderBy(s => s.SetNumber).ToList();
+
+                // Bodyweight: the session's own bodyweight, or today's (My Stats) if it gets switched on
+                var sessionBodyweight = view.Sets.Where(s => s.BodyweightKg.HasValue).Select(s => s.BodyweightKg).FirstOrDefault();
+                view.UseBodyweight = sessionBodyweight.HasValue;
+                view.AddExtraWeight = view.Sets.Any(s => s.BodyweightKg.HasValue && s.Weight > s.BodyweightKg.Value);
+                view.BodyweightKg = sessionBodyweight ?? BodyStats.BodyweightForSets(db, user.Id);
+                view.HasBodyweight = view.BodyweightKg.HasValue;
 
 
                 return view;

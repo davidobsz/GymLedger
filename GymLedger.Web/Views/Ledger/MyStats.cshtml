@@ -1,0 +1,183 @@
+﻿@model GymLedger.Views.Areas.Ledger.MyStatsView
+@using GymLedger.Models.Models
+@{
+    ViewBag.Title = "My stats";
+    ViewBag.Subtitle = "Your body and your training plan. Used for bodyweight exercises, calorie estimates and your weekly check-in.";
+
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    Func<double?, string> num = v => v.HasValue ? v.Value.ToString("0.#", inv) : "";
+    var thisYear = DateTime.Now.Year;
+    var planned = Model.TrainingDaysPerWeek ?? 0;
+    // BMI scale runs 15 to 40 (25 units), so 18.5 / 25 / 30 sit at 14% / 40% / 60%
+    var bmi = Model.Bmi ?? 0;
+    var bmiPercent = Math.Max(1.5, Math.Min(98.5, (bmi - 15) / 25.0 * 100));
+    var bmiLabel = bmi < 18.5 ? "underweight" : bmi < 25 ? "healthy" : bmi < 30 ? "overweight" : "obese";
+    var weekPercent =planned > 0 ? Math.Min(100, Model.TrainingDaysThisWeek * 100 / planned) : 0;
+
+    var activityOptions = new[]
+    {
+        new { Value = ActivityLevel.NotSet, Text = "Not set (guess from training days)" },
+        new { Value = ActivityLevel.Sedentary, Text = "Sedentary: desk job, little exercise" },
+        new { Value = ActivityLevel.Light, Text = "Light: exercise 1 to 3 days a week" },
+        new { Value = ActivityLevel.Moderate, Text = "Moderate: exercise 3 to 5 days a week" },
+        new { Value = ActivityLevel.VeryActive, Text = "Very active: hard exercise 6 to 7 days a week" },
+        new { Value = ActivityLevel.ExtraActive, Text = "Extra active: physical job plus training" },
+    };
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body">
+                @using (Html.BeginForm("SaveMyStats", "Ledger", FormMethod.Post, new { role = "form", id = "myStatsForm", novalidate = "novalidate" }))
+                {
+                    @* Token in the form too, so the save works even if the page script hasn't loaded (e.g. a cached site.js) *@
+                    @Html.AntiForgeryToken()
+                    <h2 class="section-title mb-3"><i class="fa-solid fa-weight-scale text-primary me-2"></i>Body</h2>
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <label for="statsWeight" class="form-label">Bodyweight</label>
+                            <div class="input-group">
+                                <input type="number" id="statsWeight" name="WeightKg" class="form-control" min="20" max="400" step="0.1" value="@num(Model.WeightKg)" placeholder="80" />
+                                <span class="input-group-text">kg</span>
+                            </div>
+                            <div class="form-text">
+                                @if (Model.WeightDateIso != null)
+                                {
+                                    <span>Last updated <span data-iso-date="@Model.WeightDateIso">@Model.WeightDateIso</span>. </span>
+                                }
+                                Saving a new weight also logs a weigh-in on your bodyweight goals.
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="statsHeight" class="form-label">Height</label>
+                            <div class="input-group">
+                                <input type="number" id="statsHeight" name="HeightCm" class="form-control" min="100" max="250" step="0.5" value="@num(Model.HeightCm)" placeholder="180" />
+                                <span class="input-group-text">cm</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="statsBirthYear" class="form-label">Year of birth</label>
+                            <input type="number" id="statsBirthYear" name="BirthYear" class="form-control" min="@(thisYear - 110)" max="@(thisYear - 10)" step="1" value="@Model.BirthYear" placeholder="1995" />
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="statsSex" class="form-label">Sex <span class="text-muted fw-normal">(for the calorie formula)</span></label>
+                            <select id="statsSex" name="Sex" class="form-select">
+                                <option value="NotSet" @(Model.Sex == Sex.NotSet ? "selected" : "")>Prefer not to say</option>
+                                <option value="Male" @(Model.Sex == Sex.Male ? "selected" : "")>Male</option>
+                                <option value="Female" @(Model.Sex == Sex.Female ? "selected" : "")>Female</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <h2 class="section-title mb-3"><i class="fa-solid fa-calendar-check text-primary me-2"></i>Training plan</h2>
+                    <div class="row g-3">
+                        <div class="col-sm-5">
+                            <label for="statsDays" class="form-label">Training days a week</label>
+                            <input type="number" id="statsDays" name="TrainingDaysPerWeek" class="form-control" min="1" max="7" step="1" value="@Model.TrainingDaysPerWeek" placeholder="4" />
+                            <div class="form-text">Reach it and you're congratulated when you log in.</div>
+                        </div>
+                        <div class="col-sm-7">
+                            <label for="statsActivity" class="form-label">Activity level</label>
+                            <select id="statsActivity" name="ActivityLevel" class="form-select">
+                                @foreach (var o in activityOptions)
+                                {
+                                    <option value="@o.Value" @(Model.ActivityLevel == o.Value ? "selected" : "")>@o.Text</option>
+                                }
+                            </select>
+                            <div class="form-text">Your whole day, training included.</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 gap-2 flex-wrap">
+                        <span class="small text-muted"><i class="fa-solid fa-lock me-1"></i>Private. Friends only see your bodyweight if you share it on the Friends page.</span>
+                        <button type="submit" class="btn btn-primary px-4">Save</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="section-title mb-3"><i class="fa-solid fa-calendar-week text-primary me-2"></i>This week</h2>
+                @if (planned > 0)
+                {
+                    <div class="d-flex justify-content-between align-items-end small mb-1">
+                        <span><strong>@Model.TrainingDaysThisWeek</strong> of @planned training days</span>
+                        <span class="fw-semibold">@weekPercent%</span>
+                    </div>
+                    <div class="progress goal-progress" role="progressbar" aria-valuenow="@weekPercent" aria-valuemin="0" aria-valuemax="100" aria-label="Training days this week">
+                        <div class="progress-bar @(Model.WeeklyCongrats != null ? "bg-success" : "")" style="width: @weekPercent%"></div>
+                    </div>
+                    <div class="small text-muted mt-2">
+                        @(Model.WeeklyCongrats ?? ("Monday to Sunday. " + (planned - Model.TrainingDaysThisWeek == 1 ? "1 more day" : (planned - Model.TrainingDaysThisWeek) + " more days") + " to hit your plan."))
+                    </div>
+                }
+                else
+                {
+                    <div class="small text-muted">You've trained on <strong>@Model.TrainingDaysThisWeek</strong> @(Model.TrainingDaysThisWeek == 1 ? "day" : "days") this week. Set your training days a week to track a plan.</div>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h2 class="section-title mb-3"><i class="fa-solid fa-calculator text-primary me-2"></i>Your numbers</h2>
+                <dl class="stats-list mb-0">
+                    <div><dt>Age</dt><dd>@(Model.Age.HasValue ? Model.Age.Value.ToString() : "n/a")</dd></div>
+                    <div><dt>BMI</dt><dd>@(Model.Bmi.HasValue ? num(Model.Bmi) + " · " + bmiLabel : "n/a")</dd></div>
+                    @if (Model.Bmi.HasValue)
+                    {
+                        @* BMI scale from 15 to 40: the arrow marks where you are *@
+                        <div class="bmi-scale" role="img" aria-label="BMI @num(Model.Bmi), @bmiLabel">
+                            <div class="bmi-pointer" style="left: @bmiPercent.ToString("0.#", inv)%">
+                                <span class="bmi-pointer-value">@num(Model.Bmi)</span>
+                                <i class="fa-solid fa-caret-down"></i>
+                            </div>
+                            <div class="bmi-bar">
+                                <span class="bmi-under" style="width: 14%"></span>
+                                <span class="bmi-healthy" style="width: 26%"></span>
+                                <span class="bmi-over" style="width: 20%"></span>
+                                <span class="bmi-obese" style="width: 40%"></span>
+                            </div>
+                            <div class="bmi-ticks">
+                                <span style="left: 14%">18.5</span>
+                                <span style="left: 40%">25</span>
+                                <span style="left: 60%">30</span>
+                            </div>
+                            <div class="bmi-legend">
+                                <span><i class="bmi-under"></i>Under</span>
+                                <span><i class="bmi-healthy"></i>Healthy</span>
+                                <span><i class="bmi-over"></i>Over</span>
+                                <span><i class="bmi-obese"></i>Obese</span>
+                            </div>
+                        </div>
+                    }
+                    <div><dt>Resting burn (BMR)</dt><dd>@(Model.BmrKcal.HasValue ? Model.BmrKcal.Value.ToString("N0", inv) + " kcal" : "n/a")</dd></div>
+                    <div><dt>Maintenance</dt><dd>@(Model.MaintenanceKcal.HasValue ? "~" + Model.MaintenanceKcal.Value.ToString("N0", inv) + " kcal a day" : "n/a")</dd></div>
+                </dl>
+                <div class="small text-muted mt-3">
+                    @if (!Model.MaintenanceKcal.HasValue)
+                    {
+                        <span>Add your bodyweight, height and year of birth to see your calorie numbers.</span>
+                    }
+                    else
+                    {
+                        <span>Estimates (@(Model.ActivityGuessed ? "Mifflin-St Jeor, activity guessed from your training days" : "Mifflin-St Jeor")). Real needs vary by a few hundred kcal; adjust from how your weight actually moves.</span>
+                    }
+                    Bodyweight goals show a daily calorie target from these numbers.
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-body small">
+                <div class="fw-semibold mb-1"><i class="fa-solid fa-person-arrow-up-from-line text-primary me-2"></i>Bodyweight exercises</div>
+                When you log pull-ups, dips or push-ups, tick <strong>Use my bodyweight</strong> and your bodyweight counts in the set's weight,
+                so volume, PRs and goals include it. Tick <strong>Add extra weight</strong> for a belt or vest and enter just the extra kg.
+            </div>
+        </div>
+    </div>
+</div>

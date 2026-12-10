@@ -35,13 +35,14 @@ namespace GymLedger.Domains.Account
         /// <summary>
         /// Rows that point at a user without a cascading foreign key, so the database can't remove them
         /// when the user is deleted: friendships, blocks either way, and kudos they gave. The caller saves.
-        /// (Kudos on the user's own sessions go with the sessions; refresh tokens cascade.)
+        /// (Kudos on the user's own sessions and goals go with them; refresh tokens cascade.)
         /// </summary>
         public static void RemoveSocialRows(DataContext db, int userId)
         {
             db.Friendships.RemoveRange(db.Friendships.Where(f => f.RequesterId == userId || f.AddresseeId == userId));
             db.BlockedUsers.RemoveRange(db.BlockedUsers.Where(b => b.BlockerId == userId || b.BlockedId == userId));
             db.Kudos.RemoveRange(db.Kudos.Where(k => k.UserId == userId));
+            db.GoalKudos.RemoveRange(db.GoalKudos.Where(k => k.UserId == userId));
         }
     }
 }

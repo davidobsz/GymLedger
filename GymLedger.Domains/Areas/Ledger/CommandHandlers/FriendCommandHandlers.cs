@@ -367,6 +367,8 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 var me = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
                 if (me == null) throw new UnauthorizedAccessException("Please log in again");
 
+                if (this.Command.IsGoal) return ReactToGoal(db, me);
+
                 var session = db.Sessions.AsNoTracking().FirstOrDefault(s => s.UniqueId == this.Command.SessionId);
                 if (session != null && session.UserId == me.Id) throw new Exception("You can't give kudos to your own session");
 
@@ -409,6 +411,50 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
 
                 return new DataCommandResponse { Success = true, Message = message, Data = new { item.Kudos, item.MyReaction } };
             }
+        }
+
+        DataCommandResponse ReactToGoal(DataContext db, User me)
+        {
+            var goal = db.Goals.AsNoTracking().FirstOrDefault(g => g.UniqueId == this.Command.GoalId);
+            if (goal != null && goal.UserId == me.Id) throw new Exception("You can't give kudos to your own goal");
+
+            // Same answer for "doesn't exist" and "not yours to see", so ids can't be probed
+            if (goal == null || !FriendFeed.CanReactTo(db, me.Id, goal)) throw new Exception("Goal not found");
+
+            TimeSpan wait;
+            if (!RateLimiter.TryHit("kudos:" + me.Id, FriendRules.ReactionsPerHour, TimeSpan.FromHours(1), out wait))
+            {
+                throw new Exception("That's a lot of kudos! Please wait " + RateLimiter.Describe(wait) + ".");
+            }
+
+            var now = DateTime.UtcNow;
+            var existing = db.GoalKudos.FirstOrDefault(k => k.GoalId == goal.Id && k.UserId == me.Id);
+            string message;
+
+            if (this.Command.Reaction == null)
+            {
+                if (existing != null) db.GoalKudos.Remove(existing);
+                message = "Kudos removed";
+            }
+            else if (existing == null)
+            {
+                db.GoalKudos.Add(new GoalKudos { GoalId = goal.Id, UserId = me.Id, Reaction = this.Command.Reaction, DateAdded = now, DateModified = now });
+                message = "Kudos sent";
+            }
+            else
+            {
+                existing.Reaction = this.Command.Reaction;
+                existing.DateModified = now;
+                message = "Kudos updated";
+            }
+
+            db.SaveChanges();
+
+            var item = new GymLedger.Views.Areas.Ledger.FeedItemView { GoalId = goal.UniqueId };
+            FriendFeed.AddGoalKudos(db, me, new System.Collections.Generic.List<GymLedger.Views.Areas.Ledger.FeedItemView> { item },
+                new System.Collections.Generic.Dictionary<string, int> { { goal.UniqueId, goal.Id } });
+
+            return new DataCommandResponse { Success = true, Message = message, Data = new { item.Kudos, item.MyReaction } };
         }
     }
 

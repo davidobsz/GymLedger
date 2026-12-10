@@ -1,4 +1,4 @@
-using GymLedger.Data;
+﻿using GymLedger.Data;
 using GymLedger.Models.Models;
 using GymLedger.Views.Areas.Ledger;
 using System;
@@ -16,8 +16,9 @@ namespace GymLedger.Domains.Areas.Ledger
     ///   PRs       need Strength             (shown on their own when Activity is off)
     ///   goals     need Goals                (bodyweight goals also need "Bodyweight goals too")
     ///   fasts     need Fasting
-    /// Kudos go on sessions. Counts are shown to everyone who can see the session; the names of who
-    /// reacted only to the session's owner.
+    /// Bodyweight sets (pull-ups, dips) show "bodyweight + 10 kg" with no estimate unless "Bodyweight" is shared.
+    /// Kudos go on sessions and on achieved goals. Counts are shown to everyone who can see the item;
+    /// the names of who reacted only to its owner.
     /// </summary>
     public static class FriendFeed
     {
@@ -73,11 +74,16 @@ namespace GymLedger.Domains.Areas.Ledger
                 })
                 .ToList();
 
-            var sets = db.Sets.AsNoTracking()
+            var setRows = db.Sets.AsNoTracking()
                 .Where(s => ids.Contains(s.Session.UserId))
-                .Select(s => new { s.SessionId, s.Weight, s.Reps })
-                .ToList()
-                .ToLookup(s => s.SessionId, s => new KeyValuePair<int, int>(s.Weight, s.Reps));
+                .Select(s => new { s.SessionId, s.Weight, s.Reps, s.BodyweightKg })
+                .ToList();
+            var sets = setRows.ToLookup(s => s.SessionId, s => new KeyValuePair<int, int>(s.Weight, s.Reps));
+
+            // Bodyweight sessions (pull-ups, dips): the bodyweight in their kg, hidden from friends who don't share it
+            var sessionBodyweight = setRows.Where(s => s.BodyweightKg.HasValue)
+                .GroupBy(s => s.SessionId)
+                .ToDictionary(g => g.Key, g => g.First().BodyweightKg.Value);
 
             var exercises = db.Exercises.AsNoTracking().Where(e => ids.Contains(e.UserId)).ToList().ToDictionary(e => e.Id);
             var goals = db.Goals.AsNoTracking().Where(g => ids.Contains(g.UserId)).ToList();
@@ -124,6 +130,9 @@ namespace GymLedger.Domains.Areas.Ledger
 
                             if (s.Day < since || s.Day > today) continue;
 
+                            int bw;
+                            int? hiddenBodyweight = !bodyweight && sessionBodyweight.TryGetValue(s.Id, out bw) ? (int?)bw : null;
+
                             if (activity)
                             {
                                 bool showPr = isPr && strength;
@@ -136,7 +145,7 @@ namespace GymLedger.Domains.Areas.Ledger
                                     SessionId = s.UniqueId,
                                     IsPr = showPr,
                                     Title = exerciseName,
-                                    Detail = SessionDetail(best, sets[s.Id].Count(), showPr),
+                                    Detail = SessionDetail(best, sets[s.Id].Count(), showPr, hiddenBodyweight),
                                 }));
                             }
                             else if (isPr)
@@ -150,7 +159,9 @@ namespace GymLedger.Domains.Areas.Ledger
                                     SessionId = s.UniqueId,
                                     IsPr = true,
                                     Title = "New PR on " + exerciseName,
-                                    Detail = SetText(best) + " · est. " + Kg(best.Estimate) + " one rep max",
+                                    Detail = hiddenBodyweight.HasValue
+                                        ? SetText(best, hiddenBodyweight)
+                                        : SetText(best) + " · est. " + Kg(best.Estimate) + " one rep max",
                                 }));
                             }
                         }
@@ -185,6 +196,7 @@ namespace GymLedger.Domains.Areas.Ledger
                             Username = username,
                             IsMine = isMe,
                             WhenIso = built.AchievedDateIso,
+                            GoalId = goal.UniqueId,
                             Title = "Achieved a goal",
                             Detail = built.Title,
                         }));
@@ -221,7 +233,26 @@ namespace GymLedger.Domains.Areas.Ledger
                 .GroupBy(s => s.UniqueId)
                 .ToDictionary(g => g.Key, g => g.First().Id);
             AddKudos(db, me, feed.Items, idsByUniqueId);
+
+            var goalIdsByUniqueId = goals.Where(g => g.UniqueId != null)
+                .GroupBy(g => g.UniqueId)
+                .ToDictionary(g => g.Key, g => g.First().Id);
+            AddGoalKudos(db, me, feed.Items, goalIdsByUniqueId);
             return feed;
+        }
+
+        /// <summary>
+        /// Whether <paramref name="viewerId"/> may see (and react to) the goal: it belongs to an accepted
+        /// friend who shares goals, and for a bodyweight goal also shares bodyweight.
+        /// </summary>
+        public static bool CanReactTo(DataContext db, int viewerId, Goal goal)
+        {
+            if (goal.UserId == viewerId) return false;
+            if (!AcceptedFriendIds(db, viewerId).Contains(goal.UserId)) return false;
+
+            var share = FriendStats.SettingsOrDefault(db, goal.UserId);
+            if (!share.ShareGoals) return false;
+            return goal.GoalType != GoalType.Bodyweight || share.ShareBodyweight;
         }
 
         /// <summary>
@@ -279,31 +310,71 @@ namespace GymLedger.Domains.Areas.Ledger
                 .ToList();
             if (kudos.Count == 0) return;
 
-            var giverIds = kudos.Select(k => k.UserId).Distinct().ToList();
-            var giverNames = db.Users.AsNoTracking().Where(u => giverIds.Contains(u.Id)).Select(u => new { u.Id, u.Username }).ToList().ToDictionary(u => u.Id, u => u.Username);
-            var bySession = kudos.ToLookup(k => k.SessionId);
+            var giverNames = GiverNames(db, kudos.Select(k => k.UserId));
+            var bySession = kudos.ToLookup(k => k.SessionId, k => new KudosRow { UserId = k.UserId, Reaction = k.Reaction, When = k.DateModified ?? k.DateAdded });
 
             foreach (var item in items)
             {
                 int id;
                 if (item.SessionId == null || !sessionIdsByUniqueId.TryGetValue(item.SessionId, out id)) continue;
-                var rows = bySession[id].ToList();
-                if (rows.Count == 0) continue;
+                Apply(item, bySession[id].ToList(), me, giverNames);
+            }
+        }
 
-                item.Kudos = KudosReactions.All
-                    .Select(r => new KudosCountView { Reaction = r, Count = rows.Count(k => k.Reaction == r) })
-                    .Where(c => c.Count > 0)
+        /// <summary>The same for goal items: counts, your own reaction, and who reacted on your own goals.</summary>
+        public static void AddGoalKudos(DataContext db, User me, List<FeedItemView> items, Dictionary<string, int> goalIdsByUniqueId)
+        {
+            var wanted = items.Where(i => i.GoalId != null && goalIdsByUniqueId.ContainsKey(i.GoalId))
+                .Select(i => goalIdsByUniqueId[i.GoalId]).Distinct().ToList();
+            if (wanted.Count == 0) return;
+
+            var kudos = db.GoalKudos.AsNoTracking()
+                .Where(k => wanted.Contains(k.GoalId))
+                .Select(k => new { k.GoalId, k.UserId, k.Reaction, k.DateModified, k.DateAdded })
+                .ToList();
+            if (kudos.Count == 0) return;
+
+            var giverNames = GiverNames(db, kudos.Select(k => k.UserId));
+            var byGoal = kudos.ToLookup(k => k.GoalId, k => new KudosRow { UserId = k.UserId, Reaction = k.Reaction, When = k.DateModified ?? k.DateAdded });
+
+            foreach (var item in items)
+            {
+                int id;
+                if (item.GoalId == null || !goalIdsByUniqueId.TryGetValue(item.GoalId, out id)) continue;
+                Apply(item, byGoal[id].ToList(), me, giverNames);
+            }
+        }
+
+        private class KudosRow
+        {
+            public int UserId;
+            public string Reaction;
+            public DateTime? When;
+        }
+
+        private static Dictionary<int, string> GiverNames(DataContext db, IEnumerable<int> userIds)
+        {
+            var ids = userIds.Distinct().ToList();
+            return db.Users.AsNoTracking().Where(u => ids.Contains(u.Id)).Select(u => new { u.Id, u.Username }).ToList().ToDictionary(u => u.Id, u => u.Username);
+        }
+
+        private static void Apply(FeedItemView item, List<KudosRow> rows, User me, Dictionary<int, string> giverNames)
+        {
+            if (rows.Count == 0) return;
+
+            item.Kudos = KudosReactions.All
+                .Select(r => new KudosCountView { Reaction = r, Count = rows.Count(k => k.Reaction == r) })
+                .Where(c => c.Count > 0)
+                .ToList();
+            item.MyReaction = rows.Where(k => k.UserId == me.Id).Select(k => k.Reaction).FirstOrDefault();
+
+            if (item.IsMine)
+            {
+                item.KudosFrom = rows.OrderByDescending(k => k.When)
+                    .Where(k => giverNames.ContainsKey(k.UserId))
+                    .Select(k => giverNames[k.UserId])
+                    .Take(10)
                     .ToList();
-                item.MyReaction = rows.Where(k => k.UserId == me.Id).Select(k => k.Reaction).FirstOrDefault();
-
-                if (item.IsMine)
-                {
-                    item.KudosFrom = rows.OrderByDescending(k => k.DateModified ?? k.DateAdded)
-                        .Where(k => giverNames.ContainsKey(k.UserId))
-                        .Select(k => giverNames[k.UserId])
-                        .Take(10)
-                        .ToList();
-                }
             }
         }
 
@@ -325,17 +396,25 @@ namespace GymLedger.Domains.Areas.Ledger
             return best;
         }
 
-        private static string SessionDetail(Best best, int setCount, bool isPr)
+        private static string SessionDetail(Best best, int setCount, bool isPr, int? hiddenBodyweight)
         {
             var text = setCount == 1 ? "1 set" : setCount + " sets";
             if (best == null) return text;
-            text += " · best " + SetText(best);
-            if (isPr) text += " · est. " + Kg(best.Estimate) + " one rep max";
+            text += " · best " + SetText(best, hiddenBodyweight);
+            // The estimate would give the bodyweight away
+            if (isPr && !hiddenBodyweight.HasValue) text += " · est. " + Kg(best.Estimate) + " one rep max";
             return text;
         }
 
-        private static string SetText(Best best)
+        /// <summary>"100 kg × 5". With a hidden bodyweight: "bodyweight + 10 kg × 8", so the bodyweight isn't shown.</summary>
+        private static string SetText(Best best, int? hiddenBodyweight = null)
         {
+            if (hiddenBodyweight.HasValue)
+            {
+                int extra = best.Weight - hiddenBodyweight.Value;
+                var load = extra > 0 ? "bodyweight + " + extra + " kg" : "bodyweight";
+                return best.Reps <= 1 ? load : load + " × " + best.Reps;
+            }
             return best.Reps <= 1 ? best.Weight + " kg" : best.Weight + " kg × " + best.Reps;
         }
 

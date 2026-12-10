@@ -59,8 +59,13 @@
                             <li class="nav-item">
                                 <a class="nav-link @navActive("Ledger", "Goals")" href="@Url.Action("Goals", "Ledger")"><i class="fa-solid fa-bullseye"></i> Goals</a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link @navActive("Ledger", "Fasting")" href="@Url.Action("Fasting", "Ledger")"><i class="fa-solid fa-hourglass-half"></i> Fasting</a>
+                            @* My Stats and Fasting share one "Body" menu, so the bar doesn't grow another link *@
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @navActive("Ledger", "MyStats|Fasting")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-heart-pulse"></i> Body</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item @navActive("Ledger", "MyStats")" href="@Url.Action("MyStats", "Ledger")"><i class="fa-solid fa-weight-scale"></i> My stats</a></li>
+                                    <li><a class="dropdown-item @navActive("Ledger", "Fasting")" href="@Url.Action("Fasting", "Ledger")"><i class="fa-solid fa-hourglass-half"></i> Fasting</a></li>
+                                </ul>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link @navActive("Ledger", "Friends")" href="@Url.Action("Friends", "Ledger")" id="navFriends" data-count-url="@Url.Action("GetFriendRequestCount", "Ledger")"><i class="fa-solid fa-user-group"></i> Friends <span class="badge rounded-pill nav-badge d-none" id="navFriendsBadge"></span></a>

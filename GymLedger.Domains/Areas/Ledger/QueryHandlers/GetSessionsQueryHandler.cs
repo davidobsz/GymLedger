@@ -80,6 +80,7 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                                         Reps = s.Reps,
                                         SetNumber = s.SetNumber,
                                         Weight = s.Weight,
+                                        BodyweightKg = s.BodyweightKg,
                                         UniqueId = s.UniqueId
                                     }
                                 }).ToList();
@@ -127,6 +128,7 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                                     Reps = s.Reps,
                                     SetNumber = s.SetNumber,
                                     Weight = s.Weight,
+                                    BodyweightKg = s.BodyweightKg,
                                     UniqueId = s.UniqueId
                                 }
                             }).ToList();

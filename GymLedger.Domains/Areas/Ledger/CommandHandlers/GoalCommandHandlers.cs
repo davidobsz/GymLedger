@@ -82,6 +82,9 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                     goal.StartValue = Math.Round(view.StartValue.Value, 2);
                     goal.CurrentValue = goal.StartValue;
                     goal.CurrentValueDate = now;
+
+                    // Today's weight is a weigh-in: keep My Stats (and other bodyweight goals) in step
+                    BodyStats.RecordWeight(db, user.Id, goal.StartValue.Value, now);
                 }
 
                 db.Goals.Add(goal);
@@ -146,6 +149,9 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                         goal.CurrentValue = Math.Round(view.CurrentValue.Value, 2);
                         goal.CurrentValueDate = now;
                         message = "Weigh-in saved";
+
+                        // Also your bodyweight in My Stats, and your other bodyweight goals
+                        BodyStats.RecordWeight(db, user.Id, goal.CurrentValue.Value, now, goal.Id);
                     }
                 }
 

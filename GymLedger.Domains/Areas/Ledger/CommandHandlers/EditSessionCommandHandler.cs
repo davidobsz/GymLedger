@@ -77,8 +77,22 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                     db.Sets.Remove(removed);
                 }
 
+                // Bodyweight: keep the bodyweight the session was logged with, so a later weigh-in doesn't
+                // rewrite history. A session switched to bodyweight now takes today's weight from My Stats.
+                int? bodyweight = null;
+                if (this.Command.View.UseBodyweight)
+                {
+                    bodyweight = session.Sets.Where(s => s.BodyweightKg.HasValue).Select(s => s.BodyweightKg).FirstOrDefault()
+                                 ?? BodyStats.BodyweightForSets(db, user.Id);
+                    if (!bodyweight.HasValue) throw new Exception(BodyStats.NoBodyweightMessage);
+                }
+
                 foreach (var set in postedSets)
                 {
+                    // Posted Weight is the extra weight for bodyweight sessions
+                    int extra = this.Command.View.UseBodyweight && !this.Command.View.AddExtraWeight ? 0 : set.Weight;
+                    int total = (bodyweight ?? 0) + extra;
+
                     // Check if the set exists in the current session
                     var existingSet = session.Sets.FirstOrDefault(s => s.SetNumber == set.SetNumber);
                     if (existingSet != null)
@@ -86,7 +100,8 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                         // Update the existing set
                         existingSet.Reps = set.Reps;
                         existingSet.SetNumber = set.SetNumber;
-                        existingSet.Weight = set.Weight;
+                        existingSet.Weight = total;
+                        existingSet.BodyweightKg = bodyweight;
                     }
                     else
                     {
@@ -95,7 +110,8 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                         {
                             Reps = set.Reps,
                             SetNumber = set.SetNumber,
-                            Weight = set.Weight,
+                            Weight = total,
+                            BodyweightKg = bodyweight,
                             UniqueId = Guid.NewGuid().ToString("N"), // new set: UniqueId is required and must be unique
                             SessionId = session.Id
                         };

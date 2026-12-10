@@ -67,7 +67,7 @@
                             <div class="col-6">
                                 <label for="goalStartWeight" class="form-label">Current bodyweight</label>
                                 <div class="input-group">
-                                    <input type="number" id="goalStartWeight" name="StartValue" class="form-control" min="20" max="400" step="any" placeholder="85" required />
+                                    <input type="number" id="goalStartWeight" name="StartValue" class="form-control" min="20" max="400" step="any" placeholder="85" value="@(Model.CurrentBodyweight.HasValue ? Model.CurrentBodyweight.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "")" required />
                                     <span class="input-group-text">kg</span>
                                 </div>
                             </div>
@@ -79,7 +79,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="form-text">Log a weigh-in from the goal whenever you weigh yourself.</div>
+                        <div class="form-text">Log a weigh-in from the goal (or in My stats) whenever you weigh yourself. With a target date and your height and age in My stats, the goal shows an estimated daily calorie target.</div>
                     </fieldset>
 
                     <div class="mt-3">

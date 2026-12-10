@@ -1,6 +1,8 @@
-@model GymLedger.Views.Areas.Ledger.AddSessionView
+﻿@model GymLedger.Views.Areas.Ledger.AddSessionView
 @{
     var hasExercises = Model.Exercises != null && Model.Exercises.Count > 0;
+    int? bodyweightKg = Model.CurrentBodyweight.HasValue ? (int?)(int)Math.Round(Model.CurrentBodyweight.Value, MidpointRounding.AwayFromZero) : null;
+    var bodyweightExercisesJson = System.Web.Helpers.Json.Encode(Model.BodyweightExercises ?? new List<string>());
 }
 
 <div class="modal fade" id="sessionModal" tabindex="-1" aria-labelledby="sessionModalLabel" aria-hidden="true">
@@ -42,6 +44,28 @@
                             </div>
                         </div>
 
+                        @* Bodyweight exercises (pull-ups, dips): the set's weight becomes bodyweight + extra *@
+                        <div class="bodyweight-options mb-4" data-bw-options data-bodyweight="@(bodyweightKg.HasValue ? bodyweightKg.Value.ToString() : "")" data-bw-exercises="@bodyweightExercisesJson">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="addUseBodyweight" name="UseBodyweight" value="true" data-bw-toggle @(bodyweightKg.HasValue ? "" : "disabled") />
+                                <label class="form-check-label" for="addUseBodyweight">
+                                    Use my bodyweight
+                                    @if (bodyweightKg.HasValue)
+                                    {
+                                        <span class="text-muted">(@bodyweightKg kg from <a href="@Url.Action("MyStats", "Ledger")">My stats</a>)</span>
+                                    }
+                                </label>
+                            </div>
+                            <div class="form-check form-switch ms-4 bw-extra-row" data-bw-extra-row>
+                                <input class="form-check-input" type="checkbox" role="switch" id="addExtraWeight" name="AddExtraWeight" value="true" data-bw-extra />
+                                <label class="form-check-label" for="addExtraWeight">Add extra weight <span class="text-muted">(belt, vest or dumbbell)</span></label>
+                            </div>
+                            @if (!bodyweightKg.HasValue)
+                            {
+                                <div class="small text-muted mt-1">For pull-ups and dips, <a href="@Url.Action("MyStats", "Ledger")">add your bodyweight in My stats</a> and it counts in your volume and PRs.</div>
+                            }
+                        </div>
+
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h6 class="fw-semibold mb-0">Sets</h6>
                             <span class="sets-summary" id="addSetsSummary"></span>
@@ -49,7 +73,7 @@
 
                         <div class="row g-2 sets-header px-2 mb-1">
                             <div class="col-3">Set</div>
-                            <div class="col-4">Weight (kg)</div>
+                            <div class="col-4" data-weight-label>Weight (kg)</div>
                             <div class="col-3">Reps</div>
                             <div class="col-2"></div>
                         </div>

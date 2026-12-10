@@ -1,4 +1,4 @@
-using GymLedger.Models.Models;
+﻿using GymLedger.Models.Models;
 using System;
 using System.Collections.Generic;
 
@@ -57,6 +57,9 @@ namespace GymLedger.Views.Areas.Ledger
         public string AchievedDateIso { get; set; }
         public string StartDateIso { get; set; }
         public string CurrentValueDateIso { get; set; }
+
+        /// <summary>Your own active bodyweight goals only (never sent to friends): daily calories to hit the target.</summary>
+        public CalorieEstimateView Calories { get; set; }
     }
 
     public class AddGoalView
@@ -73,6 +76,9 @@ namespace GymLedger.Views.Areas.Ledger
         public DateTime? TargetDate { get; set; }
 
         public List<Exercise> Exercises { get; set; }
+
+        /// <summary>From My Stats, to fill in "Current bodyweight".</summary>
+        public double? CurrentBodyweight { get; set; }
     }
 
     public class EditGoalView
