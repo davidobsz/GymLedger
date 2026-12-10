@@ -57,6 +57,12 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
 
                 // Goals for this exercise can't be tracked any more
                 db.Goals.RemoveRange(db.Goals.Where(g => g.ExerciseId == exercise.Id && g.UserId == exercise.UserId));
+                // Its sessions and one rep maxes too. There is no foreign key from them to Exercises, so they
+                // used to stay behind as orphans: still counted in volume, charts and friends' stats, shown
+                // with no exercise name, and a dateless max broke the one rep max list. Sets and kudos
+                // go with their session (cascade).
+                db.Sessions.RemoveRange(db.Sessions.Where(s => s.ExerciseId == exercise.Id && s.UserId == exercise.UserId));
+                db.OneRepMaxes.RemoveRange(db.OneRepMaxes.Where(m => m.ExerciseId == exercise.Id && m.UserId == exercise.UserId));
                 db.Exercises.Remove(exercise);
                 db.SaveChanges();
 

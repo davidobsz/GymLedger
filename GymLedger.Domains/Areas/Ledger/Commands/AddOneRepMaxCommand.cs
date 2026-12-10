@@ -28,6 +28,10 @@ namespace GymLedger.Domains.Areas.Ledger.Commands
             {
                 throw new Exception("Weight cannot be empty");
             }
+            if (!View.Date.HasValue)
+            {
+                throw new Exception("Pick the date of the one rep max");
+            }
 
 
         }

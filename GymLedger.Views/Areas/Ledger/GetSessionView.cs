@@ -38,6 +38,9 @@ namespace GymLedger.Views.Areas.Ledger
         public bool AddExtraWeight { get; set; }
         public int? BodyweightKg { get; set; }
         public bool HasBodyweight { get; set; }
+
+        /// <summary>Edit form: your exercises, so the session can only be moved to one that exists.</summary>
+        public List<string> ExerciseNames { get; set; }
     }
 
     public class SetView

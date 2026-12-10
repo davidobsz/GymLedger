@@ -38,6 +38,12 @@ namespace GymLedger.Domains.Areas.Ledger.Commands
             {
                 throw new Exception("Must select an exercise");
             }
+            // A missing date used to save a session with no date, which then sorted and charted oddly
+            if (!View.Date.HasValue)
+            {
+                throw new Exception("Pick the date of the session");
+            }
+            SessionRules.CheckSetNumbers(View.Sets.Where(s => s != null).Select(s => s.SetNumber));
         }
     }
 }

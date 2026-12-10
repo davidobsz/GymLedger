@@ -95,6 +95,12 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                 view.BodyweightKg = sessionBodyweight ?? BodyStats.BodyweightForSets(db, user.Id);
                 view.HasBodyweight = view.BodyweightKg.HasValue;
 
+                view.ExerciseNames = db.Exercises.AsNoTracking()
+                    .Where(e => e.UserId == user.Id)
+                    .Select(e => e.Name)
+                    .OrderBy(n => n)
+                    .ToList();
+
 
                 return view;
             }

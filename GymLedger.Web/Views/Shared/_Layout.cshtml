@@ -19,8 +19,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    @Styles.Render("~/Content/css")
-    @Scripts.Render("~/bundles/modernizr")
+    @Assets.Styles("~/Content/css")
+    @Assets.Scripts("~/bundles/modernizr")
     <script src="https://kit.fontawesome.com/045efef042.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
@@ -145,7 +145,7 @@
     @* Page-level anti-forgery token; the script below sends it as a header on every non-GET AJAX call *@
     <div id="antiForgeryToken" class="d-none">@Html.AntiForgeryToken()</div>
 
-    @Scripts.Render("~/bundles/jquery")
+    @Assets.Scripts("~/bundles/jquery")
     <script>
         // Attach the anti-forgery token to every non-GET jQuery AJAX request
         $(document).ajaxSend(function (event, xhr, settings) {
@@ -158,10 +158,10 @@
             }
         });
     </script>
-    @Scripts.Render("~/bundles/bootstrap")
-    @Scripts.Render("~/bundles/ui")
-    @Scripts.Render("~/bundles/account")
-    @Scripts.Render("~/bundles/site")
+    @Assets.Scripts("~/bundles/bootstrap")
+    @Assets.Scripts("~/bundles/ui")
+    @Assets.Scripts("~/bundles/account")
+    @Assets.Scripts("~/bundles/site")
     @RenderSection("scripts", required: false)
 </body>
 </html>

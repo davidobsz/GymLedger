@@ -155,7 +155,9 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                     }
                 }
 
-                goal.TargetWeight = Math.Round(view.TargetWeight, 2);
+                double newTarget = Math.Round(view.TargetWeight, 2);
+                bool targetChanged = Math.Abs(newTarget - goal.TargetWeight) > 0.001;
+                goal.TargetWeight = newTarget;
                 goal.TargetDate = view.TargetDate?.Date;
                 goal.DateModified = now;
 
@@ -168,8 +170,11 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                         goal.AchievedDate = now;
                         message = "Goal achieved, nice work!";
                     }
-                    else if (!reached)
+                    else if (!reached && targetChanged)
                     {
+                        // Only a new target re-opens an achieved goal. A later weigh-in above the target
+                        // (normal day-to-day swings) used to un-achieve it, which also pulled the
+                        // achievement and its kudos out of your friends' feed.
                         goal.AchievedDate = null;
                     }
                 }

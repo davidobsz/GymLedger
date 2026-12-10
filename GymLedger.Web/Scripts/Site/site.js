@@ -23,6 +23,17 @@ if ($.fn.bootstrapTable) {
             clearSearch: 'fa-xmark'
         },
         buttonsClass: 'light',
+        // A failed load ({ success: false, responseText }) used to show the friendly "nothing logged yet"
+        // empty state, which looked like your data was gone. Say that loading failed instead.
+        responseHandler: function (res) {
+            if (res && res.success === false && !res.rows) {
+                if (window.GL) GL.toast('error', res.responseText || 'Could not load this list.');
+                this.glLoadFailed = true; // "this" is the table's options
+                return { total: 0, rows: [] };
+            }
+            this.glLoadFailed = false;
+            return res;
+        },
         formatSearch: function () { return 'Search…'; },
         formatLoadingMessage: function () { return '<span class="spinner-border spinner-border-sm me-2"></span>Loading…'; }
     });
@@ -124,6 +135,16 @@ $(document).on('post-body.bs.table', 'table[data-empty-title]', function () {
     var options = $table.bootstrapTable('getOptions');
     if (options.searchText) return;
 
+    if (options.glLoadFailed) {
+        $cell.html(
+            '<div class="empty-state">' +
+            '  <div class="empty-state-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>' +
+            '  <h6>Couldn\'t load this list</h6>' +
+            '  <div class="small">Your data is safe. Refresh the page to try again.</div>' +
+            '</div>');
+        return;
+    }
+
     var action = $table.data('empty-action')
         ? '<button type="button" class="btn btn-primary btn-sm mt-2" data-empty-trigger="' + $table.data('empty-action') + '">' +
           '<i class="fa-solid fa-plus me-1"></i>' + GL.escapeHtml($table.data('empty-action-text') || 'Add') + '</button>'
@@ -187,7 +208,7 @@ $(document).on('click', '[data-empty-trigger]', function (e) {
         '#deleteExerciseForm': {
             confirm: {
                 title: 'Delete this exercise?',
-                message: 'The exercise will be removed from your ledger. This cannot be undone.',
+                message: 'The exercise and all of its sessions, one rep maxes and goals will be permanently deleted. This cannot be undone.',
                 confirmText: 'Delete exercise',
                 danger: true
             }
@@ -294,25 +315,32 @@ function glSyncBodyweight($form) {
     if ($sets.length) glUpdateSetsSummary($sets);
 }
 
+// Switching bodyweight off: put the bodyweight back into each set so the weights stay the full load,
+// and clear "Add extra weight" so it doesn't come back ticked next time
+function glBodyweightOff($form) {
+    var $opts = $form.find('[data-bw-options]');
+    var kg = parseFloat($opts.data('bodyweight')) || 0;
+    var hadExtra = $opts.find('[data-bw-extra]').is(':checked');
+    $form.find('input[name$=".Weight"]').each(function () {
+        var extra = hadExtra ? (parseFloat(this.value) || 0) : 0;
+        this.value = Math.round(kg + extra);
+    });
+    $opts.find('[data-bw-extra]').prop('checked', false);
+}
+
 $(document).on('change', '[data-bw-toggle], [data-bw-extra]', function () {
     var $form = $(this).closest('form');
-
-    // Switching bodyweight off: put the bodyweight back into each set so the weights stay the full load
-    if ($(this).is('[data-bw-toggle]') && !this.checked) {
-        var $opts = $form.find('[data-bw-options]');
-        var kg = parseFloat($opts.data('bodyweight')) || 0;
-        var hadExtra = $opts.find('[data-bw-extra]').is(':checked');
-        $form.find('input[name$=".Weight"]').each(function () {
-            var extra = hadExtra ? (parseFloat(this.value) || 0) : 0;
-            this.value = Math.round(kg + extra);
-        });
-        $opts.find('[data-bw-extra]').prop('checked', false);
+    if ($(this).is('[data-bw-toggle]')) {
+        // You chose this yourself: picking another exercise won't flip it back
+        $(this).attr('data-bw-auto', null);
+        if (!this.checked) glBodyweightOff($form);
     }
-
     glSyncBodyweight($form);
 });
 
-// Picking an exercise you last did with bodyweight (e.g. Pull-ups) ticks "Use my bodyweight" for you
+// Picking an exercise you last did with bodyweight (e.g. Pull-ups) ticks "Use my bodyweight" for you.
+// It only unticks it again if it was ticked automatically, so a switch you set by hand
+// (and the "Add extra weight" option under it) doesn't vanish when you choose the exercise afterwards.
 $(document).on('change', '#addSessionForm select[name="ExerciseName"]', function () {
     var $form = $(this).closest('form');
     var $opts = $form.find('[data-bw-options]');
@@ -320,7 +348,14 @@ $(document).on('change', '#addSessionForm select[name="ExerciseName"]', function
     if (!$opts.length || $toggle.prop('disabled')) return;
 
     var names = $opts.data('bw-exercises') || [];
-    $toggle.prop('checked', $.inArray(this.value, names) !== -1);
+    var isBodyweightExercise = $.inArray(this.value, names) !== -1;
+
+    if (isBodyweightExercise && !$toggle.is(':checked')) {
+        $toggle.prop('checked', true).attr('data-bw-auto', '1');
+    } else if (!isBodyweightExercise && $toggle.is(':checked') && $toggle.attr('data-bw-auto')) {
+        glBodyweightOff($form);
+        $toggle.prop('checked', false).attr('data-bw-auto', null);
+    }
     glSyncBodyweight($form);
 });
 

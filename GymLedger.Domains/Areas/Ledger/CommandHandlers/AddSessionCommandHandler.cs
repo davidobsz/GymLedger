@@ -59,7 +59,9 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 var user = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
 
                 var view = this.Command.View;
-                var exerciseId = db.Exercises.Where(e => e.Name == this.Command.View.ExerciseName && e.UserId == user.Id).FirstOrDefault().Id;
+                var exerciseEntity = db.Exercises.FirstOrDefault(e => e.Name == this.Command.View.ExerciseName && e.UserId == user.Id);
+                if (exerciseEntity == null) throw new Exception("Pick an exercise from your list");
+                var exerciseId = exerciseEntity.Id;
 
                 Session exercise = new Session
                 {

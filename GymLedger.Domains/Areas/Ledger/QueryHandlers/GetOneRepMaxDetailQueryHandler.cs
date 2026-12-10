@@ -61,7 +61,8 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                     Exercise = db.Exercises.SingleOrDefault(e => e.Id == orm.ExerciseId).Name
                 };
 
-                view.DateAsString = $"{view.Date.Value.Day}/{view.Date.Value.Month}/{view.Date.Value.Year}";
+                var shownDate = view.Date ?? view.DateAdded;
+                view.DateAsString = shownDate.HasValue ? $"{shownDate.Value.Day}/{shownDate.Value.Month}/{shownDate.Value.Year}" : "";
 
                 return view;
             }

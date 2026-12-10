@@ -93,8 +93,9 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                                            .ToList();
                         session.Sets = sets2;
                         session.NumOfSets = sets2.Count;
-                        session.DateAddedAsString = $"{session.DateAdded.Value.Day}/{session.DateAdded.Value.Month}/{session.DateAdded.Value.Year}";
-                        session.DateAsString = $"{session.Date.Value.Day}/{session.Date.Value.Month}/{session.Date.Value.Year}";
+                        session.DateAddedAsString = DayText(session.DateAdded);
+                        // A session without a date (old data, or one saved through the API) used to crash the whole list
+                        session.DateAsString = DayText(session.Date ?? session.DateAdded);
                     }
                     getSessionView.Sessions = sessions1;
 
@@ -141,14 +142,20 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                                        .ToList();
                     session.Sets = sets2;
                     session.NumOfSets = sets2.Count;
-                    session.DateAddedAsString = $"{session.DateAdded.Value.Day}/{session.DateAdded.Value.Month}/{session.DateAdded.Value.Year}";
-                    session.DateAsString = $"{session.Date.Value.Day}/{session.Date.Value.Month}/{session.Date.Value.Year}";
+                    session.DateAddedAsString = DayText(session.DateAdded);
+                    // A session without a date (old data, or one saved through the API) used to crash the whole list
+                        session.DateAsString = DayText(session.Date ?? session.DateAdded);
                 }
                 getSessionView.Sessions = sessions;
 
                 return getSessionView;
 
             }
+        }
+
+        private static string DayText(System.DateTime? date)
+        {
+            return date.HasValue ? date.Value.Day + "/" + date.Value.Month + "/" + date.Value.Year : "";
         }
     }
 }

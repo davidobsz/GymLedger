@@ -65,6 +65,10 @@ namespace GymLedger.Domains.Api.CommandHandlers
                     throw new Exception("This exercise does not exist");
                 }
 
+                // Same as the website: take its goals, sessions (sets and kudos cascade) and one rep maxes with it
+                db.Goals.RemoveRange(db.Goals.Where(g => g.ExerciseId == exercise.Id && g.UserId == exercise.UserId));
+                db.Sessions.RemoveRange(db.Sessions.Where(s => s.ExerciseId == exercise.Id && s.UserId == exercise.UserId));
+                db.OneRepMaxes.RemoveRange(db.OneRepMaxes.Where(m => m.ExerciseId == exercise.Id && m.UserId == exercise.UserId));
                 db.Exercises.Remove(exercise);
                 db.SaveChanges();
 

@@ -49,6 +49,9 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 var user = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
                 var command = this.Command;
 
+                var exercise = db.Exercises.SingleOrDefault(e => e.Name == this.Command.View.ExerciseName && e.UserId == user.Id);
+                if (exercise == null) throw new Exception("Pick an exercise from your list");
+
                 OneRepMax oneRepMax = new OneRepMax
                 {
                     UniqueId = Guid.NewGuid().ToString("N"),
@@ -56,7 +59,7 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                     User = user,
                     DateAdded = DateTime.UtcNow,
                     DateModified = DateTime.UtcNow,
-                    ExerciseId = db.Exercises.SingleOrDefault(e => e.Name == this.Command.View.ExerciseName && e.UserId == user.Id).Id,
+                    ExerciseId = exercise.Id,
                     Weight = this.Command.View.Weight,
                     Date = this.Command.View.Date,
                     IncludeInGoals = this.Command.View.IncludeInGoals,

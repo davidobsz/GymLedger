@@ -131,6 +131,19 @@ namespace GymLedger.Domains.Account
         /// <summary>Longest password accepted anywhere. PBKDF2 on huge inputs is slow, so this stops it being used to tie up the server.</summary>
         public const int MaxPasswordLength = 128;
 
+        /// <summary>
+        /// The register rules (8+ characters, a number, a special character) for a changed password.
+        /// Changing your password used to accept anything, even "a".
+        /// </summary>
+        public static void ValidateNewPassword(string password, string currentPassword)
+        {
+            if (string.IsNullOrEmpty(password) || password.Length < 8) throw new Exception("Password must have at least 8 characters");
+            if (password.Length > MaxPasswordLength) throw new Exception("Password can't be longer than " + MaxPasswordLength + " characters");
+            if (!System.Text.RegularExpressions.Regex.IsMatch(password, @"\d")) throw new Exception("Password must contain at least 1 number");
+            if (!System.Text.RegularExpressions.Regex.IsMatch(password, @"[\W_]")) throw new Exception("Password must contain at least 1 special character");
+            if (password == currentPassword) throw new Exception("Your new password has to be different from your current one");
+        }
+
         /// <summary>Limits account creation per IP address: 5 an hour.</summary>
         public static void CheckRegistrationRate()
         {

@@ -41,6 +41,8 @@ namespace GymLedger.Domains.Api.Commands
             {
                 throw new Exception("New Password and Confirm New Password do not match");
             }
+
+            GymLedger.Domains.Account.LoginGuard.ValidateNewPassword(View.NewPassword, View.CurrentPassword);
         }
     }
 }

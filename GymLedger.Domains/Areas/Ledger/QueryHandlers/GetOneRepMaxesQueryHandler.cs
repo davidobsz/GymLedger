@@ -85,7 +85,8 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                 foreach (var maxes in oneRepMaxes)
                 {
                     maxes.DateAddedAsString = $"{maxes.DateAdded.Value.Day}/{maxes.DateAdded.Value.Month}/{maxes.DateAdded.Value.Year}";
-                    maxes.DateAsString = $"{maxes.Date.Value.Day}/{maxes.Date.Value.Month}/{maxes.Date.Value.Year}";
+                    var shownDate = maxes.Date ?? maxes.DateAdded; // a max without a date used to crash the whole list
+                    maxes.DateAsString = shownDate.HasValue ? $"{shownDate.Value.Day}/{shownDate.Value.Month}/{shownDate.Value.Year}" : "";
                 }
 
                 view.OneRepMaxes = oneRepMaxes;

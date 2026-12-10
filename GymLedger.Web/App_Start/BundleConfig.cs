@@ -48,4 +48,47 @@ namespace GymLedger.Web
                 ));
         }
     }
+
+    /// <summary>
+    /// Renders bundles like Scripts.Render / Styles.Render, but in debug mode (where bundling is off and
+    /// each file is linked on its own, without the ?v= hash a release bundle gets) it adds
+    /// ?v=&lt;last write time&gt; to every file. Browsers then fetch a changed site.js or Site.css
+    /// straight away, instead of running a stale cached copy that breaks new features.
+    /// </summary>
+    public static class Assets
+    {
+        private const string ScriptTag = "<script src=\"{0}\"></script>";
+        private const string StyleTag = "<link href=\"{0}\" rel=\"stylesheet\"/>";
+
+        public static IHtmlString Scripts(string bundlePath)
+        {
+            return Render(bundlePath, ScriptTag, () => System.Web.Optimization.Scripts.Render(bundlePath));
+        }
+
+        public static IHtmlString Styles(string bundlePath)
+        {
+            return Render(bundlePath, StyleTag, () => System.Web.Optimization.Styles.Render(bundlePath));
+        }
+
+        private static IHtmlString Render(string bundlePath, string tagFormat, System.Func<IHtmlString> optimized)
+        {
+            if (BundleTable.EnableOptimizations)
+            {
+                return optimized(); // release: one bundled file with a content hash already
+            }
+
+            var html = new System.Text.StringBuilder();
+            foreach (var virtualPath in BundleResolver.Current.GetBundleContents(bundlePath) ?? new string[0])
+            {
+                string url = VirtualPathUtility.ToAbsolute(virtualPath);
+                string physical = System.Web.Hosting.HostingEnvironment.MapPath(virtualPath);
+                if (physical != null && System.IO.File.Exists(physical))
+                {
+                    url += "?v=" + System.IO.File.GetLastWriteTimeUtc(physical).Ticks.ToString("x");
+                }
+                html.AppendFormat(tagFormat, HttpUtility.HtmlAttributeEncode(url)).AppendLine();
+            }
+            return new HtmlString(html.ToString());
+        }
+    }
 }

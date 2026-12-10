@@ -87,7 +87,8 @@ namespace GymLedger.Domains.Api.QueryHandler
                     session.Sets = sets2;
                     session.NumOfSets = sets2.Count;
                     session.DateAddedAsString = $"{session.DateAdded.Value.Day}/{session.DateAdded.Value.Month}/{session.DateAdded.Value.Year}";
-                    session.DateAsString = $"{session.Date.Value.Day}/{session.Date.Value.Month}/{session.Date.Value.Year}";
+                    var shownDate = session.Date ?? session.DateAdded; // sessions without a date used to crash the list
+                    session.DateAsString = shownDate.HasValue ? $"{shownDate.Value.Day}/{shownDate.Value.Month}/{shownDate.Value.Year}" : "";
                 }
                 getSessionView.Sessions = sessions;
 

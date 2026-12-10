@@ -60,7 +60,10 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
 
                 session.Date = this.Command.View.Date;
                 session.DateModified = DateTime.UtcNow;
-                session.ExerciseId = db.Exercises.FirstOrDefault(e => e.Name == this.Command.View.Exercise && e.UserId == user.Id)?.Id ?? session.ExerciseId;
+                // An exercise name that isn't in your list used to be ignored silently (the old exercise stayed)
+                var exercise = db.Exercises.FirstOrDefault(e => e.Name == this.Command.View.Exercise && e.UserId == user.Id);
+                if (exercise == null) throw new Exception("Pick an exercise from your list");
+                session.ExerciseId = exercise.Id;
 
                 var postedSets = (this.Command.View.Sets ?? new List<SetView>()).Where(s => s != null).ToList();
 
@@ -113,7 +116,9 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                             Weight = total,
                             BodyweightKg = bodyweight,
                             UniqueId = Guid.NewGuid().ToString("N"), // new set: UniqueId is required and must be unique
-                            SessionId = session.Id
+                            SessionId = session.Id,
+                            DateAdded = DateTime.UtcNow,
+                            DateModified = DateTime.UtcNow
                         };
                         session.Sets.Add(newSet);
                     }

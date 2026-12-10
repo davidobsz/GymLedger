@@ -75,7 +75,7 @@ namespace GymLedger.Domains.Areas.Profile.CommandHandlers
                             throw new Exception("You have been locked out of your account for multiple failed login attempts");
                         }
 
-                        throw new Exception("Username or password is incorrect");
+                        throw new Exception("Your current password is incorrect");
                     }
 
                     if (previousPasswords.Any())
@@ -142,9 +142,11 @@ namespace GymLedger.Domains.Areas.Profile.CommandHandlers
                 var response = new DataCommandResponse();
 
                 response.Success = true;
-                response.Message = "Password Changed Successfully";
-
-                Helpers.CookieAuth.AuthCookieHelper.Logout();
+                // The new hash changes the security stamp, which signs out every other browser and app.
+                // Re-issue this browser's cookie with the new stamp so you stay signed in here
+                // (it used to log you out straight after a successful change).
+                response.Message = "Password changed. You've been signed out on your other devices.";
+                Helpers.CookieAuth.AuthCookieHelper.CreateAuthCookie(user.Username, PasswordHelper.GetSecurityStamp(user.Password, user.SecurityVersion), true);
                 return response;
             }
         }
