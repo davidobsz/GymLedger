@@ -68,6 +68,43 @@ namespace GymLedger.Api.Controllers
             }
         }
 
+        /// <summary>
+        /// Downloads the signed-in user's data as a CSV file. kind is sessions, onerepmaxes or cardio.
+        /// </summary>
+        [HttpGet]
+        [Route("export/{kind}")]
+        public IHttpActionResult Export(string kind)
+        {
+            var token = Request.Headers.Authorization?.Parameter;
+            if (token == null)
+            {
+                return Unauthorized(); // Token missing
+            }
+
+            try
+            {
+                var user = GymLedger.Helpers.JwtAuth.JwtTokenHelper.GetUserFromToken(token);
+                var file = GymLedger.Domains.Account.AccountExport.Build(user?.Username, kind);
+
+                var result = new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new ByteArrayContent(file.Content)
+                };
+                result.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(file.ContentType) { CharSet = "utf-8" };
+                result.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment") { FileName = file.FileName };
+                result.Headers.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoStore = true, NoCache = true };
+                return ResponseMessage(result);
+            }
+            catch (ArgumentException)
+            {
+                return NotFound();
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ErrorMessages.ForUser(ex)); // Invalid token or error handling
+            }
+        }
+
         [HttpDelete]
         [Route("deleteaccount")]
         public IHttpActionResult DeleteAccount(DeleteUserApiView view)

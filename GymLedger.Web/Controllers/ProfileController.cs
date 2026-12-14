@@ -76,6 +76,35 @@ namespace GymLedger.Web.Controllers
             }
         }
 
+        /// <summary>
+        /// Downloads the signed-in user's data as CSV. id is sessions, onerepmaxes or cardio,
+        /// e.g. /Profile/Export/cardio.
+        /// </summary>
+        [HttpGet]
+        public ActionResult Export(string id)
+        {
+            var me = Helpers.CookieAuth.AuthCookieHelper.getUserIdentity();
+            if (me == null) return new HttpUnauthorizedResult();
+
+            try
+            {
+                var file = Domains.Account.AccountExport.Build(me.Username, id);
+
+                // Personal data: don't let a shared browser or proxy keep a copy
+                Response.Cache.SetCacheability(HttpCacheability.NoCache);
+                Response.Cache.SetNoStore();
+                return File(file.Content, file.ContentType, file.FileName);
+            }
+            catch (ArgumentException)
+            {
+                return HttpNotFound();
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return new HttpUnauthorizedResult();
+            }
+        }
+
         [HttpGet]
         public PartialViewResult DeleteAccount()
         {
