@@ -205,6 +205,15 @@ window.GL = (function ($) {
 
     $(showPendingFlash);
 
+    // "Go back" links (data-gl-history-back). The page's CSP blocks javascript: URLs, so this replaces
+    // href="javascript:history.back()". Without history the link's own href (the dashboard) is used.
+    $(document).on('click', '[data-gl-history-back]', function (e) {
+        if (window.history.length > 1) {
+            e.preventDefault();
+            window.history.back();
+        }
+    });
+
     return {
         toast: toast,
         flash: flash,
