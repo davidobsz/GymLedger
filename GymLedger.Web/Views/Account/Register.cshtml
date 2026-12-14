@@ -1,32 +1,45 @@
 ﻿@model GymLedger.Views.Account.Registration.RegisterAccountView
 
 @{
-    ViewBag.Title = "Register";
+    ViewBag.Title = "Create an account";
+    ViewBag.ShowTitle = false;
 }
 
-<h2>Register</h2>
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <div class="card-body">
+            <div class="text-center mb-4">
+                <span class="gl-brand-mark mb-3"><i class="fa-solid fa-dumbbell"></i></span>
+                <h1 class="h4 fw-bold mb-1">Create your account</h1>
+                <p class="text-muted mb-0">Start tracking every set and see your progress.</p>
+            </div>
 
-@using (Html.BeginForm("Register", "Account", FormMethod.Post, new { @class = "form-horizontal", role = "form", id = "registerForm" }))
-{
-    <div class="form-group">
-        @Html.LabelFor(model => model.Username, new { @class = "control-label col-md-2" })
-        <div class="col-md-10">
-            @Html.TextBoxFor(model => model.Username, new { @class = "form-control", placeholder = "Enter your username" })
-            @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger" })
+            @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { novalidate = "novalidate", id = "registerForm", data_login_url = Url.Action("Login", "Account") }))
+            {
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.Username, new { @class = "form-label" })
+                    @Html.TextBoxFor(model => model.Username, new { @class = "form-control", placeholder = "Choose a username", required = "required", autocomplete = "username", autofocus = "autofocus" })
+                </div>
+
+                <div class="mb-4">
+                    @Html.LabelFor(model => model.Password, new { @class = "form-label" })
+                    <div class="input-group">
+                        @Html.PasswordFor(model => model.Password, new { @class = "form-control", placeholder = "Create a password", required = "required", autocomplete = "new-password" })
+                        <button type="button" class="btn btn-light toggle-password" data-target="#Password" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                    <ul class="password-rules" id="passwordRules">
+                        <li data-rule="length"><i class="fa-regular fa-circle"></i> At least 8 characters</li>
+                        <li data-rule="number"><i class="fa-regular fa-circle"></i> At least one number</li>
+                        <li data-rule="special"><i class="fa-regular fa-circle"></i> At least one special character</li>
+                    </ul>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2">Create account</button>
+            }
+
+            <p class="text-center text-muted small mt-4 mb-0">
+                Already have an account? <a href="@Url.Action("Login", "Account")" class="fw-semibold">Log in</a>
+            </p>
         </div>
     </div>
-
-    <div class="form-group">
-        @Html.LabelFor(model => model.Password, new { @class = "control-label col-md-2" })
-        <div class="col-md-10">
-            @Html.PasswordFor(model => model.Password, new { @class = "form-control", placeholder = "Enter your password" })
-            @Html.ValidationMessageFor(model => model.Password, "", new { @class = "text-danger" })
-        </div>
-    </div>
-
-    <div class="form-group">
-        <div class="col-md-offset-2 col-md-10">
-            <button type="submit" class="btn btn-primary">Register</button>
-        </div>
-    </div>
-}
+</div>

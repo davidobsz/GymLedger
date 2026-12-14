@@ -12,8 +12,12 @@
 
     <div class="form-group">
         @Html.LabelFor(m => m.Exercises)
-        @Html.DropDownListFor(m => m.ExerciseName, new SelectList(Model.Exercises, "Name", "Name"), "Select Exercise", new { @class = "form-control"})
+        @Html.DropDownListFor(m => m.ExerciseName, new SelectList(Model.Exercises, "Name", "Name"), "Select Exercise", new { @class = "form-control" })
         @Html.ValidationMessageFor(m => m.Exercises)
+    </div>
+    <div class="form-group">
+        @Html.LabelFor(m => m.Date) <!-- Label for Date -->
+        <input type="date" class="form-control" name="DateAdded" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
     </div>
 
     <button type="button" class="btn btn-primary" id="add-set">Add Set</button>
@@ -45,32 +49,3 @@
     </div>
 </div>
 
-@section Scripts {
-    <script>
-        $(document).ready(function () {
-            var setIndex = 0;
-
-            // Handle add set button click
-            $('#add-set').click(function () {
-                var setTemplate = $('#set-template').html();
-                var newSet = setTemplate.replace(/Sets\[0\]/g, 'Sets[' + setIndex + ']');
-                $('#sets-container').append(newSet);
-                setIndex++;
-            });
-
-            // Handle remove set button click
-            $(document).on('click', '.remove-set', function () {
-                $(this).closest('.set-entry').remove();
-            });
-
-            $('form').submit(function () {
-                var exerciseValue = $('#addSessionForm').val();
-                // Make sure the dropdown's value is sent
-                $('<input />').attr('type', 'hidden')
-                    .attr('name', 'ExerciseName')
-                    .attr('value', exerciseValue)
-                    .appendTo('form');
-            });
-        });
-    </script>
-}

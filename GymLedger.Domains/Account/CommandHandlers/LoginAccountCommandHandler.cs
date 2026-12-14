@@ -3,6 +3,7 @@ using GymLedger.Data;
 using GymLedger.Domains.Account.Commands;
 using GymLedger.Domains.BaseCommands;
 using GymLedger.Helpers.CookieAuth;
+using GymLedger.Helpers.PasswordHelper;
 using GymLedger.Models.Models;
 using System;
 using System.Collections.Generic;
@@ -28,11 +29,11 @@ namespace GymLedger.Domains.Account.CommandHandlers
             Command.ValidateMe();
             using (DataContext db = new DataContext())
             {
-                bool creds = db.Users.Where(u => u.Username == this.Command.View.Username && u.Password == this.Command.View.Password).Any();
-                if (!creds)
-                {
-                    throw new Exception("Username or password is incorrect");
-                }
+                // Lockout, per-IP limits and the password check (shared with the API)
+                var user = LoginGuard.Verify(db, this.Command.View.Username, this.Command.View.Password);
+
+                // The handler looks the user up by this exact value
+                this.Command.View.Username = user.Username;
             }
 
             return this.decorated.Execute();
@@ -55,7 +56,26 @@ namespace GymLedger.Domains.Account.CommandHandlers
             using (DataContext db = new DataContext())
             {
                 // log user in
-                AuthCookieHelper.CreateAuthCookie(this.Command.View.Username, this.Command.View.Password, true);
+                var user = db.Users.SingleOrDefault(u => u.Username == this.Command.View.Username);
+                AuthCookieHelper.CreateAuthCookie(user.Username, PasswordHelper.GetSecurityStamp(user.Password, user.SecurityVersion), true);
+                var login = new PreviousLogin
+                {
+                    UniqueId = Guid.NewGuid().ToString("N"),
+                    LoginDate = DateTime.UtcNow,
+                    DateAdded = DateTime.UtcNow,
+                    DateModified = DateTime.UtcNow,
+                    UserId = user.Id,
+                    User = user
+                };
+
+                if (user.PreviousLogins == null)
+                {
+                    user.PreviousLogins = new List<PreviousLogin>();
+                }
+                user.PreviousLogins.Add(login);
+
+
+                db.SaveChanges();
 
                 var response = new DataCommandResponse();
 

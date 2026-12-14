@@ -1,0 +1,154 @@
+﻿@{
+    ViewBag.Title = "Track with GPS";
+    ViewBag.Subtitle = "Record a run, walk or ride live with your phone's location. Keep this page open while you go.";
+}
+
+@section breadcrumb {
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Cardio", "Ledger")">Cardio</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Track with GPS</li>
+        </ol>
+    </nav>
+}
+
+<div id="trackPage"
+     data-save-url="@Url.Action("AddCardio", "Ledger")"
+     data-cardio-url="@Url.Action("Cardio", "Ledger")">
+
+    <div class="alert alert-warning d-none d-flex gap-3 align-items-start" id="trackNotice" role="alert">
+        <i class="fa-solid fa-triangle-exclamation mt-1"></i>
+        <div id="trackNoticeText"></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-7 col-xl-8 order-2 order-lg-1">
+            <div class="card overflow-hidden">
+                <div class="cardio-map cardio-map-track" id="trackMap" role="img" aria-label="Map of your route so far">
+                    <div class="cardio-map-placeholder" id="trackMapPlaceholder">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                        <span>Your route appears here once you start.</span>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                    <span id="trackGps" class="track-gps" data-state="off"><span class="track-gps-dot"></span><span id="trackGpsText">GPS off</span></span>
+                    <button type="button" class="btn btn-sm btn-light d-none" id="trackRecenter"><i class="fa-solid fa-location-crosshairs me-1"></i>Follow me</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-5 col-xl-4 order-1 order-lg-2">
+            <div class="card track-panel">
+                <div class="card-body">
+                    <div class="mb-3" id="trackTypeWrap">
+                        <label class="form-label" id="trackTypeLabel">What are you doing?</label>
+                        <div class="cardio-type-picker cardio-type-picker-sm" role="radiogroup" aria-labelledby="trackTypeLabel">
+                            @foreach (var t in new[] { new { V = "Run", T = "Run", I = "fa-person-running" }, new { V = "Walk", T = "Walk", I = "fa-person-walking" }, new { V = "Cycle", T = "Ride", I = "fa-person-biking" }, new { V = "Hike", T = "Hike", I = "fa-person-hiking" }, new { V = "Other", T = "Other", I = "fa-heart-pulse" } })
+                            {
+                                <input type="radio" class="btn-check" name="trackType" id="trackType@(t.V)" value="@t.V" autocomplete="off" @(t.V == "Run" ? "checked" : "") />
+                                <label class="btn" for="trackType@(t.V)"><i class="fa-solid @t.I"></i><span>@t.T</span></label>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="track-clock" id="trackTime" aria-live="off">0:00</div>
+                    <div class="track-clock-label" id="trackState">Ready</div>
+
+                    <div class="track-stats">
+                        <div><div class="track-stat-value" id="trackDistance">0.00</div><div class="track-stat-label">km</div></div>
+                        <div><div class="track-stat-value" id="trackPace">&ndash;</div><div class="track-stat-label" id="trackPaceLabel">current pace</div></div>
+                        <div><div class="track-stat-value" id="trackAvg">&ndash;</div><div class="track-stat-label" id="trackAvgLabel">average pace</div></div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-3">
+                        <button type="button" class="btn btn-primary btn-lg" id="trackStart"><i class="fa-solid fa-play me-2"></i>Start</button>
+                        <div class="d-flex gap-2 d-none" id="trackRunning">
+                            <button type="button" class="btn btn-light btn-lg flex-fill" id="trackPause"><i class="fa-solid fa-pause me-2"></i>Pause</button>
+                            <button type="button" class="btn btn-success btn-lg flex-fill d-none" id="trackResume"><i class="fa-solid fa-play me-2"></i>Resume</button>
+                            <button type="button" class="btn btn-danger btn-lg flex-fill" id="trackFinish"><i class="fa-solid fa-flag-checkered me-2"></i>Finish</button>
+                        </div>
+                    </div>
+
+                    <ul class="track-tips small text-muted mt-3 mb-0">
+                        <li><i class="fa-solid fa-mobile-screen"></i>Keep this page open and on screen. Phones stop giving web pages your location when the screen locks or you switch apps, so the screen is kept awake where your browser allows it.</li>
+                        <li><i class="fa-solid fa-floppy-disk"></i>Your track is kept on this device as you go, so a refresh or a dropped connection won't lose it. It's only sent when you save.</li>
+                        <li><i class="fa-solid fa-lock"></i>Your route is private. Friends can see the distance and time if you share cardio, never the map.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Save the finished activity *@
+<div class="modal fade" id="trackSaveModal" tabindex="-1" aria-labelledby="trackSaveModalLabel" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-header-icon"><i class="fa-solid fa-flag-checkered"></i></span>
+                <div class="me-auto">
+                    <h5 class="modal-title" id="trackSaveModalLabel">Nice work!</h5>
+                    <div class="modal-subtitle" id="trackSaveSummary"></div>
+                </div>
+            </div>
+            <div class="modal-body">
+                @using (Html.BeginForm("AddCardio", "Ledger", FormMethod.Post, new { role = "form", id = "trackSaveForm", novalidate = "novalidate" }))
+                {
+                    <input type="hidden" name="Type" id="trackSaveType" />
+                    <input type="hidden" name="StartTimeUtc" id="trackSaveStart" />
+                    <input type="hidden" name="DurationSeconds" id="trackSaveDuration" />
+                    <input type="hidden" name="DistanceKm" id="trackSaveDistance" />
+                    <input type="hidden" name="ElevationGainM" id="trackSaveElevation" />
+                    <input type="hidden" name="RouteJson" id="trackSaveRoute" />
+                    <input type="hidden" name="IsGpsTracked" value="true" />
+
+                    <div class="mb-3">
+                        <label for="trackSaveName" class="form-label">Name <span class="text-muted fw-normal">(optional)</span></label>
+                        <input type="text" id="trackSaveName" name="Name" class="form-control" maxlength="60" />
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label for="trackSaveAvgHr" class="form-label">Avg heart rate</label>
+                            <div class="input-group">
+                                <input type="number" id="trackSaveAvgHr" name="AvgHeartRate" class="form-control" min="30" max="240" step="1" inputmode="numeric" />
+                                <span class="input-group-text">bpm</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <label for="trackSaveMaxHr" class="form-label">Max heart rate</label>
+                            <div class="input-group">
+                                <input type="number" id="trackSaveMaxHr" name="MaxHeartRate" class="form-control" min="40" max="240" step="1" inputmode="numeric" />
+                                <span class="input-group-text">bpm</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-text">From a watch or chest strap, if you wore one.</div>
+                    <div class="mt-3" id="trackSaveStepsField">
+                        <label for="trackSaveSteps" class="form-label">Steps <span class="text-muted fw-normal">(optional)</span></label>
+                        <div class="input-group">
+                            <input type="number" id="trackSaveSteps" name="Steps" class="form-control" min="1" max="200000" step="1" inputmode="numeric" placeholder="From your phone's step count" />
+                            <span class="input-group-text">steps</span>
+                        </div>
+                        <div class="form-text">Leave empty to estimate it from the distance and your height.</div>
+                    </div>
+                    <div class="mt-3">
+                        <label for="trackSaveNotes" class="form-label">Notes</label>
+                        <textarea id="trackSaveNotes" name="Notes" class="form-control" rows="2" maxlength="1000"></textarea>
+                    </div>
+                }
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-outline-danger" id="trackDiscard"><i class="fa-solid fa-trash-can me-1"></i> Discard</button>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-light" id="trackKeepGoing">Keep going</button>
+                    <button type="submit" form="trackSaveForm" class="btn btn-primary px-4">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+}

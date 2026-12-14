@@ -1,33 +1,40 @@
 ﻿@model GymLedger.Views.Account.Login.LoginAccountView
 
 @{
-    ViewBag.Title = "Login";
+    ViewBag.Title = "Log in";
+    ViewBag.ShowTitle = false;
 }
 
-<h2>Login</h2>
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <div class="card-body">
+            <div class="text-center mb-4">
+                <span class="gl-brand-mark mb-3"><i class="fa-solid fa-dumbbell"></i></span>
+                <h1 class="h4 fw-bold mb-1">Welcome back</h1>
+                <p class="text-muted mb-0">Log in to your GymLedger account.</p>
+            </div>
 
-@using (Html.BeginForm("Login", "Account", FormMethod.Post, new { @class = "form-horizontal", role = "form", id = "loginForm" }))
-{
-    <div class="form-group">
-        @Html.LabelFor(model => model.Username, new { @class = "control-label col-md-2" })
-        <div class="col-md-10">
-            @Html.TextBoxFor(model => model.Username, new { @class = "form-control", placeholder = "Enter your username" })
-            @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger" })
+            @using (Html.BeginForm("Login", "Account", FormMethod.Post, new { novalidate = "novalidate", id = "loginForm" }))
+            {
+                <div class="mb-3">
+                    @Html.LabelFor(model => model.Username, new { @class = "form-label" })
+                    @Html.TextBoxFor(model => model.Username, new { @class = "form-control", placeholder = "Your username", required = "required", autocomplete = "username", autofocus = "autofocus" })
+                </div>
+
+                <div class="mb-4">
+                    @Html.LabelFor(model => model.Password, new { @class = "form-label" })
+                    <div class="input-group">
+                        @Html.PasswordFor(model => model.Password, new { @class = "form-control", placeholder = "Your password", required = "required", autocomplete = "current-password" })
+                        <button type="button" class="btn btn-light toggle-password" data-target="#Password" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2">Log in</button>
+            }
+
+            <p class="text-center text-muted small mt-4 mb-0">
+                New to GymLedger? <a href="@Url.Action("Register", "Account")" class="fw-semibold">Create an account</a>
+            </p>
         </div>
     </div>
-
-    <div class="form-group">
-        @Html.LabelFor(model => model.Password, new { @class = "control-label col-md-2" })
-        <div class="col-md-10">
-            @Html.PasswordFor(model => model.Password, new { @class = "form-control", placeholder = "Enter your password" })
-            @Html.ValidationMessageFor(model => model.Password, "", new { @class = "text-danger" })
-        </div>
-    </div>
-
-    <div class="form-group">
-        <div class="col-md-offset-2 col-md-10">
-            <button type="submit" class="btn btn-primary">Login</button>
-        </div>
-        <p>Dont have an account? <a href="@Url.Action("Register", "Account")">Click me!</a></p>
-    </div>
-}
+</div>

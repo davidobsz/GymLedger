@@ -59,14 +59,16 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 var user = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
 
                 var view = this.Command.View;
-                var exerciseId = db.Exercises.Where(e => e.Name == this.Command.View.ExerciseName).FirstOrDefault().Id;
+                var exerciseEntity = db.Exercises.FirstOrDefault(e => e.Name == this.Command.View.ExerciseName && e.UserId == user.Id);
+                if (exerciseEntity == null) throw new Exception("Pick an exercise from your list");
+                var exerciseId = exerciseEntity.Id;
 
                 Session exercise = new Session
                 {
                     UniqueId = Guid.NewGuid().ToString("N"),
                     UserId = user.Id,
                     User = user,
-                    Date = DateTime.UtcNow,
+                    Date = this.Command.View.Date,
                     DateAdded = DateTime.UtcNow,
                     DateModified = DateTime.UtcNow,
                     ExerciseId = exerciseId
@@ -74,14 +76,26 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
 
                 List<Set> sets = new List<Set>();
 
-                foreach( var set in this.Command.View.Sets)
+                // Bodyweight exercise: each set's load is your bodyweight (saved on the set) plus any extra weight
+                int? bodyweight = null;
+                if (view.UseBodyweight)
                 {
+                    bodyweight = BodyStats.BodyweightForSets(db, user.Id);
+                    if (!bodyweight.HasValue) throw new Exception(BodyStats.NoBodyweightMessage);
+                }
+
+                foreach( var set in this.Command.View.Sets ?? new List<GymLedger.Views.Areas.Ledger.SetViewModel>())
+                {
+                    if (set == null) continue;
+                    int extra = view.UseBodyweight && !view.AddExtraWeight ? 0 : set.Weight;
+
                     Set setModel = new Set
                     {
                         UniqueId = Guid.NewGuid().ToString("N"),
                         Reps = set.Reps,
                         SetNumber = set.SetNumber,
-                        Weight = set.Weight,
+                        Weight = (bodyweight ?? 0) + extra,
+                        BodyweightKg = bodyweight,
                         SessionId = exercise.Id,
                         DateAdded = DateTime.UtcNow,
                         DateModified= DateTime.UtcNow,
@@ -90,8 +104,10 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                     sets.Add(setModel);
                 }
 
+                if (sets.Count == 0) throw new Exception("A session needs at least one set");
+
                 exercise.Sets = sets;
-                
+
 
                 db.Sessions.Add(exercise);
                 db.SaveChanges();
@@ -99,7 +115,7 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 var response = new DataCommandResponse();
 
                 response.Success = true;
-                response.Message = "Exercise added successfully";
+                response.Message = "Session added successfully";
 
                 return response;
             }

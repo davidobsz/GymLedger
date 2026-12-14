@@ -14,16 +14,19 @@ namespace GymLedger.Helpers.CookieAuth
 {
     public static class AuthCookieHelper
     {
-        public static void CreateAuthCookie(string username, string password, bool isPersistent)
+        /// <param name="securityStamp">
+        /// Value from PasswordHelper.GetSecurityStamp(storedHash). It is checked on every request,
+        /// so changing the password signs out existing sessions.
+        /// </param>
+        public static void CreateAuthCookie(string username, string securityStamp, bool isPersistent)
         {
-            // You can combine username and a hashed password as a ticket for extra security
             var authTicket = new FormsAuthenticationTicket(
                 1, // Version
                 username, // Username
                 DateTime.Now, // Issue date
                 DateTime.Now.AddHours(2), // Expiration date
                 isPersistent,
-                password // User-specific data
+                securityStamp // User-specific data
             );
 
             // Encrypt the ticket
@@ -65,36 +68,41 @@ namespace GymLedger.Helpers.CookieAuth
             }
         }
         private static readonly object _lock = new object();
-        public static bool ValidateUser(string username, string password)
+        public static bool ValidateUser(string username, string securityStamp)
         {
-            // if needed to prevent concurrent users
-            /*lock (_lock)
-            {
-                using (var db = new DataContext())
-                {
-                    return db.Users.Any(u => u.Username == username && u.Password == password);
-                }
-            }*/
             using (var db = new DataContext())
             {
-                return db.Users.Any(u => u.Username == username && u.Password == password);
+                var stored = db.Users
+                    .Where(u => u.Username == username)
+                    .Select(u => new { u.Password, u.SecurityVersion })
+                    .FirstOrDefault();
+
+                if (stored == null || stored.Password == null)
+                {
+                    return false;
+                }
+
+                // Changes when the password changes or the user signs out of all devices
+                var current = PasswordHelper.PasswordHelper.GetSecurityStamp(stored.Password, stored.SecurityVersion);
+                return PasswordHelper.PasswordHelper.FixedTimeEquals(current, securityStamp);
             }
-        } 
+        }
 
         public static User getUserIdentity()
         {
-            // get cookie from context of current user
             var authCookie = HttpContext.Current.Request.Cookies[FormsAuthentication.FormsCookieName];
-
-            // Decrypt the auth cookie
-            var userInfo = AuthCookieHelper.DecryptAuthCookie(authCookie.Value);
-
-            User user = new User
+            if (authCookie == null)
             {
-                Username = userInfo.Username
-            };
+                return null;  // No cookie = no logged-in user
+            }
 
-            return user;
+            var userInfo = DecryptAuthCookie(authCookie.Value);
+            if (userInfo == null)
+            {
+                return null;  // Decryption failed
+            }
+
+            return new User { Username = userInfo.Username };
         }
 
         public static void Logout()

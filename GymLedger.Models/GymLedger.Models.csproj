@@ -44,6 +44,16 @@
   <ItemGroup>
     <Compile Include="Models\BaseModel.cs" />
     <Compile Include="Models\Exercise.cs" />
+    <Compile Include="Models\OneRepMax.cs" />
+    <Compile Include="Models\Goal.cs" />
+    <Compile Include="Models\Fast.cs" />
+    <Compile Include="Models\CardioActivity.cs" />
+    <Compile Include="Models\Friendship.cs" />
+    <Compile Include="Models\RefreshToken.cs" />
+    <Compile Include="Models\Social.cs" />
+    <Compile Include="Models\UserStats.cs" />
+    <Compile Include="Models\PreviousLogin.cs" />
+    <Compile Include="Models\PreviousPassword.cs" />
     <Compile Include="Models\Session.cs" />
     <Compile Include="Models\Set.cs" />
     <Compile Include="Models\User.cs" />

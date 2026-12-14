@@ -1,96 +1,170 @@
-﻿<!DOCTYPE html>
-<html>
+﻿@{
+    var isSignedIn = Request.IsAuthenticated && User != null && User.Identity != null && !string.IsNullOrEmpty(User.Identity.Name);
+    var userName = isSignedIn ? User.Identity.Name : null;
+    var controller = (ViewContext.RouteData.Values["controller"] ?? "").ToString();
+    var action = (ViewContext.RouteData.Values["action"] ?? "").ToString();
+
+    Func<string, string, string> navActive = (c, a) =>
+        string.Equals(controller, c, StringComparison.OrdinalIgnoreCase)
+        && (a == null || a.Split('|').Any(x => string.Equals(action, x, StringComparison.OrdinalIgnoreCase)))
+            ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title - GymLedger</title>
-    @Styles.Render("~/Content/css")
-    @Styles.Render("~/Content/growl")
-    @Scripts.Render("~/bundles/modernizr")
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#2563eb">
+    <title>@ViewBag.Title · GymLedger</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @Assets.Styles("~/Content/css")
+    @Assets.Scripts("~/bundles/modernizr")
+    <script src="https://kit.fontawesome.com/045efef042.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
+    <div class="d-flex flex-column min-vh-100">
 
-    <nav class="navbar navbar-expand-lg navbar-light bg-body-tertiary">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="#">@ViewBag.Title</a>
-            <button data-mdb-collapse-init
-                    class="navbar-toggler"
-                    type="button"
-                    data-mdb-target="#navbarText"
-                    aria-controls="navbarText"
-                    aria-expanded="false"
-                    aria-label="Toggle navigation">
-                <i class="fas fa-bars"></i>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarText">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="@Url.Action("Index", "Home")">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="@Url.Action("Home", "Ledger")">Ledger</a>
-                    </li>
-
-                    @{
-                        var authCookie = HttpContext.Current.Request.Cookies[FormsAuthentication.FormsCookieName];
-
-                        if (authCookie != null)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" href="@Url.Action("Logout", "Account")">Logout</a>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" href="@Url.Action("Login", "Account")">Login / Register</a>
-                            </li>
-                        }
-                    }
-
-                </ul>
-                <span class="navbar-text">
-                    Navbar text with an inline element
-                </span>
-            </div>
-        </div>
-    </nav>
-    <div>
-        <div class="text-center m-2">
-            <p class="h2">@ViewBag.Title</p>
-        </div>
-        <hr />
-    </div>
-
-    @*<nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+        <!-- Top navigation -->
+        <nav class="navbar navbar-expand-xl gl-navbar sticky-top">
             <div class="container">
-                @Html.ActionLink("Application name", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
-                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li>@Html.ActionLink("Home", "Index", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                        <li>@Html.ActionLink("About", "About", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                        <li>@Html.ActionLink("Contact", "Contact", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    </ul>
-                </div>
+                <a class="navbar-brand" href="@Url.Action("Index", "Home")">
+                    <span class="gl-brand-mark"><i class="fa-solid fa-dumbbell"></i></span>
+                    GymLedger
+                </a>
+
+                @if (isSignedIn)
+                {
+                    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                        <span class="nav-toggler-dot d-none" id="navTogglerDot" aria-hidden="true"></span>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="mainNav">
+                        <ul class="navbar-nav mx-xl-auto gap-xl-1">
+                            <li class="nav-item">
+                                <a class="nav-link @navActive("Home", null)" href="@Url.Action("Index", "Home")"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @navActive("Ledger", "Exercises|ExerciseDetails")" href="@Url.Action("Exercises", "Ledger")"><i class="fa-solid fa-list-check"></i> Exercises</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @navActive("Ledger", "Sessions")" href="@Url.Action("Sessions", "Ledger")"><i class="fa-solid fa-dumbbell"></i> Sessions</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @navActive("Ledger", "Cardio|CardioTrack")" href="@Url.Action("Cardio", "Ledger")"><i class="fa-solid fa-person-running"></i> Cardio</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @navActive("Ledger", "OneRepMax")" href="@Url.Action("OneRepMax", "Ledger")"><i class="fa-solid fa-trophy"></i> One rep maxes</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @navActive("Ledger", "Goals")" href="@Url.Action("Goals", "Ledger")"><i class="fa-solid fa-bullseye"></i> Goals</a>
+                            </li>
+                            @* My Stats and Fasting share one "Body" menu, so the bar doesn't grow another link *@
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @navActive("Ledger", "MyStats|Fasting")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-heart-pulse"></i> Body</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item @navActive("Ledger", "MyStats")" href="@Url.Action("MyStats", "Ledger")"><i class="fa-solid fa-weight-scale"></i> My stats</a></li>
+                                    <li><a class="dropdown-item @navActive("Ledger", "Fasting")" href="@Url.Action("Fasting", "Ledger")"><i class="fa-solid fa-hourglass-half"></i> Fasting</a></li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @navActive("Ledger", "Friends")" href="@Url.Action("Friends", "Ledger")" id="navFriends" data-count-url="@Url.Action("GetFriendRequestCount", "Ledger")"><i class="fa-solid fa-user-group"></i> Friends <span class="badge rounded-pill nav-badge d-none" id="navFriendsBadge"></span></a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @navActive("Ledger", "Home|Index")" href="@Url.Action("Home", "Ledger")"><i class="fa-solid fa-chart-line"></i> Progress</a>
+                            </li>
+                        </ul>
+
+                        <ul class="navbar-nav">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @navActive("Profile", null)" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="gl-avatar">@userName.Substring(0, 1)</span>
+                                    <span>@userName</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="@Url.Action("Index", "Profile")"><i class="fa-solid fa-user-gear"></i> Account settings</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { id = "logoutForm", @class = "m-0" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="dropdown-item"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log out</button>
+                                        }
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-light btn-sm px-3" href="@Url.Action("Login", "Account")">Log in</a>
+                        <a class="btn btn-primary btn-sm px-3" href="@Url.Action("Register", "Account")">Sign up</a>
+                    </div>
+                }
             </div>
-        </nav>*@
-    <div class="container body-content mt-5">
-        @RenderBody()
-        <hr />
-        <footer>
-            <p>&copy; @DateTime.Now.Year - GymLedger</p>
+        </nav>
+
+        <!-- Page content -->
+        <main class="flex-grow-1 gl-main">
+            <div class="container">
+                @if (ViewBag.ShowTitle != false)
+                {
+                    <div class="page-header">
+                        <div>
+                            @RenderSection("breadcrumb", required: false)
+                            <h1>@ViewBag.Title</h1>
+                            @if (ViewBag.Subtitle != null)
+                            {
+                                <p class="page-subtitle">@ViewBag.Subtitle</p>
+                            }
+                        </div>
+                        @if (IsSectionDefined("actions"))
+                        {
+                            <div class="page-actions">
+                                @RenderSection("actions")
+                            </div>
+                        }
+                    </div>
+                }
+
+                @RenderBody()
+            </div>
+        </main>
+
+        <footer class="gl-footer py-3">
+            <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-1">
+                <span>&copy; @DateTime.Now.Year GymLedger</span>
+                <a class="gl-footer-link" href="@Url.Action("Help", "Home")"><i class="fa-regular fa-circle-question me-1"></i>How to use GymLedger</a>
+                <span>Track every set. See every gain.</span>
+            </div>
         </footer>
     </div>
 
-    @Scripts.Render("~/bundles/jquery")
-    @Scripts.Render("~/bundles/bootstrap")
-    @Scripts.Render("~/bundles/account")
-    @Scripts.Render("~/bundles/growl")
-    @Scripts.Render("~/bundles/site")
+    @* Page-level anti-forgery token; the script below sends it as a header on every non-GET AJAX call *@
+    <div id="antiForgeryToken" class="d-none">@Html.AntiForgeryToken()</div>
+
+    @Assets.Scripts("~/bundles/jquery")
+    <script>
+        // Attach the anti-forgery token to every non-GET jQuery AJAX request
+        $(document).ajaxSend(function (event, xhr, settings) {
+            var method = (settings.type || settings.method || 'GET').toUpperCase();
+            if (method !== 'GET' && method !== 'HEAD') {
+                var token = $('#antiForgeryToken input[name="__RequestVerificationToken"]').val();
+                if (token) {
+                    xhr.setRequestHeader('RequestVerificationToken', token);
+                }
+            }
+        });
+    </script>
+    @Assets.Scripts("~/bundles/bootstrap")
+    @Assets.Scripts("~/bundles/ui")
+    @Assets.Scripts("~/bundles/account")
+    @Assets.Scripts("~/bundles/site")
     @RenderSection("scripts", required: false)
 </body>
 </html>

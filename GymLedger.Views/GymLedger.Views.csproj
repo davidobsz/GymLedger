@@ -32,6 +32,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -44,9 +45,38 @@
     <Compile Include="Account\Login\LoginAccountView.cs" />
     <Compile Include="Account\Registration\RegisterAccountView.cs" />
     <Compile Include="Areas\Ledger\AddExerciseView.cs" />
+    <Compile Include="Areas\Ledger\AddOneRepMaxApiView.cs" />
+    <Compile Include="Areas\Ledger\AddOneRepMaxView.cs" />
+    <Compile Include="Areas\Ledger\AddSessionApiView.cs" />
     <Compile Include="Areas\Ledger\AddSessionView.cs" />
+    <Compile Include="Areas\Ledger\CalculateOneRepMaxView.cs" />
+    <Compile Include="Areas\Ledger\DeleteExerciseView.cs" />
+    <Compile Include="Areas\Ledger\DeleteSessionView.cs" />
+    <Compile Include="Areas\Ledger\EditExerciseView.cs" />
+    <Compile Include="Areas\Ledger\EditOneRepMaxView.cs" />
+    <Compile Include="Areas\Ledger\GoalViews.cs" />
+    <Compile Include="Areas\Ledger\FastViews.cs" />
+    <Compile Include="Areas\Ledger\CardioViews.cs" />
+    <Compile Include="Areas\Ledger\FriendViews.cs" />
+    <Compile Include="Areas\Ledger\MyStatsViews.cs" />
+    <Compile Include="Areas\Ledger\EditSessionView.cs" />
+    <Compile Include="Areas\Ledger\GetDatesReportView.cs" />
+    <Compile Include="Areas\Ledger\GetExercisesPiechartDataView.cs" />
+    <Compile Include="Areas\Ledger\GetExercisesSetsBarchartView.cs" />
     <Compile Include="Areas\Ledger\GetExerciseView.cs" />
+    <Compile Include="Areas\Ledger\GetOneRepMaxesView.cs" />
+    <Compile Include="Areas\Ledger\GetOneRepMaxLineChartView.cs" />
+    <Compile Include="Areas\Ledger\GetSessionsLinechartDataView.cs" />
     <Compile Include="Areas\Ledger\GetSessionView.cs" />
+    <Compile Include="Areas\Ledger\GetSetsBarchartDataView.cs" />
+    <Compile Include="Areas\Ledger\GetVolumePerSessionView.cs" />
+    <Compile Include="Areas\Ledger\OneRepMaxApiView.cs" />
+    <Compile Include="Areas\Profile\ChangePasswordView.cs" />
+    <Compile Include="Areas\Profile\DeleteUserApiView.cs" />
+    <Compile Include="Areas\Profile\DeleteUserView.cs" />
+    <Compile Include="Areas\Profile\MyProfileApiView.cs" />
+    <Compile Include="Areas\Profile\MyProfileView.cs" />
+    <Compile Include="Areas\Profile\PreviousLoginView.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -22,10 +22,28 @@ namespace GymLedger.Domains.Areas.Ledger.Commands
         }
         public void ValidateMe()
         {
+            if (View.Sets == null)
+            {
+                throw new Exception("You must add at least one set");
+            }
             if (View.Sets.Count < 1)
             {
                 throw new Exception("You must add at least one set");
             }
+            if (View.Sets.Count > 50)
+            {
+                throw new Exception("A session can have up to 50 sets");
+            }
+            if (View.ExerciseName == null)
+            {
+                throw new Exception("Must select an exercise");
+            }
+            // A missing date used to save a session with no date, which then sorted and charted oddly
+            if (!View.Date.HasValue)
+            {
+                throw new Exception("Pick the date of the session");
+            }
+            SessionRules.CheckSetNumbers(View.Sets.Where(s => s != null).Select(s => s.SetNumber));
         }
     }
 }

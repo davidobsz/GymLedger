@@ -25,6 +25,7 @@ namespace GymLedger.Domains.Account.CommandHandlers
         public DataCommandResponse Execute()
         {
             Command.ValidateMe();
+            LoginGuard.CheckRegistrationRate();
             using (DataContext db = new DataContext())
             {
                 bool exists = db.Users.Any(i => i.Username == this.Command.View.Username);
@@ -57,7 +58,7 @@ namespace GymLedger.Domains.Account.CommandHandlers
                 User user = new User
                 {
                     Username = this.Command.View.Username,
-                    Password = this.Command.View.Password,
+                    Password = Helpers.PasswordHelper.PasswordHelper.HashPassword(this.Command.View.Password),
                     UserRole = UserRole.User,
                     UniqueId = Guid.NewGuid().ToString("N"),   
                     DateAdded = DateTime.UtcNow,

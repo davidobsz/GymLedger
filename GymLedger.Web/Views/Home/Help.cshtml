@@ -1,0 +1,473 @@
+﻿@{
+    ViewBag.Title = "How to use GymLedger";
+    ViewBag.Subtitle = "A quick tour of every page, with annotated pictures of what you'll see.";
+    var signedIn = Request.IsAuthenticated && User != null && User.Identity != null && !string.IsNullOrEmpty(User.Identity.Name);
+}
+
+@*
+    The pictures on this page are drawn with HTML and CSS (they're not screenshots), so they stay sharp
+    and follow the site's styles. Numbered pins (.help-pin) sit on the picture and match the numbered
+    notes next to it. To use a real screenshot instead, replace a .help-mock block with an <img>.
+*@
+
+@section actions {
+    @if (signedIn)
+    {
+        <a class="btn btn-primary" href="@Url.Action("Index", "Home")"><i class="fa-solid fa-gauge-high me-1"></i> Go to my dashboard</a>
+    }
+    else
+    {
+        <a class="btn btn-primary" href="@Url.Action("Register", "Account")"><i class="fa-solid fa-user-plus me-1"></i> Create an account</a>
+    }
+}
+
+<div class="row g-4">
+    @* Contents *@
+    <div class="col-12 col-lg-3">
+        <nav class="card help-toc" aria-label="Guide contents">
+            <div class="card-body">
+                <div class="small text-muted fw-semibold text-uppercase mb-2">On this page</div>
+                <ol class="help-toc-list">
+                    <li><a href="#how-it-fits">How it fits together</a></li>
+                    <li><a href="#exercises">Exercises</a></li>
+                    <li><a href="#sessions">Logging a session</a></li>
+                    <li><a href="#one-rep-maxes">One rep maxes</a></li>
+                    <li><a href="#goals">Goals</a></li>
+                    <li><a href="#my-stats">My stats and bodyweight exercises</a></li>
+                    <li><a href="#fasting">Fasting</a></li>
+                    <li><a href="#cardio">Cardio and GPS tracking</a></li>
+                    <li><a href="#friends">Friends</a></li>
+                    <li><a href="#progress">Progress charts</a></li>
+                    <li><a href="#dashboard">Dashboard</a></li>
+                    <li><a href="#account">Your account</a></li>
+                    <li><a href="#tips">Tips</a></li>
+                </ol>
+            </div>
+        </nav>
+    </div>
+
+    <div class="col-12 col-lg-9">
+
+        @* 1. Overview *@
+        <section id="how-it-fits" class="card help-section">
+            <div class="card-body">
+                <h2 class="help-title"><span class="help-step">1</span> How it fits together</h2>
+                <p>Everything in GymLedger starts with an <strong>exercise</strong>. You log <strong>sessions</strong> against it, and the rest of the app reads those sessions for you.</p>
+
+                <div class="help-flow" aria-hidden="true">
+                    <div class="help-flow-item"><span class="gl-list-icon"><i class="fa-solid fa-list-check"></i></span><span>Add an exercise</span></div>
+                    <i class="fa-solid fa-arrow-right help-flow-arrow"></i>
+                    <div class="help-flow-item"><span class="gl-list-icon"><i class="fa-solid fa-dumbbell"></i></span><span>Log sessions and sets</span></div>
+                    <i class="fa-solid fa-arrow-right help-flow-arrow"></i>
+                    <div class="help-flow-item"><span class="gl-list-icon"><i class="fa-solid fa-chart-line"></i></span><span>See charts, goals and your dashboard fill up</span></div>
+                </div>
+
+                <p class="mb-0 text-muted small">The top bar takes you to each page: Dashboard, Exercises, Sessions, Cardio, One rep maxes, Goals, Body (My stats and Fasting), Friends and Progress. Your name on the right opens your account settings.</p>
+            </div>
+        </section>
+
+        @* 2. Exercises *@
+        <section id="exercises" class="card help-section">
+            <div class="card-body">
+                <h2 class="help-title"><span class="help-step">2</span> Exercises</h2>
+                <div class="row g-4 align-items-start">
+                    <div class="col-12 col-md-7">
+                        <div class="help-mock" aria-hidden="true">
+                            <div class="help-mock-bar"><span></span><span></span><span></span><em>Exercises</em></div>
+                            <div class="help-mock-body">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="fw-semibold">Exercises</div>
+                                    <span class="btn btn-primary btn-sm help-pinned"><i class="fa-solid fa-plus me-1"></i> Add exercise<span class="help-pin">1</span></span>
+                                </div>
+                                <div class="help-mock-table">
+                                    <div class="help-mock-row help-mock-head"><span>Name</span><span>Added</span></div>
+                                    <div class="help-mock-row help-pinned"><span>Bench Press</span><span>2 Dec 2026</span><span class="help-pin">2</span></div>
+                                    <div class="help-mock-row"><span>Squat</span><span>2 Dec 2026</span></div>
+                                    <div class="help-mock-row"><span>Deadlift</span><span>4 Dec 2026</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <ol class="help-notes">
+                            <li><strong>Add exercise</strong> creates a new lift, like "Bench Press". You only do this once per lift.</li>
+                            <li><strong>Click any exercise</strong> to rename it, delete it, or open its own progress page with charts for just that lift.</li>
+                        </ol>
+                        <div class="help-callout"><i class="fa-solid fa-triangle-exclamation"></i> Deleting an exercise can't be undone. Its sessions, one rep maxes and goals are deleted with it.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        @* 3. Sessions *@
+        <section id="sessions" class="card help-section">
+            <div class="card-body">
+                <h2 class="help-title"><span class="help-step">3</span> Logging a session</h2>
+                <div class="row g-4 align-items-start">
+                    <div class="col-12 col-md-7">
+                        <div class="help-mock" aria-hidden="true">
+                            <div class="help-mock-bar"><span></span><span></span><span></span><em>Log a session</em></div>
+                            <div class="help-mock-body">
+                                <div class="row g-2 mb-3">
+                                    <div class="col-7 help-pinned">
+                                        <div class="help-mock-label">Exercise</div>
+                                        <div class="help-mock-input">Bench Press <i class="fa-solid fa-chevron-down ms-auto"></i></div>
+                                        <span class="help-pin">1</span>
+                                    </div>
+                                    <div class="col-5">
+                                        <div class="help-mock-label">Date</div>
+                                        <div class="help-mock-input">08/12/2026</div>
+                                    </div>
+                                </div>
+                                <div class="help-mock-label d-flex"><span class="col-3">Set</span><span class="col-4">Weight (kg)</span><span class="col-3">Reps</span></div>
+                                <div class="help-pinned">
+                                    <div class="help-mock-set"><span>1</span><span>100</span><span>6</span><i class="fa-solid fa-xmark"></i></div>
+                                    <div class="help-mock-set"><span>2</span><span>100</span><span>5</span><i class="fa-solid fa-xmark"></i></div>
+                                    <div class="help-mock-set"><span>3</span><span>95</span><span>6</span><i class="fa-solid fa-xmark"></i></div>
+                                    <span class="help-pin">2</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <span class="btn btn-outline-primary btn-sm help-pinned"><i class="fa-solid fa-plus me-1"></i> Add set<span class="help-pin">3</span></span>
+                                    <span class="btn btn-primary btn-sm help-pinned">Save<span class="help-pin">4</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <ol class="help-notes">
+                            <li><strong>Pick the exercise</strong> and the day you trained. Today is filled in for you.</li>
+                            <li><strong>One row per set</strong>: the weight in kg and how many reps you did. The cross removes a row.</li>
+                            <li><strong>Add set</strong> adds another row, copying the weight and reps of the one above so you only change what's different.</li>
+                            <li><strong>Save</strong> and the session appears on the Sessions page, your charts and your goals straight away.</li>
+                        </ol>
+                        <p class="small text-muted mb-0">Made a mistake? Click the session on the Sessions page to edit its sets or delete it.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        @* 4. One rep maxes *@
+        <section id="one-rep-maxes" class="card help-section">
+            <div class="card-body">
+                <h2 class="help-title"><span class="help-step">4</span> One rep maxes</h2>
+                <div class="row g-4 align-items-start">
+                    <div class="col-12 col-md-7">
+                        <div class="help-mock" aria-hidden="true">
+                            <div class="help-mock-bar"><span></span><span></span><span></span><em>One rep maxes</em></div>
+                            <div class="help-mock-body">
+                                <div class="row g-3">
+                                    <div class="col-6 help-pinned">
+                                        <div class="help-mock-card">
+                                            <div class="fw-semibold small mb-2"><i class="fa-solid fa-calculator text-primary me-1"></i> 1RM calculator</div>
+                                            <div class="d-flex gap-2 mb-2"><div class="help-mock-input flex-fill">100 kg</div><div class="help-mock-input flex-fill">6</div></div>
+                                            <div class="help-mock-result">About <strong>120 kg</strong></div>
+                                        </div>
+                                        <span class="help-pin">1</span>
+                                    </div>
+                                    <div class="col-6 help-pinned">
+                                        <div class="help-mock-card">
+                                            <div class="fw-semibold small mb-2">Record a one rep max</div>
+                                            <div class="help-mock-input mb-2">Bench Press</div>
+                                            <div class="help-mock-input mb-2">125 kg</div>
+                                            <div class="help-mock-check"><span class="help-mock-box"><i class="fa-solid fa-check"></i></span> Include in Goals</div>
+                                        </div>
+                                        <span class="help-pin">2</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <ol class="help-notes">
+                            <li><strong>Calculator</strong>: type a weight and the reps you did to get an estimate of your one rep max. Nothing is saved.</li>
+                            <li><strong>Record a one rep max</strong> saves the heaviest single you've lifted. Tick <strong>Include in Goals</strong> if you want it to count towards your lift goals. Leave it unticked and your goals only use your sessions.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        @* 5. Goals *@
+        <section id="goals" class="card help-section">
+            <div class="card-body">
+                <h2 class="help-title"><span class="help-step">5</span> Goals</h2>
+                <p>Set a target and GymLedger fills it in from the sessions you log. There are three kinds: a <strong>lift</strong> goal (sets &times; reps at a weight, like "Bench 100 kg &times; 7"), a <strong>bodyweight</strong> goal (like "Reach 80 kg") and a <strong>cardio</strong> goal.</p>
+                <p>Cardio goals come from your <a href="#cardio">cardio log</a>: a number of times a week ("Run 3 times a week"), a distance every week ("20 km a week"), an average number of steps a day over the last 7 days, or a time to beat over a distance ("5K in 25:00"). The weekly ones and steps are habits: they reset each Monday (steps look at the last 7 days), show a streak instead of a target date, and stay in progress. A time goal is achieved by your first run at or under the time, from a GPS stretch or a logged run within 1% of the distance.</p>
+                <div class="row g-4 align-items-start">
+                    <div class="col-12 col-md-7">
+                        <div class="help-mock" aria-hidden="true">
+                            <div class="help-mock-bar"><span></span><span></span><span></span><em>Goals</em></div>
+                            <div class="help-mock-body">
+                                <div class="help-mock-card">
+                                    <div class="d-flex align-items-start gap-3 mb-3">
+                                        <span class="gl-list-icon"><i class="fa-solid fa-dumbbell"></i></span>
+                                        <div class="help-pinned flex-grow-1">
+                                            <div class="fw-semibold">Bench Press 100 kg &times; 7</div>
+                                            <div class="small text-muted">By 21 Dec 2026 &middot; 13 days left</div>
+                                            <span class="help-pin">1</span>
+                                        </div>
+                                    </div>
+                                    <div class="help-pinned">
+                                        <div class="d-flex justify-content-between small mb-1"><span>Best <strong>100 kg &times; 6</strong></span><span class="fw-semibold">97%</span></div>
+                                        <div class="progress goal-progress"><div class="progress-bar" style="width:97%"></div></div>
+                                        <span class="help-pin">2</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between small text-muted mt-2"><span>Target 100 kg</span><span>Needs ~1.45 kg a week</span></div>
+                                    <div class="mt-2 help-pinned d-inline-block"><span class="goal-status goal-status-on-pace">On pace</span><span class="help-pin">3</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <ol class="help-notes">
+                            <li><strong>The goal and its deadline.</strong> Click the card to change the target, move the date or delete it. The target date is optional.</li>
+                            <li><strong>Your best so far and the progress bar.</strong> Near misses count: 100 kg &times; 6 is about 97% of 100 kg &times; 7. The goal only ticks off when you actually lift the full target in a session.</li>
+                            <li><strong>Pace</strong> compares how fast you've been improving with the time left: <span class="goal-status goal-status-on-pace">On pace</span>, <span class="goal-status goal-status-behind">Behind pace</span> or <span class="goal-status goal-status-overdue">Target date passed</span>. It needs about a week of sessions before it can judge.</li>
+                        </ol>
+                        <p class="small text-muted mb-0">Bodyweight goals have a <strong>Log a weigh-in</strong> button on the card. Achieved goals move to the trophy list at the bottom of the page.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        @* 6. My stats *@
+        <section id="my-stats" class="card help-section">
+            <div class="card-body">
+                <h2 class="help-title"><span class="help-step">6</span> My stats and bodyweight exercises</h2>
+                <p><strong>Body &rsaquo; My stats</strong> holds your bodyweight, height, year of birth, sex (optional), how many days a week you plan to train and your activity level. It's private: friends never see your height, age or sex, and only see your bodyweight if you turn on <strong>Bodyweight</strong> under "What you share" on the Friends page.</p>
+                <ul class="mb-0">
+                    <li><strong>Bodyweight exercises.</strong> When you log pull-ups, dips or push-ups, tick <strong>Use my bodyweight</strong>. Each set then counts your bodyweight, so volume, PRs, goals and friend comparisons include it. For a belt or vest, tick <strong>Add extra weight</strong> and type just the extra kg (for example 10). The bodyweight is saved with the session, so later weigh-ins don't change old sessions. Next time you pick that exercise the box is ticked for you.</li>
+                    <li><strong>Lift goals on bodyweight exercises</strong> use the full load: for "Pull-ups 95 kg &times; 5" at 85 kg bodyweight, that's 10 kg extra.</li>
+                    <li><strong>Calorie estimate.</strong> A bodyweight goal with a target date shows roughly how many calories a day get you there (Mifflin-St Jeor &times; your activity level, about 7,700 kcal per kg). It's an estimate: adjust after a couple of weeks of weigh-ins, and it warns you if the pace looks too fast.</li>
+                    <li><strong>Weekly plan.</strong> Set your training days a week and you're congratulated when you log in once you've reached it (Monday to Sunday, counting days you trained, not sessions).</li>
+                    <li>Saving a new bodyweight in My stats logs a weigh-in on your bodyweight goals, and a weigh-in on a goal updates My stats.</li>
+                </ul>
+            </div>
+        </section>
+        @* 7. Fasting *@
+        <section id="fasting" class="card help-section">
+            <div class="card-body">
+                <h2 class="help-title"><span class="help-step">7</span> Fasting</h2>
+                <p>Run a timer for any fast, like a 16:8 or a 24 hour fast. You can have several running at once, and each gets its own card.</p>
+                <div class="row g-4 align-items-start">
+                    <div class="col-12 col-md-7">
+                        <div class="help-mock" aria-hidden="true">
+                            <div class="help-mock-bar"><span></span><span></span><span></span><em>Fasting</em></div>
+                            <div class="help-mock-body">
+                                <div class="help-mock-card fast-card">
+                                    <div class="d-flex align-items-start gap-3 mb-3">
+                                        <span class="gl-list-icon"><i class="fa-solid fa-hourglass-half"></i></span>
+                                        <div class="flex-grow-1">
+                                            <div class="fw-semibold">16:8</div>
+                                            <div class="small text-muted">Started today 20:00</div>
+                                        </div>
+                                    </div>
+                                    <div class="fast-clock-row help-pinned">
+                                        <div><div class="fast-clock-label">Fasting for</div><div class="fast-clock">13:24:51</div></div>
+                                        <div class="text-end"><div class="fast-clock-label">Time left</div><div class="fast-clock fast-clock-secondary">2:35:09</div></div>
+                                        <span class="help-pin">1</span>
+                                    </div>
+                                    <div class="fast-progress-wrap mt-3">
+                                        <div class="progress goal-progress"><div class="progress-bar" style="width:83%"></div></div>
+                                        <span class="fast-marker" style="left:18.75%"></span>
+                                        <span class="fast-marker" style="left:31.25%"></span>
+                                        <span class="fast-marker" style="left:50%"></span>
+                                        <span class="fast-marker" style="left:75%"></span>
+                                    </div>
+                                    <div class="d-flex justify-content-between small text-muted mt-1"><span>83% of 16h</span><span>Ends tomorrow 12:00</span></div>
+                                    <div class="fast-phase mt-3 help-pinned">
+                                        <div class="fast-phase-icon"><i class="fa-solid fa-arrows-rotate"></i></div>
+                                        <div>
+                                            <div class="small text-muted">Hour 14 &middot; since 12h</div>
+                                            <div class="fw-semibold">Metabolic switch</div>
+                                            <div class="small">Your body shifts towards burning fat&hellip;</div>
+                                        </div>
+                                        <span class="help-pin">2</span>
+                                    </div>
+                                    <div class="small text-muted mt-2">Next: Fat burning in 2h 35m</div>
+                                    <div class="mt-3 help-pinned"><span class="btn btn-sm btn-light w-100"><i class="fa-solid fa-stop me-1 text-danger"></i> End fast</span><span class="help-pin">3</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <ol class="help-notes">
+                            <li><strong>How long you've fasted and how long is left</strong>, ticking every second. Once you pass your goal, the right side counts how far past it you are.</li>
+                            <li><strong>Which phase you're in.</strong> The card shows the hour you're on and what your body is roughly doing, and tells you when the next phase starts. The marks on the bar are where each phase begins. Keep the page open and you'll get a pop-up as you move into a new phase.</li>
+                            <li><strong>End fast</strong> stops the timer and moves the fast to your recent fasts. Use the pen icon to rename it, change its length or fix the start time.</li>
+                        </ol>
+                        <p class="small text-muted mb-0">Started earlier? Choose <strong>Earlier</strong> when you start a fast and enter when you last ate. Your running fasts also show on the dashboard. Phase timings are approximate and general, not medical advice.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        @* 8. Cardio *@
+        <section id="cardio" class="card help-section">
+            <div class="card-body">
+                <h2 class="help-title"><span class="help-step">8</span> Cardio</h2>
+                <p><strong>Cardio</strong> in the top bar is for runs, walks, rides, swims, rows, hikes, the elliptical and anything else that gets your heart going.</p>
+                <ul>
+                    <li><strong>Log activity</strong> adds one you've already done: pick the type, when you started, the distance and how long it took. Heart rate, elevation and notes are optional.</li>
+                    <li><strong>Track with GPS</strong> records one live on your phone. Press Start and allow location when your browser asks. You'll see your route on a map, your time, distance and pace. Pause when you stop for a coffee (paused time doesn't count), then Finish and Save.</li>
+                    <li><strong>GPS limits.</strong> Browsers only share your location with secure (https) pages, and only while the page is open and on screen. GymLedger keeps the screen awake where your browser allows it, but if your phone locks or you switch apps, tracking pauses until you come back, and the gap is joined with a straight line. The track is kept on your phone as you go, so a refresh doesn't lose it. For long runs with the phone in a pocket, a watch or a running app will be more reliable; you can log those runs here by hand.</li>
+                    <li><strong>Progress.</strong> Charts show your weekly distance, your pace over time (with a trend line), your times over standard distances and your VO2 max trend. Use the buttons above the stats to look at one type, like just your runs.</li>
+                    <li><strong>Best times</strong> are your fastest 1K, mile, 5K, 10K, half and marathon (other distances for rides, swims and rows). With GPS it's your fastest stretch of any route, so a 10K run can set your 5K best. A manual entry counts when its distance is within a few percent of one of these, with the time scaled to the exact distance.</li>
+                    <li><strong>Estimated VO2 max.</strong> From running, it's Jack Daniels' VDOT, worked out from your best run (or GPS split) of 1.5 km or more in the last 12 weeks. Hard efforts, like a timed 5K, give the best estimate. If you add your resting heart rate in My stats, you also get a heart rate estimate (15.3 &times; max heart rate &divide; resting heart rate). Both are estimates; only a lab test measures VO2 max.</li>
+                    <li><strong>Steps.</strong> Walks, hikes and runs have a Steps box. A web page can't read your phone's step counter, so copy the number from your phone or watch. Leave it empty and GymLedger estimates it from the distance and your height in My stats (shown with a "~").</li>
+                    <li>Cardio days count towards your weekly training plan, and you can set <a href="#goals">cardio goals</a> like "Run 3 times a week" or "10,000 steps a day".</li>
+                </ul>
+                <p class="small text-muted mb-0">Friends see your cardio (distance, time and pace, in the activity feed and on the leaderboards) if <strong>Cardio</strong> is on under "What you share". Your GPS routes are never shared, because a map can show where you live.</p>
+            </div>
+        </section>
+
+        @* 9. Friends *@
+        <section id="friends" class="card help-section">
+            <div class="card-body">
+                <h2 class="help-title"><span class="help-step">9</span> Friends</h2>
+                <div class="row g-4 align-items-start">
+                    <div class="col-12 col-md-7">
+                        <div class="help-mock" aria-hidden="true">
+                            <div class="help-mock-bar"><span></span><span></span><span></span><em>Friends</em></div>
+                            <div class="help-mock-body">
+                                <div class="help-mock-card help-pinned mb-3">
+                                    <div class="d-flex align-items-center gap-2 mb-2"><i class="fa-solid fa-calendar-week text-primary"></i><span class="fw-semibold">Sessions, last 7 days</span></div>
+                                    <div class="friend-board-row"><span class="friend-rank friend-rank-1"><i class="fa-solid fa-crown"></i></span><span class="flex-grow-1">sam</span><span class="fw-semibold">5 sessions</span></div>
+                                    <div class="friend-board-row is-me"><span class="friend-rank friend-rank-2">2</span><span class="flex-grow-1">You</span><span class="fw-semibold">4 sessions</span></div>
+                                    <div class="friend-board-row"><span class="friend-rank friend-rank-3">3</span><span class="flex-grow-1">alex</span><span class="fw-semibold">2 sessions</span></div>
+                                    <span class="help-pin">1</span>
+                                </div>
+                                <div class="help-mock-card help-pinned">
+                                    <div class="fw-semibold small mb-2">Bench Press</div>
+                                    <div class="friend-bar is-me"><span class="friend-bar-fill" style="width:93%"></span><span class="friend-bar-text">You &middot; <strong>120 kg</strong> <span class="text-muted">(100 kg &times; 6)</span></span></div>
+                                    <div class="friend-bar is-win"><span class="friend-bar-fill" style="width:100%"></span><span class="friend-bar-text">sam &middot; <strong>128.3 kg</strong> <span class="text-muted">(110 kg &times; 5)</span></span></div>
+                                    <span class="help-pin">2</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <ol class="help-notes">
+                            <li><strong>Leaderboards</strong> rank you and your friends on sessions this week, training streak, volume, goals achieved, fasting, cardio distance and fastest 5K.</li>
+                            <li><strong>Head to head.</strong> Click a friend to compare yourselves side by side: activity, the lifts you both do, goals and fasts, with a running score.</li>
+                        </ol>
+                        <p class="small text-muted mb-2">Press <strong>Add a friend</strong> and type their username. They accept the request on their own Friends page. If they've already sent you one, adding them back accepts it.</p>
+                        <p class="small text-muted mb-2">Under <strong>What you share</strong>, switch off anything you'd rather keep private. Bodyweight goals stay hidden unless you turn them on. Lifts are matched by exercise name, so use the same names as your friends.</p>
+                        <p class="small text-muted mb-2"><strong>Activity</strong> shows the last 30 days from you and your friends: sessions, new PRs (a session that beats your best estimated one rep max for that lift), goals achieved and fasts finished. Leave kudos on a friend's session or achieved goal with &#x1F44F;, &#x1F4AA; or &#x1F525;, and click it again to take it back. On your own sessions and goals you see who left kudos. The feed follows the same sharing switches.</p>
+                        <p class="small text-muted mb-0">To stop someone contacting you, press <strong>Block</strong> on their request, or open them from your friends list. Blocking removes the friendship and any requests, and they can't send new ones. They aren't told. Unblock them from the <strong>Blocked</strong> list.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        @* 8. Progress *@
+        <section id="progress" class="card help-section">
+            <div class="card-body">
+                <h2 class="help-title"><span class="help-step">10</span> Progress charts</h2>
+                <div class="row g-4 align-items-start">
+                    <div class="col-12 col-md-7">
+                        <div class="help-mock" aria-hidden="true">
+                            <div class="help-mock-bar"><span></span><span></span><span></span><em>Progress</em></div>
+                            <div class="help-mock-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="fw-semibold small"><i class="fa-solid fa-arrow-trend-up text-primary me-1"></i> Volume progress</div>
+                                    <div class="help-pinned help-mock-icons">
+                                        <i class="fa-regular fa-circle-question"></i><i class="fa-solid fa-download"></i><i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                                        <span class="help-pin">3</span>
+                                    </div>
+                                </div>
+                                <div class="help-pinned mb-3">
+                                    <svg class="help-mock-chart" viewBox="0 0 300 110" preserveAspectRatio="none">
+                                        <line x1="0" y1="100" x2="300" y2="100" class="axis" />
+                                        <line x1="0" y1="66" x2="300" y2="66" class="grid" />
+                                        <line x1="0" y1="33" x2="300" y2="33" class="grid" />
+                                        <polyline points="5,90 55,82 105,76 155,62 205,55 255,40 295,30" class="line" />
+                                        <circle cx="295" cy="30" r="4" class="dot" />
+                                    </svg>
+                                    <span class="help-pin">1</span>
+                                </div>
+                                <div class="d-flex gap-2 align-items-center help-pinned">
+                                    <div class="help-mock-input flex-fill"><span class="text-muted me-1">From</span> 01/11/2026</div>
+                                    <div class="help-mock-input flex-fill"><span class="text-muted me-1">To</span> 08/12/2026</div>
+                                    <span class="btn btn-primary btn-sm">Apply</span>
+                                    <span class="help-pin">2</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <ol class="help-notes">
+                            <li><strong>The charts.</strong> The Progress page has three: sessions per exercise, volume progress (how much your total volume changed) and sets per exercise. Open an exercise from the Exercises page to see charts for just that lift.</li>
+                            <li><strong>Pick a date range</strong> under a chart and press Apply to zoom in on a block of training.</li>
+                            <li><strong>Chart buttons</strong>: the question mark explains the chart, the arrow downloads it as an image, and the last one opens it full size.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        @* 7. Dashboard *@
+        <section id="dashboard" class="card help-section">
+            <div class="card-body">
+                <h2 class="help-title"><span class="help-step">11</span> Dashboard</h2>
+                <div class="row g-4 align-items-start">
+                    <div class="col-12 col-md-7">
+                        <div class="help-mock" aria-hidden="true">
+                            <div class="help-mock-bar"><span></span><span></span><span></span><em>Dashboard</em></div>
+                            <div class="help-mock-body">
+                                <div class="d-flex justify-content-end gap-2 mb-3 help-pinned">
+                                    <span class="btn btn-light btn-sm"><i class="fa-solid fa-plus me-1"></i> Add exercise</span>
+                                    <span class="btn btn-primary btn-sm"><i class="fa-solid fa-dumbbell me-1"></i> Log a session</span>
+                                    <span class="help-pin">1</span>
+                                </div>
+                                <div class="row g-2 mb-2 help-pinned">
+                                    <div class="col-4"><div class="help-mock-stat"><span class="stat-icon green"><i class="fa-solid fa-list-check"></i></span><div><strong>6</strong><small>Exercises</small></div></div></div>
+                                    <div class="col-4"><div class="help-mock-stat"><span class="stat-icon blue"><i class="fa-solid fa-dumbbell"></i></span><div><strong>24</strong><small>Sessions</small></div></div></div>
+                                    <div class="col-4"><div class="help-mock-stat"><span class="stat-icon blue"><i class="fa-solid fa-calendar-week"></i></span><div><strong>3</strong><small>Last 7 days</small></div></div></div>
+                                    <span class="help-pin">2</span>
+                                </div>
+                                <div class="help-mock-card help-pinned">
+                                    <div class="fw-semibold small mb-2"><i class="fa-solid fa-bullseye text-primary me-1"></i> Goals</div>
+                                    <div class="d-flex justify-content-between small"><span>Bench Press 100 kg &times; 7</span><span>97%</span></div>
+                                    <div class="progress goal-progress mt-1"><div class="progress-bar" style="width:97%"></div></div>
+                                    <span class="help-pin">3</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <ol class="help-notes">
+                            <li><strong>Shortcuts</strong> to log a session or add an exercise without leaving the page.</li>
+                            <li><strong>Your totals</strong> at a glance: exercises, sessions, sessions in the last 7 days and total volume lifted. Your recent sessions and most trained exercises sit below.</li>
+                            <li><strong>Your next goals</strong>, the three closest to their deadline. Click one to open it.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        @* 8. Account *@
+        <section id="account" class="card help-section">
+            <div class="card-body">
+                <h2 class="help-title"><span class="help-step">12</span> Your account</h2>
+                <p class="mb-2">Click your name in the top right, then <strong>Account settings</strong>. There you can see your account details and recent sign-ins, change your password, sign out of all devices, or delete your account. <strong>Log out</strong> is in the same menu.</p>
+                <p class="small text-muted mb-2"><strong>Sign out of all devices</strong> signs out every browser and app using your account, including the one you're on. Use it if you lose a phone or signed in somewhere public. Changing your password does the same.</p>
+                <p class="small text-muted mb-0">Your password needs at least 8 characters. After 5 wrong passwords in a row your account is locked for 15 minutes, and too many failed logins from one network are paused for a while. Everything you log is private to your account.</p>
+            </div>
+        </section>
+
+        @* 9. Tips *@
+        <section id="tips" class="card help-section">
+            <div class="card-body">
+                <h2 class="help-title"><span class="help-step">13</span> Tips</h2>
+                <ul class="help-tips">
+                    <li><i class="fa-solid fa-lightbulb"></i> Log sessions on the day you train, so your charts and goal pace stay accurate.</li>
+                    <li><i class="fa-solid fa-lightbulb"></i> Use the same exercise every time for a lift. "Bench Press" and "Bench" count as two different exercises.</li>
+                    <li><i class="fa-solid fa-lightbulb"></i> Missed your target reps? Log the set anyway. It still moves your goal's progress bar.</li>
+                    <li><i class="fa-solid fa-lightbulb"></i> Not seeing a change you just made? Refresh the page with Ctrl+F5.</li>
+                </ul>
+            </div>
+        </section>
+
+    </div>
+</div>

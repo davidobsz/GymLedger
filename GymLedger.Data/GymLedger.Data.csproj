@@ -53,12 +53,63 @@
   <ItemGroup>
     <Compile Include="DataContext.cs" />
     <Compile Include="Mappings\ExerciseMap.cs" />
+    <Compile Include="Mappings\OneRepMaxMap.cs" />
+    <Compile Include="Mappings\PreviousLoginMap.cs" />
+    <Compile Include="Mappings\PreviousPasswordMap.cs" />
     <Compile Include="Mappings\SessionMap.cs" />
     <Compile Include="Mappings\SetMap.cs" />
     <Compile Include="Mappings\UserMap.cs" />
     <Compile Include="Migrations\202502191447035_v_1.0.cs" />
     <Compile Include="Migrations\202502191447035_v_1.0.Designer.cs">
       <DependentUpon>202502191447035_v_1.0.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202503251221555_v_1.1_FailedLogin.cs" />
+    <Compile Include="Migrations\202503251221555_v_1.1_FailedLogin.Designer.cs">
+      <DependentUpon>202503251221555_v_1.1_FailedLogin.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202503251425521_v_1.2_PreviousLoginAndPasswords.cs" />
+    <Compile Include="Migrations\202503251425521_v_1.2_PreviousLoginAndPasswords.Designer.cs">
+      <DependentUpon>202503251425521_v_1.2_PreviousLoginAndPasswords.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202504081402179_v_1.3_OneRepMaxes.cs" />
+    <Compile Include="Migrations\202612081910391_v_1.4_Goals.cs" />
+    <Compile Include="Migrations\202612081953093_v_1.5_OneRepMaxIncludeInGoals.cs" />
+    <Compile Include="Migrations\202612081953093_v_1.5_OneRepMaxIncludeInGoals.Designer.cs">
+      <DependentUpon>202612081953093_v_1.5_OneRepMaxIncludeInGoals.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202612081910391_v_1.4_Goals.Designer.cs">
+      <DependentUpon>202612081910391_v_1.4_Goals.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202504081402179_v_1.3_OneRepMaxes.Designer.cs">
+      <DependentUpon>202504081402179_v_1.3_OneRepMaxes.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202612091352010_v_1.6_Fasts.cs" />
+    <Compile Include="Migrations\202612091352010_v_1.6_Fasts.Designer.cs">
+      <DependentUpon>202612091352010_v_1.6_Fasts.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202612091434209_v_1.7_Friends.cs" />
+    <Compile Include="Migrations\202612091434209_v_1.7_Friends.Designer.cs">
+      <DependentUpon>202612091434209_v_1.7_Friends.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202612101034327_v_1.8_SecurityAndSocial.cs" />
+    <Compile Include="Migrations\202612101034327_v_1.8_SecurityAndSocial.Designer.cs">
+      <DependentUpon>202612101034327_v_1.8_SecurityAndSocial.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202612101107405_v_1.9_BodyweightAndMyStats.cs" />
+    <Compile Include="Migrations\202612101107405_v_1.9_BodyweightAndMyStats.Designer.cs">
+      <DependentUpon>202612101107405_v_1.9_BodyweightAndMyStats.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202612101127090_v_1.10_GoalKudos.cs" />
+    <Compile Include="Migrations\202612101619468_v_1.11_Cardio.cs" />
+    <Compile Include="Migrations\202612101754055_v_1.12_StepsAndCardioGoals.cs" />
+    <Compile Include="Migrations\202612101754055_v_1.12_StepsAndCardioGoals.Designer.cs">
+      <DependentUpon>202612101754055_v_1.12_StepsAndCardioGoals.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202612101619468_v_1.11_Cardio.Designer.cs">
+      <DependentUpon>202612101619468_v_1.11_Cardio.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202612101127090_v_1.10_GoalKudos.Designer.cs">
+      <DependentUpon>202612101127090_v_1.10_GoalKudos.cs</DependentUpon>
     </Compile>
     <Compile Include="Migrations\Configuration.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -80,6 +131,42 @@
   <ItemGroup>
     <EmbeddedResource Include="Migrations\202502191447035_v_1.0.resx">
       <DependentUpon>202502191447035_v_1.0.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202503251221555_v_1.1_FailedLogin.resx">
+      <DependentUpon>202503251221555_v_1.1_FailedLogin.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202503251425521_v_1.2_PreviousLoginAndPasswords.resx">
+      <DependentUpon>202503251425521_v_1.2_PreviousLoginAndPasswords.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612081953093_v_1.5_OneRepMaxIncludeInGoals.resx">
+      <DependentUpon>202612081953093_v_1.5_OneRepMaxIncludeInGoals.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612081910391_v_1.4_Goals.resx">
+      <DependentUpon>202612081910391_v_1.4_Goals.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202504081402179_v_1.3_OneRepMaxes.resx">
+      <DependentUpon>202504081402179_v_1.3_OneRepMaxes.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612091352010_v_1.6_Fasts.resx">
+      <DependentUpon>202612091352010_v_1.6_Fasts.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612091434209_v_1.7_Friends.resx">
+      <DependentUpon>202612091434209_v_1.7_Friends.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612101034327_v_1.8_SecurityAndSocial.resx">
+      <DependentUpon>202612101034327_v_1.8_SecurityAndSocial.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612101107405_v_1.9_BodyweightAndMyStats.resx">
+      <DependentUpon>202612101107405_v_1.9_BodyweightAndMyStats.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612101754055_v_1.12_StepsAndCardioGoals.resx">
+      <DependentUpon>202612101754055_v_1.12_StepsAndCardioGoals.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612101619468_v_1.11_Cardio.resx">
+      <DependentUpon>202612101619468_v_1.11_Cardio.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612101127090_v_1.10_GoalKudos.resx">
+      <DependentUpon>202612101127090_v_1.10_GoalKudos.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

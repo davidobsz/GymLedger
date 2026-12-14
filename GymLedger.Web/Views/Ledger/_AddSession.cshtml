@@ -1,0 +1,117 @@
+﻿@model GymLedger.Views.Areas.Ledger.AddSessionView
+@{
+    var hasExercises = Model.Exercises != null && Model.Exercises.Count > 0;
+    int? bodyweightKg = Model.CurrentBodyweight.HasValue ? (int?)(int)Math.Round(Model.CurrentBodyweight.Value, MidpointRounding.AwayFromZero) : null;
+    var bodyweightExercisesJson = System.Web.Helpers.Json.Encode(Model.BodyweightExercises ?? new List<string>());
+}
+
+<div class="modal fade" id="sessionModal" tabindex="-1" aria-labelledby="sessionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-header-icon"><i class="fa-solid fa-dumbbell"></i></span>
+                <div class="me-auto">
+                    <h5 class="modal-title" id="sessionModalLabel">Log a session</h5>
+                    <div class="modal-subtitle">One exercise on one day, with every set you did.</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            @if (!hasExercises)
+            {
+                <div class="modal-body">
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i class="fa-solid fa-list-check"></i></div>
+                        <h6>Add an exercise first</h6>
+                        <div class="small mb-3">Sessions are logged against an exercise, such as Bench Press or Squat.</div>
+                        <a class="btn btn-primary btn-sm" href="@Url.Action("Exercises", "Ledger")">Go to exercises</a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="modal-body">
+                    @using (Html.BeginForm("AddSession", "Ledger", FormMethod.Post, new { role = "form", id = "addSessionForm", novalidate = "novalidate" }))
+                    {
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-7">
+                                <label for="ExerciseName" class="form-label">Exercise</label>
+                                @Html.DropDownListFor(m => m.ExerciseName, new SelectList(Model.Exercises, "Name", "Name"), "Select an exercise", new { @class = "form-select", required = "required" })
+                            </div>
+                            <div class="col-md-5">
+                                <label for="sessionDate" class="form-label">Date</label>
+                                <input type="date" id="sessionDate" class="form-control" name="Date" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                            </div>
+                        </div>
+
+                        @* Bodyweight exercises (pull-ups, dips): the set's weight becomes bodyweight + extra *@
+                        <div class="bodyweight-options mb-4" data-bw-options data-bodyweight="@(bodyweightKg.HasValue ? bodyweightKg.Value.ToString() : "")" data-bw-exercises="@bodyweightExercisesJson">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="addUseBodyweight" name="UseBodyweight" value="true" data-bw-toggle @(bodyweightKg.HasValue ? "" : "disabled") />
+                                <label class="form-check-label" for="addUseBodyweight">
+                                    Use my bodyweight
+                                    @if (bodyweightKg.HasValue)
+                                    {
+                                        <span class="text-muted">(@bodyweightKg kg from <a href="@Url.Action("MyStats", "Ledger")">My stats</a>)</span>
+                                    }
+                                </label>
+                            </div>
+                            <div class="form-check form-switch ms-4 bw-extra-row" data-bw-extra-row>
+                                <input class="form-check-input" type="checkbox" role="switch" id="addExtraWeight" name="AddExtraWeight" value="true" data-bw-extra />
+                                <label class="form-check-label" for="addExtraWeight">Add extra weight <span class="text-muted">(belt, vest or dumbbell)</span></label>
+                            </div>
+                            @if (!bodyweightKg.HasValue)
+                            {
+                                <div class="small text-muted mt-1">For pull-ups and dips, <a href="@Url.Action("MyStats", "Ledger")">add your bodyweight in My stats</a> and it counts in your volume and PRs.</div>
+                            }
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-semibold mb-0">Sets</h6>
+                            <span class="sets-summary" id="addSetsSummary"></span>
+                        </div>
+
+                        <div class="row g-2 sets-header px-2 mb-1">
+                            <div class="col-3">Set</div>
+                            <div class="col-4" data-weight-label>Weight (kg)</div>
+                            <div class="col-3">Reps</div>
+                            <div class="col-2"></div>
+                        </div>
+
+                        <div id="sets-container" class="sets-container" data-summary="#addSetsSummary">
+                            <div class="set-entry">
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-3"><input type="number" min="1" class="form-control" name="Sets[0].SetNumber" value="1" aria-label="Set number" required /></div>
+                                    <div class="col-4"><input type="number" min="0" class="form-control" name="Sets[0].Weight" aria-label="Weight in kg" placeholder="0" required /></div>
+                                    <div class="col-3"><input type="number" min="0" class="form-control" name="Sets[0].Reps" aria-label="Reps" placeholder="0" required /></div>
+                                    <div class="col-2"><button type="button" class="btn btn-light remove-set" title="Remove set" aria-label="Remove set"><i class="fa-solid fa-xmark"></i></button></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-outline-primary btn-sm add-set mt-1" data-target="#sets-container" data-template="#set-template">
+                            <i class="fa-solid fa-plus me-1"></i> Add set
+                        </button>
+                        <div class="form-text">New sets copy the weight and reps of the set above.</div>
+                    }
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="addSessionForm" class="btn btn-primary px-4">Save session</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<template id="set-template">
+    <div class="set-entry">
+        <div class="row g-2 align-items-center">
+            <div class="col-3"><input type="number" min="1" class="form-control" name="Sets[0].SetNumber" aria-label="Set number" required /></div>
+            <div class="col-4"><input type="number" min="0" class="form-control" name="Sets[0].Weight" aria-label="Weight in kg" placeholder="0" required /></div>
+            <div class="col-3"><input type="number" min="0" class="form-control" name="Sets[0].Reps" aria-label="Reps" placeholder="0" required /></div>
+            <div class="col-2"><button type="button" class="btn btn-light remove-set" title="Remove set" aria-label="Remove set"><i class="fa-solid fa-xmark"></i></button></div>
+        </div>
+    </div>
+</template>

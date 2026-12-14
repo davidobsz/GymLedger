@@ -1,0 +1,85 @@
+@model GymLedger.Views.Areas.Ledger.FastView
+@{
+    var title = string.IsNullOrEmpty(Model.Name) ? Model.TargetHours + " hour fast" : Model.Name;
+}
+
+<div class="modal fade" id="fastDetailModal" tabindex="-1" aria-labelledby="fastDetailModalLabel" aria-hidden="true"
+     data-start-utc="@Model.StartUtc" data-end-utc="@Model.EndUtc" data-target-hours="@Model.TargetHours">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-header-icon"><i class="fa-solid @(Model.IsActive ? "fa-hourglass-half" : "fa-hourglass-end")"></i></span>
+                <div class="me-auto min-w-0">
+                    <h5 class="modal-title text-truncate" id="fastDetailModalLabel">@title</h5>
+                    <div class="modal-subtitle" id="fastDetailSummary">@(Model.IsActive ? "Running" : "Finished")</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                @using (Html.BeginForm("EditFast", "Ledger", FormMethod.Post, new { role = "form", id = "editFastForm", novalidate = "novalidate" }))
+                {
+                    @Html.HiddenFor(m => m.UniqueId)
+
+                    <div class="row g-3">
+                        <div class="col-sm-5">
+                            <label for="editFastTargetHours" class="form-label">Length</label>
+                            <div class="input-group">
+                                <input type="number" id="editFastTargetHours" name="TargetHours" class="form-control" min="1" max="168" step="1" value="@Model.TargetHours" required />
+                                <span class="input-group-text">hours</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-7">
+                            <label for="editFastName" class="form-label">Name <span class="text-muted fw-normal">(optional)</span></label>
+                            <input type="text" id="editFastName" name="Name" class="form-control" maxlength="50" value="@Model.Name" />
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-0">
+                        <div class="col-sm-6">
+                            <label for="editFastStart" class="form-label">Started</label>
+                            <input type="datetime-local" id="editFastStart" class="form-control" data-utc="@Model.StartUtc" data-utc-target="#editFastStartUtc" required />
+                            <input type="hidden" name="StartTimeUtc" id="editFastStartUtc" value="@Model.StartUtc" />
+                        </div>
+                        @if (!Model.IsActive)
+                        {
+                            <div class="col-sm-6">
+                                <label for="editFastEnd" class="form-label">Ended</label>
+                                <input type="datetime-local" id="editFastEnd" class="form-control" data-utc="@Model.EndUtc" data-utc-target="#editFastEndUtc" required />
+                                <input type="hidden" name="EndTimeUtc" id="editFastEndUtc" value="@Model.EndUtc" />
+                            </div>
+                        }
+                    </div>
+                    <div class="form-text">Times are shown in your own time zone.</div>
+                }
+
+                @using (Html.BeginForm("EndFast", "Ledger", FormMethod.Post, new { id = "endFastForm" }))
+                {
+                    @Html.HiddenFor(m => m.UniqueId, new { id = "endFastUniqueId" })
+                }
+
+                @using (Html.BeginForm("DeleteFast", "Ledger", FormMethod.Post, new { id = "deleteFastForm" }))
+                {
+                    @Html.HiddenFor(m => m.UniqueId, new { id = "deleteFastUniqueId" })
+                }
+            </div>
+
+            <div class="modal-footer justify-content-between">
+                <button type="submit" form="deleteFastForm" class="btn btn-outline-danger">
+                    <i class="fa-solid fa-trash-can me-1"></i> Delete
+                </button>
+                <div class="d-flex gap-2 flex-wrap justify-content-end">
+                    @if (Model.IsActive)
+                    {
+                        <button type="submit" form="endFastForm" class="btn btn-light"><i class="fa-solid fa-stop me-1 text-danger"></i> End fast</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    }
+                    <button type="submit" form="editFastForm" class="btn btn-primary px-4">Save changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
