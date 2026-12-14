@@ -4,6 +4,7 @@ using GymLedger.Helpers.CookieAuth;
 using GymLedger.Views.Areas.Ledger;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -49,8 +50,8 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
             using (Data.DataContext db = new Data.DataContext())
             {
 
-                var user = db.Users.FirstOrDefault(u => u.Username == this.Query.UserIdentity.Username);
-                var orm = db.OneRepMaxes.Where(e => e.UserId == user.Id && e.UniqueId == this.Query.UniqueId).SingleOrDefault();
+                var user = db.Users.AsNoTracking().FirstOrDefault(u => u.Username == this.Query.UserIdentity.Username);
+                var orm = db.OneRepMaxes.AsNoTracking().Where(e => e.UserId == user.Id && e.UniqueId == this.Query.UniqueId).SingleOrDefault();
 
                 OneRepMaxView view = new OneRepMaxView
                 {

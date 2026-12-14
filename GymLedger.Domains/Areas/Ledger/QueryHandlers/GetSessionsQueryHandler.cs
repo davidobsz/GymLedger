@@ -1,17 +1,10 @@
 ﻿using GymLedger.Domains.Areas.Ledger.Querys;
 using GymLedger.Domains.BaseQuerys;
-using GymLedger.Helpers.CookieAuth;
 using GymLedger.Views.Areas.Ledger;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Web.Security;
-using System.Web;
-using GymLedger.Models;
-using System.Web.UI.WebControls;
-using GymLedger.Models.Models;
 
 namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
 {
@@ -36,6 +29,10 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
         }
     }
 
+    /// <summary>
+    /// The sessions tables (all sessions, or one exercise's). Sorting, searching and paging happen in the
+    /// database, and only the sets of the sessions on the requested page are loaded.
+    /// </summary>
     public class GetSessionsQueryHandler : IQueryHandler<GetSessionsQuery, GetSessionView>
     {
         internal GetSessionsQuery Query;
@@ -45,111 +42,148 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
             Query = query;
         }
 
+        private class Row
+        {
+            public int Id { get; set; }
+            public string UniqueId { get; set; }
+            public DateTime? Date { get; set; }
+            public DateTime? DateAdded { get; set; }
+            public DateTime? SortDate { get; set; }
+            public string Exercise { get; set; }
+            public int NumOfSets { get; set; }
+            public int TopWeight { get; set; }
+            public int Volume { get; set; }
+        }
+
         public GetSessionView Get()
         {
-
             using (Data.DataContext db = new Data.DataContext())
             {
-                GetSessionView getSessionView = new GetSessionView();
+                GetSessionView view = new GetSessionView();
 
+                var username = this.Query.UserIdentity.Username;
+                var userId = db.Users.Where(u => u.Username == username).Select(u => (int?)u.Id).SingleOrDefault();
+                if (userId == null) return view;
+                int uid = userId.Value;
+
+                var sessions = db.Sessions.AsNoTracking().Where(s => s.UserId == uid);
+
+                int? exerciseId = null;
                 if (this.Query.UniqueId != "0000")
                 {
-                    var user1 = db.Users.SingleOrDefault(u => u.Username == this.Query.UserIdentity.Username);
-                    var exercises1 = db.Exercises.Where(e => e.User.Username == this.Query.UserIdentity.Username && e.UniqueId == this.Query.UniqueId).SingleOrDefault();
+                    exerciseId = db.Exercises
+                        .Where(e => e.UserId == uid && e.UniqueId == this.Query.UniqueId)
+                        .Select(e => (int?)e.Id)
+                        .SingleOrDefault();
+                    if (exerciseId == null) return view;
 
-                    var sessions1 = (from s in db.Sessions
-                                    where s.User.Id == user1.Id && s.ExerciseId == exercises1.Id
-                                    select new SessionDetailView
-                                    {
-                                        SessionId = s.Id,
-                                        Exercise = exercises1.Name,
-                                        DateAdded = s.DateAdded,
-                                        Date = s.Date,
-                                        UniqueId = s.UniqueId,
-                                    }).ToList();
-
-                    // Retrieve sets and map them to their corresponding session
-                    var sets1 = db.Sets
-                                .Where(s => s.Session.User.Id == user1.Id)
-                                .Select(s => new
-                                {
-                                    s.SessionId,
-                                    Set = new SetView
-                                    {
-                                        SessionId = s.SessionId,
-                                        Reps = s.Reps,
-                                        SetNumber = s.SetNumber,
-                                        Weight = s.Weight,
-                                        BodyweightKg = s.BodyweightKg,
-                                        UniqueId = s.UniqueId
-                                    }
-                                }).ToList();
-
-                    // Assign sets to their respective sessions
-                    foreach (var session in sessions1)
-                    {
-                        var sets2 = sets1.Where(set => set.SessionId == session.SessionId)
-                                           .Select(set => set.Set)
-                                           .ToList();
-                        session.Sets = sets2;
-                        session.NumOfSets = sets2.Count;
-                        session.DateAddedAsString = DayText(session.DateAdded);
-                        // A session without a date (old data, or one saved through the API) used to crash the whole list
-                        session.DateAsString = DayText(session.Date ?? session.DateAdded);
-                    }
-                    getSessionView.Sessions = sessions1;
-
-                    return getSessionView;
-
+                    int eid = exerciseId.Value;
+                    sessions = sessions.Where(s => s.ExerciseId == eid);
                 }
 
-                var user = db.Users.SingleOrDefault(u => u.Username == this.Query.UserIdentity.Username);
-                var exercises = db.Exercises.Where(e => e.User.Username == this.Query.UserIdentity.Username);
-
-                var sessions = (from s in db.Sessions
-                                where s.User.Id == user.Id
-                                select new SessionDetailView
-                                {
-                                    SessionId = s.Id,
-                                    Exercise = exercises.Where(e => e.Id == s.ExerciseId).FirstOrDefault().Name,
-                                    DateAdded = s.DateAdded,
-                                    Date = s.Date,
-                                    UniqueId = s.UniqueId,
-                                }).ToList();
-
-                // Retrieve sets and map them to their corresponding session
-                var sets = db.Sets
-                            .Where(s => s.Session.User.Id == user.Id)
-                            .Select(s => new
-                            {
-                                s.SessionId,
-                                Set = new SetView
-                                {
-                                    SessionId = s.SessionId,
-                                    Reps = s.Reps,
-                                    SetNumber = s.SetNumber,
-                                    Weight = s.Weight,
-                                    BodyweightKg = s.BodyweightKg,
-                                    UniqueId = s.UniqueId
-                                }
-                            }).ToList();
-
-                // Assign sets to their respective sessions
-                foreach (var session in sessions)
+                var rows = sessions.Select(s => new Row
                 {
-                    var sets2 = sets.Where(set => set.SessionId == session.SessionId)
-                                       .Select(set => set.Set)
-                                       .ToList();
-                    session.Sets = sets2;
-                    session.NumOfSets = sets2.Count;
-                    session.DateAddedAsString = DayText(session.DateAdded);
-                    // A session without a date (old data, or one saved through the API) used to crash the whole list
-                        session.DateAsString = DayText(session.Date ?? session.DateAdded);
+                    Id = s.Id,
+                    UniqueId = s.UniqueId,
+                    Date = s.Date,
+                    DateAdded = s.DateAdded,
+                    SortDate = s.Date ?? s.DateAdded,
+                    Exercise = db.Exercises.Where(e => e.Id == s.ExerciseId && e.UserId == uid).Select(e => e.Name).FirstOrDefault(),
+                    NumOfSets = s.Sets.Count(),
+                    TopWeight = s.Sets.Max(x => (int?)x.Weight) ?? 0,
+                    Volume = s.Sets.Sum(x => (int?)(x.Weight * x.Reps)) ?? 0,
+                });
+
+                if (!string.IsNullOrEmpty(this.Query.Search))
+                {
+                    var search = this.Query.Search;
+                    rows = rows.Where(r => r.Exercise.Contains(search));
                 }
-                getSessionView.Sessions = sessions;
 
-                return getSessionView;
+                rows = SortRows(rows, this.Query.Sort, !"asc".Equals(this.Query.Order, StringComparison.OrdinalIgnoreCase));
 
+                List<Row> page;
+                if (this.Query.Limit.HasValue)
+                {
+                    view.Total = rows.Count();
+                    page = rows.Skip(this.Query.Offset).Take(this.Query.Limit.Value).ToList();
+                }
+                else
+                {
+                    page = rows.ToList();
+                    view.Total = page.Count;
+                }
+
+                // Sets for these sessions only
+                var sets = db.Sets.AsNoTracking().Where(x => x.Session.UserId == uid);
+                if (this.Query.Limit.HasValue)
+                {
+                    var ids = page.Select(r => r.Id).ToList();
+                    sets = sets.Where(x => ids.Contains(x.SessionId));
+                }
+                else if (exerciseId.HasValue)
+                {
+                    int eid = exerciseId.Value;
+                    sets = sets.Where(x => x.Session.ExerciseId == eid);
+                }
+
+                var setsBySession = sets
+                    .Select(s => new SetView
+                    {
+                        SessionId = s.SessionId,
+                        Reps = s.Reps,
+                        SetNumber = s.SetNumber,
+                        Weight = s.Weight,
+                        BodyweightKg = s.BodyweightKg,
+                        UniqueId = s.UniqueId
+                    })
+                    .ToList()
+                    .ToLookup(s => s.SessionId);
+
+                foreach (var r in page)
+                {
+                    var sessionSets = setsBySession[r.Id].ToList();
+                    view.Sessions.Add(new SessionDetailView
+                    {
+                        SessionId = r.Id,
+                        Exercise = r.Exercise,
+                        DateAdded = r.DateAdded,
+                        Date = r.Date,
+                        UniqueId = r.UniqueId,
+                        Sets = sessionSets,
+                        NumOfSets = sessionSets.Count,
+                        DateAddedAsString = DayText(r.DateAdded),
+                        // A session without a date (old data, or one saved through the API) used to crash the whole list
+                        DateAsString = DayText(r.Date ?? r.DateAdded),
+                    });
+                }
+
+                return view;
+            }
+        }
+
+        private static IQueryable<Row> SortRows(IQueryable<Row> rows, string sort, bool desc)
+        {
+            switch (sort)
+            {
+                case "Exercise":
+                    return desc ? rows.OrderByDescending(r => r.Exercise).ThenByDescending(r => r.SortDate).ThenByDescending(r => r.Id)
+                                : rows.OrderBy(r => r.Exercise).ThenByDescending(r => r.SortDate).ThenByDescending(r => r.Id);
+                case "NumOfSets":
+                    return desc ? rows.OrderByDescending(r => r.NumOfSets).ThenByDescending(r => r.SortDate).ThenByDescending(r => r.Id)
+                                : rows.OrderBy(r => r.NumOfSets).ThenByDescending(r => r.SortDate).ThenByDescending(r => r.Id);
+                case "TopSet":
+                    return desc ? rows.OrderByDescending(r => r.TopWeight).ThenByDescending(r => r.SortDate).ThenByDescending(r => r.Id)
+                                : rows.OrderBy(r => r.TopWeight).ThenByDescending(r => r.SortDate).ThenByDescending(r => r.Id);
+                case "Volume":
+                    return desc ? rows.OrderByDescending(r => r.Volume).ThenByDescending(r => r.SortDate).ThenByDescending(r => r.Id)
+                                : rows.OrderBy(r => r.Volume).ThenByDescending(r => r.SortDate).ThenByDescending(r => r.Id);
+                case "DateAddedAsString":
+                    return desc ? rows.OrderByDescending(r => r.DateAdded).ThenByDescending(r => r.Id)
+                                : rows.OrderBy(r => r.DateAdded).ThenBy(r => r.Id);
+                default:
+                    return desc ? rows.OrderByDescending(r => r.SortDate).ThenByDescending(r => r.Id)
+                                : rows.OrderBy(r => r.SortDate).ThenBy(r => r.Id);
             }
         }
 

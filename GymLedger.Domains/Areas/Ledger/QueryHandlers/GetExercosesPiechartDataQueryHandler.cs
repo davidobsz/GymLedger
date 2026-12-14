@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -45,30 +46,35 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
             {
                 GetExercisesPiechartDataView view = new GetExercisesPiechartDataView();
 
-                var user = db.Users.FirstOrDefault(u => u.Username == this.Query.UserIdentity.Username);
+                var user = db.Users.AsNoTracking().FirstOrDefault(u => u.Username == this.Query.UserIdentity.Username);
 
                 // Get the dates from the query and filter the exercises by the date range if provided
                 DateTime? startDate = Query.DatesReport?.StartDate;
                 DateTime? endDate = Query.DatesReport?.EndDate;
 
-                var exercises = db.Exercises.Where(e => e.User.Id == user.Id).ToList();
+                var exercises = db.Exercises.AsNoTracking().Where(e => e.User.Id == user.Id).Select(e => new { e.Id, e.Name }).ToList();
+
+                // One grouped count for all exercises (this used to run a count query per exercise)
+                var sessionsQuery = db.Sessions.Where(s => s.UserId == user.Id);
+                if (startDate.HasValue)
+                {
+                    sessionsQuery = sessionsQuery.Where(s => s.Date >= startDate.Value);
+                }
+                if (endDate.HasValue)
+                {
+                    sessionsQuery = sessionsQuery.Where(s => s.Date <= endDate.Value);
+                }
+                var counts = sessionsQuery
+                    .GroupBy(s => s.ExerciseId)
+                    .Select(g => new { ExerciseId = g.Key, Count = g.Count() })
+                    .ToDictionary(x => x.ExerciseId, x => x.Count);
 
                 foreach (var exercise in exercises)
                 {
-                    var sessionsQuery = db.Sessions.Where(e => e.ExerciseId == exercise.Id && e.UserId == user.Id);
-
-                    // Apply the date filter if startDate and endDate are provided
-                    if (startDate.HasValue)
-                    {
-                        sessionsQuery = sessionsQuery.Where(s => s.Date >= startDate.Value);
-                    }
-                    if (endDate.HasValue)
-                    {
-                        sessionsQuery = sessionsQuery.Where(s => s.Date <= endDate.Value);
-                    }
-
+                    int count;
+                    counts.TryGetValue(exercise.Id, out count);
                     view.Exercise.Add(exercise.Name.ToString());
-                    view.Sessions.Add(sessionsQuery.Count());
+                    view.Sessions.Add(count);
                 }
 
                 return view;

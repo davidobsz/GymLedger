@@ -17,6 +17,7 @@ namespace GymLedger.Domains.Account
             user.SecurityVersion += 1;
             user.DateModified = DateTime.UtcNow;
             RefreshTokenHelper.RevokeAll(db, user.Id);
+            Helpers.CookieAuth.AuthCookieHelper.ForgetUser(user.Username);
         }
 
         /// <summary>Same as above for a username, with its own database context. Saves.</summary>
@@ -29,6 +30,7 @@ namespace GymLedger.Domains.Account
 
                 SignOutEverywhere(db, user);
                 db.SaveChanges();
+                Helpers.CookieAuth.AuthCookieHelper.ForgetUser(user.Username);
             }
         }
 

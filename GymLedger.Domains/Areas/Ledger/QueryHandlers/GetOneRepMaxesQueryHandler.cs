@@ -5,6 +5,7 @@ using GymLedger.Models.Models;
 using GymLedger.Views.Areas.Ledger;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -50,7 +51,7 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
 
                 if (this.Query.UniqueId != "0000")
                 {
-                    var user1 = db.Users.SingleOrDefault(u => u.Username == this.Query.UserIdentity.Username);
+                    var user1 = db.Users.AsNoTracking().SingleOrDefault(u => u.Username == this.Query.UserIdentity.Username);
                     var exercises1 = db.Exercises.Where(e => e.User.Username == this.Query.UserIdentity.Username && e.UniqueId == this.Query.UniqueId).SingleOrDefault();
 
                     var oneRepMaxes1 = (from s in db.OneRepMaxes
@@ -68,7 +69,7 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                     return view;
                 }
 
-                var user = db.Users.SingleOrDefault(u => u.Username == this.Query.UserIdentity.Username);
+                var user = db.Users.AsNoTracking().SingleOrDefault(u => u.Username == this.Query.UserIdentity.Username);
                 var exercises = db.Exercises.Where(e => e.User.Username == this.Query.UserIdentity.Username);
 
                 var oneRepMaxes = (from s in db.OneRepMaxes

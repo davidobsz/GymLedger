@@ -139,6 +139,7 @@ namespace GymLedger.Domains.Account
                 user.PreviousPasswords.Add(previousPassword);
                 user.Password = PasswordHelper.HashPassword(newPassword);
                 db.SaveChanges();
+                Helpers.CookieAuth.AuthCookieHelper.ForgetUser(user.Username);
 
                 return user;
             }

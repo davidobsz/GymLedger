@@ -3,6 +3,7 @@ using GymLedger.Domains.BaseQuerys;
 using GymLedger.Views.Areas.Ledger;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -45,7 +46,7 @@ namespace GymLedger.Domains.Api.QueryHandler
             {
                 OneRepMaxApiView view = new OneRepMaxApiView();
 
-                var user = db.Users.SingleOrDefault(u => u.Username == this.Query.UserIdentity.Username);
+                var user = db.Users.AsNoTracking().SingleOrDefault(u => u.Username == this.Query.UserIdentity.Username);
                 var exercises = db.Exercises.Where(e => e.User.Username == this.Query.UserIdentity.Username);
 
                 var oneRepMax = (from s in db.OneRepMaxes

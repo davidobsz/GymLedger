@@ -49,11 +49,11 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                     Progress = new List<float>()
                 };
 
-                var user = db.Users.FirstOrDefault(u => u.Username == Query.UserIdentity.Username);
+                var user = db.Users.AsNoTracking().FirstOrDefault(u => u.Username == Query.UserIdentity.Username);
                 if (user == null) return view;
 
-                var exercises = db.Exercises.Where(e => e.User.Id == user.Id).ToList();
-                var sessions = db.Sessions
+                var exercises = db.Exercises.AsNoTracking().Where(e => e.User.Id == user.Id).ToList();
+                var sessions = db.Sessions.AsNoTracking()
                                 .Where(s => s.UserId == user.Id)
                                 .Include(s => s.Sets)
                                 .ToList();

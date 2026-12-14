@@ -100,6 +100,7 @@ namespace GymLedger.Domains.Areas.Profile.CommandHandlers
 
                 // Removes every row the user owns (sessions, 1RMs, cardio and GPS routes, goals, friends...)
                 GymLedger.Domains.Account.AccountData.DeleteAccount(db, user.Id);
+                Helpers.CookieAuth.AuthCookieHelper.ForgetUser(user.Username);
 
                 var response = new DataCommandResponse();
 

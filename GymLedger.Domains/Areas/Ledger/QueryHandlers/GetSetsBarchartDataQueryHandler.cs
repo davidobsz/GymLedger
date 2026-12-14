@@ -46,7 +46,7 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
             {
                 GetSetsBarchartDataView view = new GetSetsBarchartDataView();
 
-                var user = db.Users.FirstOrDefault(u => u.Username == this.Query.UserIdentity.Username);
+                var user = db.Users.AsNoTracking().FirstOrDefault(u => u.Username == this.Query.UserIdentity.Username);
 
                 if (user == null) return view;
 
@@ -54,23 +54,28 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                 DateTime? startDate = Query.DatesReport?.StartDate;
                 DateTime? endDate = Query.DatesReport?.EndDate;
 
-                var exercises = db.Exercises.Where(e => e.User.Id == user.Id).ToList();
+                var exercises = db.Exercises.AsNoTracking().Where(e => e.User.Id == user.Id).Select(e => new { e.Id, e.Name }).ToList();
+
+                // One grouped count for all exercises (this used to run a count query per exercise)
+                var sessionsQuery = db.Sessions.Where(s => s.UserId == user.Id);
+                if (startDate.HasValue)
+                {
+                    sessionsQuery = sessionsQuery.Where(s => s.Date >= startDate.Value);
+                }
+                if (endDate.HasValue)
+                {
+                    sessionsQuery = sessionsQuery.Where(s => s.Date <= endDate.Value);
+                }
+                var counts = sessionsQuery
+                    .SelectMany(s => s.Sets)
+                    .GroupBy(set => set.Session.ExerciseId)
+                    .Select(g => new { ExerciseId = g.Key, Count = g.Count() })
+                    .ToDictionary(x => x.ExerciseId, x => x.Count);
 
                 foreach (var exercise in exercises)
                 {
-                    var setsQuery = db.Sessions.Where(e => e.ExerciseId == exercise.Id && e.UserId == user.Id).Include(s => s.Sets);
-
-                    // Apply the date filter if startDate and endDate are provided
-                    if (startDate.HasValue)
-                    {
-                        setsQuery = setsQuery.Where(s => s.Date >= startDate.Value);
-                    }
-                    if (endDate.HasValue)
-                    {
-                        setsQuery = setsQuery.Where(s => s.Date <= endDate.Value);
-                    }
-                    int totalSets = setsQuery.SelectMany(s => s.Sets).Count();
-
+                    int totalSets;
+                    counts.TryGetValue(exercise.Id, out totalSets);
                     view.Exercise.Add(exercise.Name.ToString());
                     view.Sets.Add(totalSets);
                 }

@@ -4,6 +4,7 @@ using GymLedger.Domains.BaseQuerys;
 using GymLedger.Views.Areas.Ledger;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -47,7 +48,7 @@ namespace GymLedger.Domains.Api.QueryHandler
             {
                 GetSessionView getSessionView = new GetSessionView();
 
-                var user = db.Users.SingleOrDefault(u => u.Username == this.Query.UserIdentity.Username);
+                var user = db.Users.AsNoTracking().SingleOrDefault(u => u.Username == this.Query.UserIdentity.Username);
                 var exercises = db.Exercises.Where(e => e.User.Username == user.Username);
 
                 var sessions = (from s in db.Sessions

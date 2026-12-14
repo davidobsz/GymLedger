@@ -68,6 +68,21 @@ namespace GymLedger.Data
             modelBuilder.Entity<CardioActivity>().Property(c => c.BestEfforts).HasMaxLength(400);
             modelBuilder.Entity<CardioActivity>().HasIndex(c => new { c.UserId, c.StartTime });
             modelBuilder.Entity<CardioActivity>().HasIndex(c => c.UniqueId);
+
+            // Every signed-in request looks the user up by name. nvarchar(max) can't be indexed, so cap it
+            // (new names are 3 to 30 characters and the login form already refuses anything over 100).
+            modelBuilder.Entity<User>().Property(u => u.Username).HasMaxLength(100);
+            modelBuilder.Entity<User>().HasIndex(u => u.Username);
+
+            // Lists and charts read one user's rows by date
+            modelBuilder.Entity<Session>().HasIndex(s => new { s.UserId, s.Date });
+            modelBuilder.Entity<OneRepMax>().HasIndex(o => new { o.UserId, o.Date });
+            modelBuilder.Entity<PreviousLogin>().HasIndex(l => new { l.UserId, l.LoginDate });
+            modelBuilder.Entity<Fast>().HasIndex(f => new { f.UserId, f.StartTime });
+
+            // Friend lists look up both sides of a friendship
+            modelBuilder.Entity<Friendship>().HasIndex(f => f.RequesterId);
+            modelBuilder.Entity<Friendship>().HasIndex(f => f.AddresseeId);
         }
     }
 }

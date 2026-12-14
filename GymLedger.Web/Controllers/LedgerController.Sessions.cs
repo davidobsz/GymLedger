@@ -103,16 +103,27 @@ namespace GymLedger.Web.Controllers
         }
 
         [HttpGet]
-        public JsonResult GetSessions(string? uniqueId)
+        // The sessions tables page on the server (bootstrap-table sends offset, limit, search, sort and order).
+        // Without a limit every session comes back, which the dashboard uses for its stats.
+        public JsonResult GetSessions(string? uniqueId, int? offset, string? limit, string? search, string? sort, string? order)
         {
             if (ModelState.IsValid)
             {
                 try
                 {
-                    var handler = LedgerFactory.GetSessionsQueryHandler(new GetSessionsQuery(this.HttpContext, string.IsNullOrEmpty(uniqueId) ? "0000" : uniqueId));
+                    var query = new GetSessionsQuery(this.HttpContext, string.IsNullOrEmpty(uniqueId) ? "0000" : uniqueId)
+                    {
+                        Offset = offset ?? 0,
+                        // "All" (or anything that isn't a number) means no paging
+                        Limit = int.TryParse(limit, out var pageSize) ? pageSize : (int?)null,
+                        Search = search,
+                        Sort = sort,
+                        Order = order
+                    };
+                    var handler = LedgerFactory.GetSessionsQueryHandler(query);
                     var response = handler.Get();
 
-                    return Json(new { total = response.Sessions.Count, rows = response.Sessions }, JsonRequestBehavior.AllowGet);
+                    return Json(new { total = response.Total, rows = response.Sessions }, JsonRequestBehavior.AllowGet);
                 }
                 catch (Exception ex)
                 {
