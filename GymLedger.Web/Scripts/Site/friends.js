@@ -38,7 +38,7 @@ var GL_FRIEND_BOARDS = [
       text: function (v) { return glPlural(v, 'week', 'weeks'); } },
     { key: 'volume', title: 'Volume, last 30 days', icon: 'fa-weight-hanging', shared: 'activity',
       value: function (p) { return p.Activity ? p.Activity.Volume30Days : null; },
-      text: function (v) { return glNumber(Math.round(v)) + ' kg'; } },
+      text: function (v) { return glNumber(Math.round(glToUnit(v))) + ' ' + glUnit(); } },
     { key: 'goals', title: 'Goals achieved', icon: 'fa-trophy', shared: 'goals',
       value: function (p) { return p.Goals ? p.Goals.Achieved : null; },
       text: function (v) { return glPlural(v, 'goal', 'goals'); } },
@@ -163,8 +163,8 @@ function glFriendLiftsHtml(people) {
             var top = lift.EstimatedMax === best;
             return '<td class="text-end' + (p.IsMe ? ' is-me' : '') + '">' +
                 (top ? '<i class="fa-solid fa-crown text-warning me-1" title="Strongest"></i>' : '') +
-                '<span class="fw-semibold">' + esc(glNumber(lift.EstimatedMax)) + ' kg</span>' +
-                '<div class="small text-muted">' + esc(lift.BestSet) + '</div></td>';
+                '<span class="fw-semibold">' + esc(glWeight(lift.EstimatedMax)) + '</span>' +
+                '<div class="small text-muted">' + esc(glKgText(lift.BestSet)) + '</div></td>';
         }).join('') + '</tr>';
     }).join('');
 
@@ -274,7 +274,7 @@ function glFriendCompare(username) {
             if (win) wins[mine ? 'me' : 'them']++;
             return '<div class="friend-bar' + (mine ? ' is-me' : '') + (win ? ' is-win' : '') + '">' +
                 '<span class="friend-bar-fill" style="width:' + Math.round(lift.EstimatedMax / max * 100) + '%"></span>' +
-                '<span class="friend-bar-text">' + esc(glFriendName(mine ? me : them)) + ' · <strong>' + esc(glNumber(lift.EstimatedMax)) + ' kg</strong> <span class="text-muted">(' + esc(lift.BestSet) + ')</span></span>' +
+                '<span class="friend-bar-text">' + esc(glFriendName(mine ? me : them)) + ' · <strong>' + esc(glWeight(lift.EstimatedMax)) + '</strong> <span class="text-muted">(' + esc(glKgText(lift.BestSet)) + ')</span></span>' +
                 '</div>';
         }
         return '<div class="mb-3"><div class="fw-semibold small mb-1">' + esc(row.name) + '</div>' + bar(a, c, true) + bar(c, a, false) + '</div>';
@@ -288,7 +288,7 @@ function glFriendCompare(username) {
         if (!p.Goals) return '<div class="small text-muted">Not shared</div>';
         if (!p.Goals.Active.length) return '<div class="small text-muted">No goals in progress</div>';
         return p.Goals.Active.slice(0, 4).map(function (g) {
-            return '<div class="mb-2"><div class="d-flex justify-content-between small"><span class="text-truncate me-2">' + esc(g.Title) + '</span><span class="fw-semibold">' + g.Progress + '%</span></div>' +
+            return '<div class="mb-2"><div class="d-flex justify-content-between small"><span class="text-truncate me-2">' + esc(glKgText(g.Title)) + '</span><span class="fw-semibold">' + g.Progress + '%</span></div>' +
                 glGoalProgressBar({ Progress: g.Progress, IsAchieved: false }) + '</div>';
         }).join('');
     }
@@ -438,8 +438,8 @@ function glFeedItemHtml(item) {
         '    <span class="text-truncate"><span class="fw-semibold">' + esc(who) + '</span></span>' +
         '    <span class="small text-muted text-nowrap">' + esc(glFeedWhen(item.WhenIso)) + '</span>' +
         '  </div>' +
-        '  <div><i class="fa-solid ' + icon + ' me-2"></i><span class="fw-semibold">' + esc(item.Title) + '</span>' + badge + '</div>' +
-        (item.Detail ? '  <div class="small text-muted">' + esc(item.Detail) + '</div>' : '') +
+        '  <div><i class="fa-solid ' + icon + ' me-2"></i><span class="fw-semibold">' + esc(glKgText(item.Title)) + '</span>' + badge + '</div>' +
+        (item.Detail ? '  <div class="small text-muted">' + esc(glKgText(item.Detail)) + '</div>' : '') +
         '  <div class="friend-kudos-row">' + glFeedKudosHtml(item) + '</div>' +
         '</div>' +
         '</div>' +

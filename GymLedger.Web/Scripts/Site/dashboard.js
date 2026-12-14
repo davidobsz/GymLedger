@@ -39,7 +39,7 @@ $(function () {
         $('#statExercises').text(exercises.length);
         $('#statSessions').text(sessions.length);
         $('#statWeek').text(lastWeek + (lastWeek === 1 ? ' session' : ' sessions'));
-        $('#statVolume').text(volume >= 10000 ? glNumber(volume / 1000) + ' t' : glNumber(volume) + ' kg');
+        $('#statVolume').text(glVolumeText(volume));
 
         // Recent sessions
         var $recent = $('#recentSessions').empty();
@@ -54,9 +54,9 @@ $(function () {
                     '  <span class="flex-grow-1 min-w-0">' +
                     '    <span class="d-block fw-semibold text-truncate">' + esc(s.Exercise) + '</span>' +
                     '    <span class="d-block small text-muted">' + esc(glFormatDate(s._date)) + ' \u00b7 ' + s.NumOfSets + (s.NumOfSets === 1 ? ' set' : ' sets') +
-                    (top ? ' \u00b7 top set ' + glNumber(top.Weight) + ' kg \u00d7 ' + top.Reps : '') + '</span>' +
+                    (top ? ' \u00b7 top set ' + glWeight(top.Weight) + ' \u00d7 ' + top.Reps : '') + '</span>' +
                     '  </span>' +
-                    '  <span class="text-end small"><span class="fw-semibold">' + glNumber(glSessionVolume(s)) + ' kg</span><br><span class="text-muted">volume</span></span>' +
+                    '  <span class="text-end small"><span class="fw-semibold">' + glWeight(glSessionVolume(s)) + '</span><br><span class="text-muted">volume</span></span>' +
                     '</a>');
             });
         }

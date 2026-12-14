@@ -9,8 +9,20 @@ function glIsoDate(iso) {
     return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
 }
 
+// A kg value in the chosen unit (kg or lb, prefs.js)
 function glKg(value) {
-    return value == null ? '' : glNumber(value) + ' kg';
+    return value == null ? '' : glWeight(value);
+}
+
+// A copy of a goal with the server's "100 kg" texts in the chosen unit (cardio goals have no weights)
+function glGoalForDisplay(g) {
+    if (!g || g.IsCardio || !glIsLb()) return g;
+    var copy = $.extend({}, g);
+    copy.Title = glKgText(g.Title);
+    copy.CurrentText = glKgText(g.CurrentText);
+    copy.StartText = glKgText(g.StartText);
+    if (g.Calories) copy.Calories = $.extend({}, g.Calories, { Summary: glKgText(g.Calories.Summary), Warning: glKgText(g.Calories.Warning) });
+    return copy;
 }
 
 function glGoalDeadline(g) {
@@ -57,12 +69,13 @@ function glGoalStart(g) {
 }
 
 function glGoalCardHtml(g) {
+    g = glGoalForDisplay(g);
     var esc = GL.escapeHtml;
     var footLeft = g.IsCardio ? (g.StartText || '')
         : g.StartValue != null ? 'Started at ' + glGoalStart(g) : 'Target ' + glKg(g.TargetWeight);
     var footRight = g.IsCardio ? (g.NeededText || 'Target ' + g.TargetText)
         : g.NeededPerWeek != null && g.NeededPerWeek > 0
-            ? 'Needs ~' + glNumber(g.NeededPerWeek) + ' kg a week'
+            ? 'Needs ~' + glKg(g.NeededPerWeek) + ' a week'
             : (g.StartValue != null ? 'Target ' + glKg(g.TargetWeight) : '');
 
     var actions = g.IsBodyweight
@@ -95,6 +108,7 @@ function glGoalCardHtml(g) {
 }
 
 function glGoalAchievedHtml(g) {
+    g = glGoalForDisplay(g);
     var esc = GL.escapeHtml;
     return '<a href="#" class="list-group-item list-group-item-action d-flex align-items-center gap-3" data-goal="' + esc(g.UniqueId) + '">' +
         '  <span class="gl-list-icon goal-achieved-icon"><i class="fa-solid fa-trophy"></i></span>' +
@@ -108,6 +122,7 @@ function glGoalAchievedHtml(g) {
 
 // Small version for the dashboard
 function glGoalMiniHtml(g, detailsUrl) {
+    g = glGoalForDisplay(g);
     var esc = GL.escapeHtml;
     return '<a class="list-group-item list-group-item-action" href="' + detailsUrl + '">' +
         '  <div class="d-flex justify-content-between align-items-center gap-2 mb-1">' +
@@ -247,16 +262,17 @@ function glSetupAddGoal($modal) {
         } else if (type() === 'Bodyweight') {
             var from = parseFloat($modal.find('#goalStartWeight').val());
             var to = parseFloat($modal.find('#goalTargetBodyweight').val());
-            text = to ? 'Reach ' + glKg(to) + ' bodyweight' + (from ? ' (' + (to < from ? 'lose ' : 'gain ') + glKg(Math.abs(to - from)) + ')' : '') : '';
+            // Typed values are already in the chosen unit
+            text = to ? 'Reach ' + glUnitText(to) + ' bodyweight' + (from ? ' (' + (to < from ? 'lose ' : 'gain ') + glUnitText(Math.abs(to - from)) + ')' : '') : '';
         } else {
             var ex = $modal.find('#goalExercise').val();
             var sets = parseInt($modal.find('#goalSets').val(), 10) || 1;
             var reps = parseInt($modal.find('#goalReps').val(), 10) || 1;
             var w = parseFloat($modal.find('#goalWeight').val());
             if (ex && w) {
-                text = sets <= 1 && reps <= 1 ? ex + ' ' + glKg(w)
-                    : sets <= 1 ? ex + ' ' + glKg(w) + ' \u00d7 ' + reps
-                    : ex + ' ' + sets + '\u00d7' + reps + ' at ' + glKg(w);
+                text = sets <= 1 && reps <= 1 ? ex + ' ' + glUnitText(w)
+                    : sets <= 1 ? ex + ' ' + glUnitText(w) + ' \u00d7 ' + reps
+                    : ex + ' ' + sets + '\u00d7' + reps + ' at ' + glUnitText(w);
             }
         }
         var $date = $modal.find('#goalTargetDate');

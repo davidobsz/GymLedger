@@ -175,7 +175,8 @@ window.GL = (function ($) {
             $.ajax({
                 url: $form.attr('action'),
                 type: 'POST',
-                data: $form.serialize(),
+                // Weights typed in lb go to the server in kg (prefs.js)
+                data: window.glSerializeWithUnits ? glSerializeWithUnits($form) : $form.serialize(),
                 // Never leave the button spinning forever if the server doesn't answer
                 timeout: 30000
             }).done(function (response) {

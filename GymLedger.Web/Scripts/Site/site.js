@@ -85,7 +85,7 @@ function glDateSorter(a, b) {
 }
 
 function glKgFormatter(value) {
-    return value == null || value === '' ? '' : glNumber(value) + ' kg';
+    return value == null || value === '' ? '' : glWeight(value);
 }
 
 function glSetsFormatter(value) {
@@ -93,7 +93,7 @@ function glSetsFormatter(value) {
 }
 
 function glVolumeFormatter(value, row) {
-    return glNumber(glSessionVolume(row)) + ' kg';
+    return glWeight(glSessionVolume(row));
 }
 
 function glVolumeSorter(a, b, rowA, rowB) {
@@ -106,9 +106,9 @@ function glTopSetFormatter(value, row) {
     // Bodyweight sets: the weight already includes bodyweight; show how it splits
     var extra = top.BodyweightKg != null ? top.Weight - top.BodyweightKg : null;
     var tag = top.BodyweightKg != null
-        ? '<span class="bw-tag" title="Bodyweight ' + glNumber(top.BodyweightKg) + ' kg' + (extra > 0 ? ' + ' + glNumber(extra) + ' kg extra' : '') + '">BW' + (extra > 0 ? ' +' + glNumber(extra) : '') + '</span>'
+        ? '<span class="bw-tag" title="Bodyweight ' + glWeight(top.BodyweightKg) + (extra > 0 ? ' + ' + glWeight(extra) + ' extra' : '') + '">BW' + (extra > 0 ? ' +' + glNumber(glToUnit(extra)) : '') + '</span>'
         : '';
-    return glNumber(top.Weight) + ' kg × ' + top.Reps + tag;
+    return glWeight(top.Weight) + ' × ' + top.Reps + tag;
 }
 
 function glTopSetSorter(a, b, rowA, rowB) {
@@ -255,7 +255,7 @@ $(document).on('click', '[data-empty-trigger]', function (e) {
                     '<div class="result-callout mt-3">' +
                     '  <i class="fa-solid fa-trophy fa-xl"></i>' +
                     '  <div><div class="small">Estimated one rep max</div>' +
-                    '  <div class="result-value">' + GL.escapeHtml(glNumber(value)) + ' kg</div></div>' +
+                    '  <div class="result-value">' + GL.escapeHtml(glWeight(value)) + '</div></div>' +
                     '</div>');
             }
         }
@@ -282,7 +282,7 @@ function glUpdateSetsSummary($container) {
         sets++;
         volume += w * r;
     });
-    $($container.data('summary')).text(sets + (sets === 1 ? ' set' : ' sets') + ' · ' + glNumber(volume) + ' kg total volume' +
+    $($container.data('summary')).text(sets + (sets === 1 ? ' set' : ' sets') + ' · ' + glUnitText(volume) + ' total volume' +
         (bw.on ? ' (incl. bodyweight)' : ''));
 }
 
@@ -296,7 +296,8 @@ function glBodyweightState($form) {
     return {
         on: on,
         extra: on && $opts.find('[data-bw-extra]').is(':checked'),
-        kg: parseFloat($opts.data('bodyweight')) || 0
+        // In the chosen unit (kg or lb), like the weight inputs it is added to
+        kg: glToUnit(parseFloat($opts.data('bodyweight')) || 0)
     };
 }
 
@@ -306,7 +307,8 @@ function glSyncBodyweight($form) {
 
     // CSS shows the extra-weight switch whenever bodyweight is ticked (:has); the class covers older browsers
     $form.find('[data-bw-options]').toggleClass('bw-on', bw.on);
-    $form.find('[data-weight-label]').text(bw.on ? (bw.extra ? 'Extra weight (kg)' : 'Weight') : 'Weight (kg)');
+    var unit = glUnit();
+    $form.find('[data-weight-label]').text(bw.on ? (bw.extra ? 'Extra weight (' + unit + ')' : 'Weight') : 'Weight (' + unit + ')');
 
     $form.find('input[name$=".Weight"]').each(function () {
         var $input = $(this);
@@ -317,8 +319,8 @@ function glSyncBodyweight($form) {
         // Bodyweight only: the weight is your bodyweight, nothing to type (the server ignores the value)
         if (bodyweightOnly) $input.val(0);
         $input.toggleClass('d-none', bodyweightOnly);
-        $chip.text('Bodyweight' + (bw.kg ? ' · ' + glNumber(bw.kg) + ' kg' : '')).toggleClass('d-none', !bodyweightOnly);
-        $input.attr('aria-label', bw.extra ? 'Extra weight in kg' : 'Weight in kg');
+        $chip.text('Bodyweight' + (bw.kg ? ' · ' + glUnitText(bw.kg) : '')).toggleClass('d-none', !bodyweightOnly);
+        $input.attr('aria-label', bw.extra ? 'Extra weight in ' + unit : 'Weight in ' + unit);
     });
 
     var $sets = $form.find('.sets-container');
@@ -329,7 +331,7 @@ function glSyncBodyweight($form) {
 // and clear "Add extra weight" so it doesn't come back ticked next time
 function glBodyweightOff($form) {
     var $opts = $form.find('[data-bw-options]');
-    var kg = parseFloat($opts.data('bodyweight')) || 0;
+    var kg = glToUnit(parseFloat($opts.data('bodyweight')) || 0);
     var hadExtra = $opts.find('[data-bw-extra]').is(':checked');
     $form.find('input[name$=".Weight"]').each(function () {
         var extra = hadExtra ? (parseFloat(this.value) || 0) : 0;
@@ -448,6 +450,7 @@ function glAddSetRow($container, templateHtml) {
     var index = $container.find('.set-entry').length;
     var $last = $container.find('.set-entry').last();
     var $row = $(templateHtml.replace(/Sets\[0\]/g, 'Sets[' + index + ']'));
+    glMarkUnitsDone($row);
     $container.append($row);
 
     // Suggest the next set number and copy the previous set's weight and reps
