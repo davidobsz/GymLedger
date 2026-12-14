@@ -209,6 +209,9 @@
     <Content Include="Scripts\Site\Profile\profile.js" />
     <Content Include="Scripts\Site\site.js" />
     <Content Include="Scripts\Site\ui.js" />
+    <Content Include="Scripts\Site\prefs.js" />
+    <Content Include="Scripts\Site\plates.js" />
+    <Content Include="Views\Shared\_PlateCalculator.cshtml" />
     <Content Include="Scripts\Site\dashboard.js" />
     <Content Include="Scripts\Site\goals.js" />
     <Content Include="Scripts\Site\fasting.js" />

@@ -10,9 +10,19 @@
             ? "active" : "";
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
+    @* Apply the saved theme (prefs.js) before anything paints, so dark mode doesn't flash white *@
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('gl.theme');
+                if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-bs-theme', t);
+            } catch (e) { }
+        })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#2563eb">
     <title>@ViewBag.Title · GymLedger</title>
@@ -87,6 +97,24 @@
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><a class="dropdown-item" href="@Url.Action("Index", "Profile")"><i class="fa-solid fa-user-gear"></i> Account settings</a></li>
+                                    <li><a class="dropdown-item" href="#" data-open-plates><i class="fa-solid fa-weight-hanging"></i> Plate calculator</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    @* Display preferences, saved in this browser (prefs.js) *@
+                                    <li class="gl-pref-row">
+                                        <span class="gl-pref-label">Units</span>
+                                        <div class="btn-group btn-group-sm" role="group" aria-label="Weight units">
+                                            <button type="button" class="btn gl-pref-btn" data-set-unit="kg" aria-pressed="false">kg</button>
+                                            <button type="button" class="btn gl-pref-btn" data-set-unit="lb" aria-pressed="false">lb</button>
+                                        </div>
+                                    </li>
+                                    <li class="gl-pref-row">
+                                        <span class="gl-pref-label">Theme</span>
+                                        <div class="btn-group btn-group-sm" role="group" aria-label="Colour theme">
+                                            <button type="button" class="btn gl-pref-btn" data-set-theme="light" aria-pressed="false" title="Light"><i class="fa-solid fa-sun"></i><span class="visually-hidden">Light</span></button>
+                                            <button type="button" class="btn gl-pref-btn" data-set-theme="dark" aria-pressed="false" title="Dark"><i class="fa-solid fa-moon"></i><span class="visually-hidden">Dark</span></button>
+                                            <button type="button" class="btn gl-pref-btn" data-set-theme="auto" aria-pressed="false" title="Match my device"><i class="fa-solid fa-circle-half-stroke"></i><span class="visually-hidden">Match my device</span></button>
+                                        </div>
+                                    </li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
                                         @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { id = "logoutForm", @class = "m-0" }))
@@ -103,6 +131,7 @@
                 else
                 {
                     <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-light btn-sm gl-theme-quick" data-toggle-theme title="Switch light / dark" aria-label="Switch light or dark theme"><i class="fa-solid fa-circle-half-stroke"></i></button>
                         <a class="btn btn-light btn-sm px-3" href="@Url.Action("Login", "Account")">Log in</a>
                         <a class="btn btn-primary btn-sm px-3" href="@Url.Action("Register", "Account")">Sign up</a>
                     </div>
@@ -148,6 +177,11 @@
 
     @* Page-level anti-forgery token; the script below sends it as a header on every non-GET AJAX call *@
     <div id="antiForgeryToken" class="d-none">@Html.AntiForgeryToken()</div>
+
+    @if (isSignedIn)
+    {
+        @Html.Partial("_PlateCalculator")
+    }
 
     @Assets.Scripts("~/bundles/jquery")
     <script nonce="@GymLedger.Web.MvcApplication.CspNonce">

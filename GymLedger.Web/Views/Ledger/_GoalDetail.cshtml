@@ -9,7 +9,7 @@
             <div class="modal-header">
                 <span class="modal-header-icon"><i class="fa-solid @(Model.IsCardio ? Model.Icon : Model.IsBodyweight ? "fa-weight-scale" : "fa-bullseye")"></i></span>
                 <div class="me-auto min-w-0">
-                    <h5 class="modal-title text-truncate" id="goalDetailModalLabel">@Model.Title</h5>
+                    <h5 class="modal-title text-truncate" id="goalDetailModalLabel" data-kg-text>@Model.Title</h5>
                     <div class="modal-subtitle"><span class="goal-status goal-status-@Model.Status">@Model.StatusText</span></div>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -38,7 +38,7 @@
                     <div class="d-flex justify-content-between small mb-1">
                         <span>
                             @(Model.IsBodyweight ? "Current" : "Best so far")
-                            <strong>@(!Model.CurrentValue.HasValue ? "none yet" : !string.IsNullOrEmpty(Model.CurrentText) ? Model.CurrentText : w(Model.CurrentValue) + " kg")</strong>
+                            <strong data-kg-text>@(!Model.CurrentValue.HasValue ? "none yet" : !string.IsNullOrEmpty(Model.CurrentText) ? Model.CurrentText : w(Model.CurrentValue) + " kg")</strong>
                         </span>
                         <span class="fw-semibold">@Model.Progress%</span>
                     </div>
@@ -46,8 +46,8 @@
                         <div class="progress-bar @(Model.IsAchieved ? "bg-success" : "")" style="width: @Model.Progress%"></div>
                     </div>
                     <div class="d-flex justify-content-between small text-muted mt-1">
-                        <span>@(Model.StartValue.HasValue ? "Started at " + (!string.IsNullOrEmpty(Model.StartText) ? Model.StartText : w(Model.StartValue) + " kg") : "No history when set")</span>
-                        <span>Target @w(Model.TargetWeight) kg</span>
+                        <span data-kg-text>@(Model.StartValue.HasValue ? "Started at " + (!string.IsNullOrEmpty(Model.StartText) ? Model.StartText : w(Model.StartValue) + " kg") : "No history when set")</span>
+                        <span>Target <span data-kg="@w(Model.TargetWeight)">@w(Model.TargetWeight) kg</span></span>
                     </div>
                 </div>
                 }
@@ -63,10 +63,10 @@
                         }
                         else
                         {
-                            <div>@c.Summary</div>
+                            <div data-kg-text>@c.Summary</div>
                             if (!string.IsNullOrEmpty(c.Warning))
                             {
-                                <div class="goal-calories-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>@c.Warning</div>
+                                <div class="goal-calories-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i><span data-kg-text>@c.Warning</span></div>
                             }
                             <div class="text-muted mt-1">
                                 From your <a href="@Url.Action("MyStats", "Ledger")">My stats</a> (@(c.ActivityGuessed ? "Mifflin-St Jeor, activity guessed from your training days" : "Mifflin-St Jeor"), ~7,700 kcal per kg).
@@ -134,8 +134,8 @@
                         <div class="goal-weighin mb-3">
                             <label for="goalWeighIn" class="form-label">Log a weigh-in</label>
                             <div class="input-group">
-                                <input type="number" id="goalWeighIn" name="CurrentValue" class="form-control" min="20" max="400" step="any" placeholder="@w(Model.CurrentValue)" />
-                                <span class="input-group-text">kg</span>
+                                <input type="number" id="goalWeighIn" name="CurrentValue" class="form-control" min="20" max="400" step="any" placeholder="@w(Model.CurrentValue)" data-weight-input />
+                                <span class="input-group-text" data-unit>kg</span>
                             </div>
                             <div class="form-text">Leave empty to only change the target. A weigh-in also updates your bodyweight in My stats.</div>
                         </div>
@@ -144,8 +144,8 @@
                             <div class="col-6">
                                 <label for="editGoalWeight" class="form-label">Target bodyweight</label>
                                 <div class="input-group">
-                                    <input type="number" id="editGoalWeight" name="TargetWeight" class="form-control" min="20" max="400" step="any" value="@w(Model.TargetWeight)" required />
-                                    <span class="input-group-text">kg</span>
+                                    <input type="number" id="editGoalWeight" name="TargetWeight" class="form-control" min="20" max="400" step="any" value="@w(Model.TargetWeight)" required data-weight-input />
+                                    <span class="input-group-text" data-unit>kg</span>
                                 </div>
                             </div>
                             <div class="col-6">
@@ -182,8 +182,8 @@
                             <div class="col-4">
                                 <label for="editGoalWeight" class="form-label">Weight</label>
                                 <div class="input-group">
-                                    <input type="number" id="editGoalWeight" name="TargetWeight" class="form-control" min="1" max="1000" step="any" value="@w(Model.TargetWeight)" required />
-                                    <span class="input-group-text">kg</span>
+                                    <input type="number" id="editGoalWeight" name="TargetWeight" class="form-control" min="1" max="1000" step="any" value="@w(Model.TargetWeight)" required data-weight-input />
+                                    <span class="input-group-text" data-unit>kg</span>
                                 </div>
                             </div>
                         </div>

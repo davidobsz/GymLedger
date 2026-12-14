@@ -44,14 +44,14 @@
     Chart.defaults.plugins.tooltip.cornerRadius = 8;
     Chart.defaults.maintainAspectRatio = false;
 
-    // White background so downloaded PNGs aren't transparent
+    // Solid background (the card colour) so downloaded PNGs aren't transparent
     Chart.register({
         id: 'glWhiteBackground',
         beforeDraw: function (chart) {
             var ctx = chart.ctx;
             ctx.save();
             ctx.globalCompositeOperation = 'destination-over';
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? '#161d2a' : '#ffffff';
             ctx.fillRect(0, 0, chart.width, chart.height);
             ctx.restore();
         }
@@ -183,16 +183,16 @@
                     type: 'line',
                     data: {
                         labels: d.DataPoints.map(function (p) { return shortDate(p.Date); }),
-                        datasets: [lineDataset('Estimated 1RM', d.DataPoints.map(function (p) { return p.EstimatedOneRepMax; }), '#7c3aed')]
+                        datasets: [lineDataset('Estimated 1RM', d.DataPoints.map(function (p) { return glToUnit(p.EstimatedOneRepMax); }), '#7c3aed')]
                     },
                     options: {
                         plugins: {
                             legend: { display: false },
-                            tooltip: { callbacks: { label: function (c) { return ' ' + fixed(c.raw, 1) + ' kg'; } } }
+                            tooltip: { callbacks: { label: function (c) { return ' ' + fixed(c.raw, 1) + ' ' + glUnit(); } } }
                         },
                         scales: {
                             x: { grid: { display: false } },
-                            y: { beginAtZero: false, ticks: { callback: function (v) { return fixed(v, 0) + ' kg'; } } }
+                            y: { beginAtZero: false, ticks: { callback: function (v) { return fixed(v, 0) + ' ' + glUnit(); } } }
                         }
                     }
                 };
@@ -208,16 +208,16 @@
                     type: 'line',
                     data: {
                         labels: d.DataPoints.map(function (p) { return shortDate(p.Date); }),
-                        datasets: [lineDataset('Total volume', d.DataPoints.map(function (p) { return p.TotalVolume; }), '#0891b2')]
+                        datasets: [lineDataset('Total volume', d.DataPoints.map(function (p) { return glToUnit(p.TotalVolume); }), '#0891b2')]
                     },
                     options: {
                         plugins: {
                             legend: { display: false },
-                            tooltip: { callbacks: { label: function (c) { return ' ' + fixed(c.raw, 0) + ' kg'; } } }
+                            tooltip: { callbacks: { label: function (c) { return ' ' + fixed(c.raw, 0) + ' ' + glUnit(); } } }
                         },
                         scales: {
                             x: { grid: { display: false } },
-                            y: { beginAtZero: true, ticks: { callback: function (v) { return fixed(v, 0) + ' kg'; } } }
+                            y: { beginAtZero: true, ticks: { callback: function (v) { return fixed(v, 0) + ' ' + glUnit(); } } }
                         }
                     }
                 };

@@ -1,0 +1,41 @@
+@* Plate calculator: which plates to load on each side of the bar. Opened by any [data-open-plates] button (plates.js).
+   Works in the chosen unit (kg or lb); the bar and plate choices are filled in by plates.js. *@
+<div class="modal fade" id="plateCalculatorModal" tabindex="-1" aria-labelledby="plateCalculatorLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-header-icon"><i class="fa-solid fa-weight-hanging"></i></span>
+                <div class="me-auto">
+                    <h5 class="modal-title" id="plateCalculatorLabel">Plate calculator</h5>
+                    <div class="modal-subtitle">What to load on each side of the bar.</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-7">
+                        <label for="plateTarget" class="form-label">Total weight</label>
+                        <div class="input-group">
+                            <input type="number" id="plateTarget" class="form-control" min="0" step="any" placeholder="100" inputmode="decimal" />
+                            <span class="input-group-text" data-unit>kg</span>
+                        </div>
+                    </div>
+                    <div class="col-5">
+                        <label for="plateBar" class="form-label">Bar</label>
+                        <select id="plateBar" class="form-select"></select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-label mb-1">Plates you have</div>
+                    <div class="plate-choices" id="plateChoices" role="group" aria-label="Plates you have"></div>
+                </div>
+
+                <div class="plate-result" id="plateResult" aria-live="polite"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
