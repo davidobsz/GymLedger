@@ -131,6 +131,30 @@
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\LedgerController.cs" />
+    <Compile Include="Controllers\LedgerController.Cardio.cs">
+      <DependentUpon>LedgerController.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controllers\LedgerController.Exercises.cs">
+      <DependentUpon>LedgerController.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controllers\LedgerController.Fasting.cs">
+      <DependentUpon>LedgerController.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controllers\LedgerController.Friends.cs">
+      <DependentUpon>LedgerController.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controllers\LedgerController.Goals.cs">
+      <DependentUpon>LedgerController.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controllers\LedgerController.MyStats.cs">
+      <DependentUpon>LedgerController.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controllers\LedgerController.OneRepMax.cs">
+      <DependentUpon>LedgerController.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Controllers\LedgerController.Sessions.cs">
+      <DependentUpon>LedgerController.cs</DependentUpon>
+    </Compile>
     <Compile Include="Controllers\ProfileController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
