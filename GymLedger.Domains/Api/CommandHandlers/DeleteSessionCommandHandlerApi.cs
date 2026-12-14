@@ -1,15 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using GymLedger.Data;
-using GymLedger.Domains.Api.Commands;
-using GymLedger.Domains.Areas.Ledger.Commands;
+﻿using GymLedger.Domains.Api.Commands;
+using GymLedger.Domains.Areas.Ledger;
 using GymLedger.Domains.BaseCommands;
 
 namespace GymLedger.Domains.Api.CommandHandlers
 {
+    // Shared with the website: see LedgerDeletes.
+
     public class DeleteSessionCommandValidatorApi : ICommandHandler<DeleteSessionCommandApi, ApiDataCommandResponse>
     {
         readonly ICommandHandler<DeleteSessionCommandApi, ApiDataCommandResponse> decorated;
@@ -24,16 +20,7 @@ namespace GymLedger.Domains.Api.CommandHandlers
         public ApiDataCommandResponse Execute()
         {
             Command.ValidateMe();
-
-            using (DataContext db = new DataContext())
-            {
-                var exists = db.Sessions.Any(s => s.UniqueId == this.Command.View.UniqueId && s.User.Username == this.Command.UserIdentity.Username);
-
-                if (!exists)
-                {
-                    throw new Exception("This session does not exist");
-                }
-            };
+            LedgerDeletes.EnsureSessionExists(this.Command.View.UniqueId, this.Command.UserIdentity.Username);
 
             return this.decorated.Execute();
         }
@@ -52,30 +39,15 @@ namespace GymLedger.Domains.Api.CommandHandlers
 
         public ApiDataCommandResponse Execute()
         {
-            using (DataContext db = new DataContext())
-            {
+            var session = LedgerDeletes.DeleteSession(this.Command.View.UniqueId, this.Command.UserIdentity.Username);
 
-                // get user
-                var user = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
+            var response = new ApiDataCommandResponse();
 
-                var session = db.Sessions.SingleOrDefault(e => e.UniqueId == this.Command.View.UniqueId && e.UserId == user.Id);
+            response.Success = true;
+            response.Message = "Session Deleted successfully";
+            response.Data = session;
 
-                if (session == null)
-                {
-                    throw new Exception("This session does not exist");
-                }
-
-                db.Sessions.Remove(session);
-                db.SaveChanges();
-
-                var response = new ApiDataCommandResponse();
-
-                response.Success = true;
-                response.Message = "Session Deleted successfully";
-                response.Data = session;
-
-                return response;
-            }
+            return response;
         }
     }
 }

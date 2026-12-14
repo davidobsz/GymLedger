@@ -1,15 +1,11 @@
-﻿using GymLedger.Data;
-using GymLedger.Domains.Api.Commands;
-using GymLedger.Domains.Areas.Ledger.Commands;
+﻿using GymLedger.Domains.Api.Commands;
+using GymLedger.Domains.Areas.Ledger;
 using GymLedger.Domains.BaseCommands;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace GymLedger.Domains.Api.CommandHandlers
 {
+    // Shared with the website: see LedgerDeletes.
+
     public class DeleteOneRepMaxCommandValidatorApi : ICommandHandler<DeleteOneRepMaxCommandApi, ApiDataCommandResponse>
     {
         readonly ICommandHandler<DeleteOneRepMaxCommandApi, ApiDataCommandResponse> decorated;
@@ -24,16 +20,7 @@ namespace GymLedger.Domains.Api.CommandHandlers
         public ApiDataCommandResponse Execute()
         {
             Command.ValidateMe();
-
-            using (DataContext db = new DataContext())
-            {
-                var exists = db.OneRepMaxes.Any(e => e.UniqueId == this.Command.UniqueId && e.User.Username == this.Command.UserIdentity.Username);
-
-                if (!exists)
-                {
-                    throw new Exception("Cannot find one rep max to delete");
-                }
-            }
+            LedgerDeletes.EnsureOneRepMaxExists(this.Command.UniqueId, this.Command.UserIdentity.Username);
 
             return this.decorated.Execute();
         }
@@ -52,29 +39,14 @@ namespace GymLedger.Domains.Api.CommandHandlers
 
         public ApiDataCommandResponse Execute()
         {
-            using (DataContext db = new DataContext())
-            {
+            LedgerDeletes.DeleteOneRepMax(this.Command.UniqueId, this.Command.UserIdentity.Username);
 
-                // get user
-                var user = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
+            var response = new ApiDataCommandResponse();
 
-                var orm = db.OneRepMaxes.SingleOrDefault(r => r.UniqueId == this.Command.UniqueId && r.UserId == user.Id);
+            response.Success = true;
+            response.Message = "One rep max deleted successfully";
 
-                if (orm == null)
-                {
-                    throw new Exception("Cannot find one rep max to delete");
-                }
-
-                db.OneRepMaxes.Remove(orm);
-                db.SaveChanges();
-
-                var response = new ApiDataCommandResponse();
-
-                response.Success = true;
-                response.Message = "One rep max deleted successfully";
-
-                return response;
-            }
+            return response;
         }
     }
 }
