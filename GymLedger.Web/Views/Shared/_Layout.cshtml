@@ -10,9 +10,19 @@
             ? "active" : "";
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
+    @* Apply the saved theme (prefs.js) before anything paints, so dark mode doesn't flash white *@
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('gl.theme');
+                if (t !== 'light' && t !== 'dark') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-bs-theme', t);
+            } catch (e) { }
+        })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#2563eb">
     <title>@ViewBag.Title · GymLedger</title>
@@ -21,8 +31,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @Assets.Styles("~/Content/css")
     @Assets.Scripts("~/bundles/modernizr")
-    <script src="https://kit.fontawesome.com/045efef042.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    @* Third-party files are pinned to an exact version and checked with SRI: if the CDN ever serves different bytes, the browser refuses them *@
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
 </head>
 <body>
     <div class="d-flex flex-column min-vh-100">
@@ -86,6 +97,24 @@
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><a class="dropdown-item" href="@Url.Action("Index", "Profile")"><i class="fa-solid fa-user-gear"></i> Account settings</a></li>
+                                    <li><a class="dropdown-item" href="#" data-open-plates><i class="fa-solid fa-weight-hanging"></i> Plate calculator</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    @* Display preferences, saved in this browser (prefs.js) *@
+                                    <li class="gl-pref-row">
+                                        <span class="gl-pref-label">Units</span>
+                                        <div class="btn-group btn-group-sm" role="group" aria-label="Weight units">
+                                            <button type="button" class="btn gl-pref-btn" data-set-unit="kg" aria-pressed="false">kg</button>
+                                            <button type="button" class="btn gl-pref-btn" data-set-unit="lb" aria-pressed="false">lb</button>
+                                        </div>
+                                    </li>
+                                    <li class="gl-pref-row">
+                                        <span class="gl-pref-label">Theme</span>
+                                        <div class="btn-group btn-group-sm" role="group" aria-label="Colour theme">
+                                            <button type="button" class="btn gl-pref-btn" data-set-theme="light" aria-pressed="false" title="Light"><i class="fa-solid fa-sun"></i><span class="visually-hidden">Light</span></button>
+                                            <button type="button" class="btn gl-pref-btn" data-set-theme="dark" aria-pressed="false" title="Dark"><i class="fa-solid fa-moon"></i><span class="visually-hidden">Dark</span></button>
+                                            <button type="button" class="btn gl-pref-btn" data-set-theme="auto" aria-pressed="false" title="Match my device"><i class="fa-solid fa-circle-half-stroke"></i><span class="visually-hidden">Match my device</span></button>
+                                        </div>
+                                    </li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
                                         @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { id = "logoutForm", @class = "m-0" }))
@@ -102,6 +131,7 @@
                 else
                 {
                     <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-light btn-sm gl-theme-quick" data-toggle-theme title="Switch light / dark" aria-label="Switch light or dark theme"><i class="fa-solid fa-circle-half-stroke"></i></button>
                         <a class="btn btn-light btn-sm px-3" href="@Url.Action("Login", "Account")">Log in</a>
                         <a class="btn btn-primary btn-sm px-3" href="@Url.Action("Register", "Account")">Sign up</a>
                     </div>
@@ -148,8 +178,13 @@
     @* Page-level anti-forgery token; the script below sends it as a header on every non-GET AJAX call *@
     <div id="antiForgeryToken" class="d-none">@Html.AntiForgeryToken()</div>
 
+    @if (isSignedIn)
+    {
+        @Html.Partial("_PlateCalculator")
+    }
+
     @Assets.Scripts("~/bundles/jquery")
-    <script>
+    <script nonce="@GymLedger.Web.MvcApplication.CspNonce">
         // Attach the anti-forgery token to every non-GET jQuery AJAX request
         $(document).ajaxSend(function (event, xhr, settings) {
             var method = (settings.type || settings.method || 'GET').toUpperCase();

@@ -58,10 +58,8 @@ namespace GymLedger.Domains.Api.CommandHandlers
                 // get user
                 var user = db.Users.FirstOrDefault(u => u.Username == this.Command.UserIdentity.Username);
 
-                // Friendships, blocks and kudos given aren't cascaded by the database; remove them here
-                GymLedger.Domains.Account.AccountSecurity.RemoveSocialRows(db, user.Id);
-                db.Users.Remove(user);
-                db.SaveChanges();
+                // Removes every row the user owns (sessions, 1RMs, cardio and GPS routes, goals, friends...)
+                GymLedger.Domains.Account.AccountData.DeleteAccount(db, user.Id);
                 Helpers.CookieAuth.AuthCookieHelper.ForgetUser(user.Username);
 
                 return new ApiDataCommandResponse

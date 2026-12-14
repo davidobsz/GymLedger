@@ -190,7 +190,7 @@
 <div id="addExerciseContainer" data-url="@Url.Action("AddExercisePartial", "Ledger")"></div>
 
 @section scripts {
-    <script>
+    <script nonce="@GymLedger.Web.MvcApplication.CspNonce">
         // Show the login congratulation once: drop ?welcome=1 so a refresh doesn't repeat it
         if (window.history && history.replaceState && /[?&]welcome=1/.test(location.search)) {
             history.replaceState(null, '', location.pathname);

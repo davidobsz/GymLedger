@@ -38,7 +38,7 @@
                                 Use my bodyweight
                                 @if (Model.HasBodyweight)
                                 {
-                                    <span class="text-muted">(@Model.BodyweightKg kg @(Model.UseBodyweight ? "when logged" : "from My stats"))</span>
+                                    <span class="text-muted">(<span data-kg="@Model.BodyweightKg">@Model.BodyweightKg kg</span> @(Model.UseBodyweight ? "when logged" : "from My stats"))</span>
                                 }
                             </label>
                         </div>
@@ -59,7 +59,7 @@
 
                     <div class="row g-2 sets-header px-2 mb-1">
                         <div class="col-3">Set</div>
-                        <div class="col-4" data-weight-label>Weight (kg)</div>
+                        <div class="col-4" data-weight-label>Weight (<span data-unit>kg</span>)</div>
                         <div class="col-3">Reps</div>
                         <div class="col-2"></div>
                     </div>
@@ -70,7 +70,7 @@
                             <div class="set-entry">
                                 <div class="row g-2 align-items-center">
                                     <div class="col-3"><input type="number" min="1" class="form-control" name="Sets[@i].SetNumber" value="@Model.Sets[i].SetNumber" aria-label="Set number" required /></div>
-                                    <div class="col-4"><input type="number" min="0" class="form-control" name="Sets[@i].Weight" value="@(Model.Sets[i].Weight - (Model.Sets[i].BodyweightKg ?? 0))" aria-label="Weight in kg" required /></div>
+                                    <div class="col-4"><input type="number" min="0" class="form-control" name="Sets[@i].Weight" value="@(Model.Sets[i].Weight - (Model.Sets[i].BodyweightKg ?? 0))" aria-label="Weight in kg" required data-weight-input data-weight-int /></div>
                                     <div class="col-3"><input type="number" min="0" class="form-control" name="Sets[@i].Reps" value="@Model.Sets[i].Reps" aria-label="Reps" required /></div>
                                     <div class="col-2"><button type="button" class="btn btn-light remove-set" title="Remove set" aria-label="Remove set"><i class="fa-solid fa-xmark"></i></button></div>
                                 </div>
@@ -81,12 +81,15 @@
                     <button type="button" class="btn btn-outline-primary btn-sm add-set mt-1" data-target="#editSetsContainer" data-template="#edit-set-template">
                         <i class="fa-solid fa-plus me-1"></i> Add set
                     </button>
+                    <button type="button" class="btn btn-light btn-sm mt-1 ms-1" data-open-plates data-plates-from="#editSetsContainer input[name$='.Weight']:visible" title="Which plates to load for the last set's weight">
+                        <i class="fa-solid fa-weight-hanging me-1 text-primary"></i> Plates
+                    </button>
 
                     <template id="edit-set-template">
                         <div class="set-entry">
                             <div class="row g-2 align-items-center">
                                 <div class="col-3"><input type="number" min="1" class="form-control" name="Sets[0].SetNumber" aria-label="Set number" required /></div>
-                                <div class="col-4"><input type="number" min="0" class="form-control" name="Sets[0].Weight" aria-label="Weight in kg" placeholder="0" required /></div>
+                                <div class="col-4"><input type="number" min="0" class="form-control" name="Sets[0].Weight" aria-label="Weight in kg" placeholder="0" required data-weight-input data-weight-int /></div>
                                 <div class="col-3"><input type="number" min="0" class="form-control" name="Sets[0].Reps" aria-label="Reps" placeholder="0" required /></div>
                                 <div class="col-2"><button type="button" class="btn btn-light remove-set" title="Remove set" aria-label="Remove set"><i class="fa-solid fa-xmark"></i></button></div>
                             </div>

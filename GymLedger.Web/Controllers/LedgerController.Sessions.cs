@@ -68,7 +68,9 @@ namespace GymLedger.Web.Controllers
                     var handler = LedgerFactory.AddSessionCommandHandler(new AddSessionCommand(view, this.HttpContext));
                     var response = handler.Execute();
 
-                    return Json(new { success = true, responseText = $"{response.Message}", responseReload = true }, JsonRequestBehavior.AllowGet);
+                    // A new personal record gets the trophy toast instead of the plain one
+                    var toastType = response.Data is PersonalRecordView ? "pr" : "success";
+                    return Json(new { success = true, responseText = $"{response.Message}", responseReload = true, toastType = toastType, personalRecord = response.Data }, JsonRequestBehavior.AllowGet);
                 }
                 catch (Exception ex)
                 {
@@ -77,6 +79,21 @@ namespace GymLedger.Web.Controllers
             }
             return Json(new { success = false, responseText = "Failed to add session" }, JsonRequestBehavior.AllowGet);
 
+        }
+
+        /// <summary>What to try next time for an exercise ("try +2 kg"), shown in the log-a-session form.</summary>
+        [HttpGet]
+        public JsonResult GetProgressHint(string exerciseName)
+        {
+            try
+            {
+                var handler = LedgerFactory.GetProgressHintQueryHandler(new GetProgressHintQuery(this.HttpContext, exerciseName));
+                return Json(new { success = true, Data = handler.Get() }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, responseText = ErrorMessages.ForUser(ex) }, JsonRequestBehavior.AllowGet);
+            }
         }
 
         [HttpGet]

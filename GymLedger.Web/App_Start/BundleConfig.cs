@@ -29,9 +29,11 @@ namespace GymLedger.Web
                       "~/Content/site.css",
                       "~/Content/bootstrap-table.min.css"));
 
-            // Shared UI helpers (toasts, confirm dialogs, AJAX forms). Must load before account/site scripts.
+            // Shared UI helpers (toasts, confirm dialogs, AJAX forms) and display preferences (kg/lb, dark mode).
+            // Must load before account/site scripts.
             bundles.Add(new ScriptBundle("~/bundles/ui").Include(
-                "~/Scripts/Site/ui.js"));
+                "~/Scripts/Site/ui.js",
+                "~/Scripts/Site/prefs.js"));
 
             bundles.Add(new ScriptBundle("~/bundles/account").Include(
                 "~/Scripts/Site/Account/Account.js"
@@ -46,6 +48,7 @@ namespace GymLedger.Web
                 "~/Scripts/Site/cardio-track.js",
                 "~/Scripts/Site/friends.js",
                 "~/Scripts/Site/dashboard.js",
+                "~/Scripts/Site/plates.js",
                 "~/Scripts/Site/Profile/profile.js"
                 ));
         }

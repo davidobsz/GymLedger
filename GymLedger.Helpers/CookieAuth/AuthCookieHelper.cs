@@ -36,7 +36,8 @@ namespace GymLedger.Helpers.CookieAuth
             var authCookie = new HttpCookie(FormsAuthentication.FormsCookieName, encryptedTicket)
             {
                 HttpOnly = true, // Prevent access via JavaScript
-                Secure = FormsAuthentication.RequireSSL, // Use HTTPS
+                Secure = FormsAuthentication.RequireSSL, // HTTPS only; Web.Release.config turns requireSSL on
+                SameSite = SameSiteMode.Lax, // Not sent on cross-site POSTs, iframes or image loads
                 Expires = isPersistent ? authTicket.Expiration : DateTime.MinValue
             };
 
