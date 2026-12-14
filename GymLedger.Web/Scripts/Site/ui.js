@@ -38,7 +38,7 @@ window.GL = (function ($) {
             '<div class="toast gl-toast gl-toast-' + type + ' align-items-center border-0" role="' + (type === 'error' ? 'alert' : 'status') + '">' +
             '  <div class="d-flex">' +
             '    <div class="toast-body d-flex align-items-center gap-2">' +
-            '      <i class="fa-solid ' + icons[type] + ' fa-lg"></i><span>' + escapeHtml(message) + '</span>' +
+            '      <i class="fa-solid ' + icons[type] + ' fa-lg"></i><span>' + escapeHtml(window.glKgText ? glKgText(message) : message) + '</span>' +
             '    </div>' +
             '    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>' +
             '  </div>' +

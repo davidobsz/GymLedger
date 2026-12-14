@@ -408,8 +408,8 @@ function glRenderProgressHint($form, $hint, hint) {
     $hint.data('hint', hint).toggleClass('progress-hint-repeat', repeat).html(
         '<span class="progress-hint-icon"><i class="fa-solid ' + (repeat ? 'fa-rotate-right' : 'fa-arrow-trend-up') + '"></i></span>' +
         '<div class="flex-grow-1">' +
-        '  <div class="progress-hint-title">' + GL.escapeHtml(hint.Title) + '</div>' +
-        '  <div class="small">' + GL.escapeHtml(hint.Text) + (when ? ' <span class="opacity-75">(last session ' + GL.escapeHtml(when) + ')</span>' : '') + '</div>' +
+        '  <div class="progress-hint-title">' + GL.escapeHtml(glKgText(hint.Title)) + '</div>' +
+        '  <div class="small">' + GL.escapeHtml(glKgText(hint.Text)) + (when ? ' <span class="opacity-75">(last session ' + GL.escapeHtml(when) + ')</span>' : '') + '</div>' +
         (canFill ? '  <button type="button" class="btn btn-sm ' + (repeat ? 'btn-outline-secondary' : 'btn-primary') + ' mt-2" data-progress-hint-use>' +
                    '<i class="fa-solid fa-wand-magic-sparkles me-1"></i>Fill in these sets</button>' : '') +
         '</div>').removeClass('d-none');
@@ -434,7 +434,8 @@ function glApplyProgressHint($form, hint) {
     $container.find('.set-entry').slice(1).remove();
     var $first = $container.find('.set-entry').first();
     $first.find('input[name$=".SetNumber"]').val(1);
-    $first.find('input[name$=".Weight"]').val(hint.Weight);
+    // The hint is in kg; the inputs are in the chosen unit
+    $first.find('input[name$=".Weight"]').val(glRoundUnit(glToUnit(hint.Weight)));
     $first.find('input[name$=".Reps"]').val(hint.Reps);
 
     // New rows copy the row above, so every set gets the same weight and reps
