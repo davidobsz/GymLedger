@@ -23,26 +23,8 @@ namespace GymLedger.Domains.Api.Commands
 
         public void ValidateMe()
         {
-            if (View.CurrentPassword == null)
-            {
-                throw new Exception("Current password cannot be empty");
-            }
-
-            if (View.NewPassword == null)
-            {
-                throw new Exception("New password field cannot be empty");
-            }
-            if (View.ConfirmNewPassword == null)
-            {
-                throw new Exception("Confirm new password field cannot be empty");
-            }
-
-            if (View.NewPassword != View.ConfirmNewPassword)
-            {
-                throw new Exception("New Password and Confirm New Password do not match");
-            }
-
-            GymLedger.Domains.Account.LoginGuard.ValidateNewPassword(View.NewPassword, View.CurrentPassword);
+            // Same rules as the API/website: see PasswordChangeService
+            GymLedger.Domains.Account.PasswordChangeService.ValidateInput(View);
         }
     }
 }
