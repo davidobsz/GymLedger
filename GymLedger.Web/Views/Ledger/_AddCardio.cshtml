@@ -1,0 +1,29 @@
+﻿@model GymLedger.Views.Areas.Ledger.CardioDetailView
+
+<div class="modal fade" id="addCardioModal" tabindex="-1" aria-labelledby="addCardioModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-header-icon"><i class="fa-solid fa-person-running"></i></span>
+                <div class="me-auto">
+                    <h5 class="modal-title" id="addCardioModalLabel">Log an activity</h5>
+                    <div class="modal-subtitle">A run, ride, swim or any other cardio you've already done.</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                @using (Html.BeginForm("AddCardio", "Ledger", FormMethod.Post, new { role = "form", id = "addCardioForm", novalidate = "novalidate", data_cardio_form = "true" }))
+                {
+                    @Html.Partial("_CardioFields", Model, new ViewDataDictionary { { "prefix", "addCardio" } })
+                }
+            </div>
+
+            <div class="modal-footer">
+                <a class="btn btn-link me-auto px-0" href="@Url.Action("CardioTrack", "Ledger")"><i class="fa-solid fa-location-crosshairs me-1"></i>Track live instead</a>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" form="addCardioForm" class="btn btn-primary px-4">Save</button>
+            </div>
+        </div>
+    </div>
+</div>

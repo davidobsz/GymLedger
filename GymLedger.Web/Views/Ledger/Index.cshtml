@@ -1,0 +1,77 @@
+﻿@{
+    ViewBag.Title = "Progress";
+    ViewBag.Subtitle = "How your training is trending across all of your exercises.";
+}
+
+@helper ChartCard(string title, string icon, string help, string canvasId, string downloadId, string startId, string endId, string runId)
+{
+    <div class="card chart-card h-100">
+        <div class="card-header">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid @icon text-primary"></i>
+                <h2 class="card-title">@title</h2>
+            </div>
+            <div class="d-flex">
+                <button type="button" class="btn-icon" data-bs-toggle="tooltip" title="@help"><i class="fa-regular fa-circle-question"></i></button>
+                <button type="button" class="btn-icon" id="@downloadId" data-bs-toggle="tooltip" title="Download as image"><i class="fa-solid fa-download"></i></button>
+                <button type="button" class="btn-icon expand-chart" data-chart="@canvasId" data-bs-toggle="tooltip" title="Expand"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="chart-wrap">
+                <canvas id="@canvasId"></canvas>
+                <div class="chart-empty">
+                    <i class="fa-solid fa-chart-simple"></i>
+                    <div class="chart-empty-text">No data yet.</div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <div class="chart-filters">
+                <div class="form-group">
+                    <label for="@startId" class="form-label">From</label>
+                    <input type="date" id="@startId" class="form-control form-control-sm">
+                </div>
+                <div class="form-group">
+                    <label for="@endId" class="form-label">To</label>
+                    <input type="date" id="@endId" class="form-control form-control-sm">
+                </div>
+                <button type="button" id="@runId" class="btn btn-primary btn-sm px-3">Apply</button>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-12 col-lg-6 col-xxl-4">
+        @ChartCard("Sessions per exercise", "fa-chart-pie", "How many sessions you have logged for each exercise.",
+            "exercisesPieChart", "downloadExercisesPieChart", "startDate", "endDate", "runReportExercises")
+    </div>
+    <div class="col-12 col-lg-6 col-xxl-4">
+        @ChartCard("Volume progress", "fa-arrow-trend-up", "Change in total session volume for each exercise, as a percentage, over the selected period.",
+            "sessionsLineChart", "downloadSessionsLineChart", "startDate2", "endDate2", "runReportSessions")
+    </div>
+    <div class="col-12 col-xxl-4">
+        @ChartCard("Sets per exercise", "fa-chart-column", "The total number of sets you have logged for each exercise.",
+            "setsLineChart", "downloadSetsBarChart", "startDate3", "endDate3", "runReportSets")
+    </div>
+</div>
+
+<!-- Expanded chart -->
+<div class="modal fade" id="chartModal" tabindex="-1" aria-labelledby="chartModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="chartModalLabel">Chart</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="chart-wrap"><canvas id="expandedChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="chartDataUrl" data-url="@Url.Action("GetExercisesPiechart", "Ledger")" hidden></div>
+<div id="sessionDataUrl" data-url="@Url.Action("GetSessionsLinechart", "Ledger")" hidden></div>
+<div id="setsDataUrl" data-url="@Url.Action("GetSetsBarchart", "Ledger")" hidden></div>

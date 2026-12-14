@@ -1,0 +1,30 @@
+﻿@model GymLedger.Views.Areas.Ledger.AddExerciseView
+
+<div class="modal fade" id="modalModal" tabindex="-1" aria-labelledby="modalModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            @using (Html.BeginForm("AddExercise", "Ledger", FormMethod.Post, new { role = "form", id = "addExerciseForm", novalidate = "novalidate" }))
+            {
+                <div class="modal-header">
+                    <span class="modal-header-icon"><i class="fa-solid fa-list-check"></i></span>
+                    <div class="me-auto">
+                        <h5 class="modal-title" id="modalModalLabel">Add exercise</h5>
+                        <div class="modal-subtitle">Exercises are the lifts you log sessions against.</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <label for="Name" class="form-label">Exercise name</label>
+                    @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "e.g. Bench Press", required = "required", maxlength = "100", autocomplete = "off" })
+                    @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4">Add exercise</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

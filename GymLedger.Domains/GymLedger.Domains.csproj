@@ -1,5 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\EntityFramework.6.5.1\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -12,6 +13,8 @@
     <TargetFrameworkVersion>v4.8.1</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -31,8 +34,16 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.5.1\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Web" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -41,7 +52,186 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Account\AccountFactory.cs" />
+    <Compile Include="Account\AccountSecurity.cs" />
+    <Compile Include="Account\LoginGuard.cs" />
+    <Compile Include="Account\CommandHandlers\LoginAccountCommandHandler.cs" />
+    <Compile Include="Account\CommandHandlers\RegisterAccountCommandHandler.cs" />
+    <Compile Include="Account\Commands\LoginAccountCommand.cs" />
+    <Compile Include="Account\Commands\RegisterAccountCommand.cs" />
+    <Compile Include="Api\ApiFactory.cs" />
+    <Compile Include="Api\CommandHandlers\AddExerciseCommandHandler.cs" />
+    <Compile Include="Api\CommandHandlers\AddOneRepMaxCommandHandlerApi.cs" />
+    <Compile Include="Api\CommandHandlers\AddSessionCommandHandlerApi.cs" />
+    <Compile Include="Api\CommandHandlers\ChangePasswordCommandHandlerApi.cs" />
+    <Compile Include="Api\CommandHandlers\DeleteExerciseCommandHandler.cs" />
+    <Compile Include="Api\CommandHandlers\DeleteOneRepMaxCommandHandlerApi.cs" />
+    <Compile Include="Api\CommandHandlers\DeleteSessionCommandHandlerApi.cs" />
+    <Compile Include="Api\CommandHandlers\DeleteUserCommandHandlerApi.cs" />
+    <Compile Include="Api\CommandHandlers\EditExerciseCommandHandler.cs" />
+    <Compile Include="Api\CommandHandlers\EditSessionCommandHandlerApi.cs" />
+    <Compile Include="Api\CommandHandlers\LoginApiAccountCommandHandler.cs" />
+    <Compile Include="Api\Auth\ApiAuthTokens.cs" />
+    <Compile Include="Api\CommandHandlers\RegisterAccountCommandHandlerApi.cs" />
+    <Compile Include="Api\Commands\AddExerciseCommand.cs" />
+    <Compile Include="Api\Commands\AddSessionCommandApi.cs" />
+    <Compile Include="Api\Commands\AppOneRepMaxCommandApi.cs" />
+    <Compile Include="Api\Commands\ChangePasswordCommandApi.cs" />
+    <Compile Include="Api\Commands\DeleteExerciseCommand.cs" />
+    <Compile Include="Api\Commands\DeleteOneRepMaxApi.cs" />
+    <Compile Include="Api\Commands\DeleteSessionCommandApi.cs" />
+    <Compile Include="Api\Commands\DeleteUserCommandApi.cs" />
+    <Compile Include="Api\Commands\EditExerciseCommand.cs" />
+    <Compile Include="Api\Commands\EditSessionCommandApi.cs" />
+    <Compile Include="Api\Commands\LoginApiAccountCommand.cs" />
+    <Compile Include="Api\Commands\RegisterAccountCommandApi.cs" />
+    <Compile Include="Api\QueryHandler\AccountDetailsGetApiQueryHandler.cs" />
+    <Compile Include="Api\QueryHandler\GetExerciseQueryHandler.cs" />
+    <Compile Include="Api\QueryHandler\GetExercisesQueryHandler.cs" />
+    <Compile Include="Api\QueryHandler\GetOneRepMaxesQueryHandlerApi.cs" />
+    <Compile Include="Api\QueryHandler\GetOneRepMaxQueryHandlerApi.cs" />
+    <Compile Include="Api\QueryHandler\GetPreviousLoginsQueryHandlerApi.cs" />
+    <Compile Include="Api\QueryHandler\GetSessionQueryHandlerApi.cs" />
+    <Compile Include="Api\QueryHandler\GetSessionsQueryHandlerApi.cs" />
+    <Compile Include="Api\Querys\AccountDetailsGetApiQuery.cs" />
+    <Compile Include="Api\Querys\GetExerciseQuery.cs" />
+    <Compile Include="Api\Querys\GetExercisesQuery.cs" />
+    <Compile Include="Api\Querys\GetOneRepMaxesQueryApi.cs" />
+    <Compile Include="Api\Querys\GetOneRepMaxQueryApi.cs" />
+    <Compile Include="Api\Querys\GetPreviousLoginsQueryApi.cs" />
+    <Compile Include="Api\Querys\GetSessionQueryApi.cs" />
+    <Compile Include="Api\Querys\GetSessionsQueryApi.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\AddExerciseCommandHandler.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\AddOneRepMaxCommandHandler.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\AddSessionCommandHandler.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\CalculateOneRepMaxCommandHandler.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\DeleteExerciseCommandHandler.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\DeleteOneRepMaxCommandHandler.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\DeleteSessionCommandHandler.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\EditExerciseCommandHandler.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\EditOneRepMaxCommandHandler.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\EditSessionCommandHandler.cs" />
+    <Compile Include="Areas\Ledger\Commands\AddExerciseCommand.cs" />
+    <Compile Include="Areas\Ledger\Commands\AddOneRepMaxCommand.cs" />
+    <Compile Include="Areas\Ledger\Commands\AddSessionCommand.cs" />
+    <Compile Include="Areas\Ledger\Commands\CalculateOneRepMaxCommand.cs" />
+    <Compile Include="Areas\Ledger\Commands\DeleteExerciseCommand.cs" />
+    <Compile Include="Areas\Ledger\Commands\DeleteOneRepMaxCommand.cs" />
+    <Compile Include="Areas\Ledger\Commands\DeleteSessionCommand.cs" />
+    <Compile Include="Areas\Ledger\Commands\EditExerciseCommand.cs" />
+    <Compile Include="Areas\Ledger\Commands\EditOneRepMaxCommand.cs" />
+    <Compile Include="Areas\Ledger\Commands\EditSessionCommand.cs" />
+    <Compile Include="Areas\Ledger\LedgerFactory.cs" />
+    <Compile Include="Areas\Ledger\LedgerFactory.Goals.cs" />
+    <Compile Include="Areas\Ledger\GoalProgress.cs" />
+    <Compile Include="Areas\Ledger\GoalCardio.cs" />
+    <Compile Include="Areas\Ledger\Commands\GoalCommands.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\GoalCommandHandlers.cs" />
+    <Compile Include="Areas\Ledger\Querys\GoalQueries.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\GoalQueryHandlers.cs" />
+    <Compile Include="Areas\Ledger\LedgerFactory.Fasts.cs" />
+    <Compile Include="Areas\Ledger\Commands\FastCommands.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\FastCommandHandlers.cs" />
+    <Compile Include="Areas\Ledger\Querys\FastQueries.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\FastQueryHandlers.cs" />
+    <Compile Include="Areas\Ledger\LedgerFactory.Friends.cs" />
+    <Compile Include="Areas\Ledger\FriendStats.cs" />
+    <Compile Include="Areas\Ledger\FriendFeed.cs" />
+    <Compile Include="Areas\Ledger\Commands\FriendCommands.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\FriendCommandHandlers.cs" />
+    <Compile Include="Areas\Ledger\Querys\FriendQueries.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\FriendQueryHandlers.cs" />
+    <Compile Include="Areas\Ledger\BodyStats.cs" />
+    <Compile Include="Areas\Ledger\CardioStats.cs" />
+    <Compile Include="Areas\Ledger\LedgerFactory.Cardio.cs" />
+    <Compile Include="Areas\Ledger\Commands\CardioCommands.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\CardioHandlers.cs" />
+    <Compile Include="Areas\Ledger\LedgerFactory.MyStats.cs" />
+    <Compile Include="Areas\Ledger\Commands\MyStatsCommands.cs" />
+    <Compile Include="Areas\Ledger\CommandHandlers\MyStatsHandlers.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\GetExerciseDetailQueryHandler.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\GetExercisesQueryHandler.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\GetExercisesSetsBarchartQueryHandler.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\GetExercosesPiechartDataQueryHandler.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\GetOneRepMaxDetailQueryHandler.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\GetOneRepMaxesQueryHandler.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\GetOneRepMaxLineChartQueryHandler.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\GetSessionDetailQueryHandler.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\GetSessionsLinechartDataQueryHandler.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\GetSessionsQueryHandler.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\GetSetsBarchartDataQueryHandler.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\GetUniqueExerciseQueryHandler.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\GetVolumePerSessionQueryHandler.cs" />
+    <Compile Include="Areas\Ledger\Querys\GetExerciseDetailQuery.cs" />
+    <Compile Include="Areas\Ledger\Querys\GetExercisesPiechartDataQuery.cs" />
+    <Compile Include="Areas\Ledger\Querys\GetExercisesQuery.cs" />
+    <Compile Include="Areas\Ledger\Querys\GetExercisesSetsBarchartQuery.cs" />
+    <Compile Include="Areas\Ledger\Querys\GetOneRepmaxDetailQuery.cs" />
+    <Compile Include="Areas\Ledger\Querys\GetOneRepMaxesQuery.cs" />
+    <Compile Include="Areas\Ledger\Querys\GetOneRepMaxLineChartQuery.cs" />
+    <Compile Include="Areas\Ledger\Querys\GetSessionDetailQuery.cs" />
+    <Compile Include="Areas\Ledger\Querys\GetSessionsLinechartDataQuery.cs" />
+    <Compile Include="Areas\Ledger\Querys\GetSessionsQuery.cs" />
+    <Compile Include="Areas\Ledger\Querys\GetSetsBarchartDataQuery.cs" />
+    <Compile Include="Areas\Ledger\Querys\GetUniqueExerciseQuery.cs" />
+    <Compile Include="Areas\Ledger\Querys\GetVolumePerSessionQuery.cs" />
+    <Compile Include="Areas\Profile\CommandHandlers\ChangePasswordCommandHandler.cs" />
+    <Compile Include="Areas\Profile\CommandHandlers\DeleteUserCommandHandler.cs" />
+    <Compile Include="Areas\Profile\Commands\ChangePasswordCommand.cs" />
+    <Compile Include="Areas\Profile\Commands\DeleteUserCommand.cs" />
+    <Compile Include="Areas\Profile\ProfileFactory.cs" />
+    <Compile Include="Areas\Profile\QueryHandlers\AccountDetailsGetQueryHandler.cs" />
+    <Compile Include="Areas\Profile\Querys\AccountDetailsGetQuery.cs" />
+    <Compile Include="BaseCommands\ApiDataCommandResponse.cs" />
+    <Compile Include="BaseCommands\DataCommandResponse.cs" />
+    <Compile Include="BaseCommands\ErrorMessages.cs" />
+    <Compile Include="BaseCommands\ICommand.cs" />
+    <Compile Include="BaseCommands\ICommandHandler.cs" />
+    <Compile Include="BaseQuerys\IQuery.cs" />
+    <Compile Include="BaseQuerys\IQueryHandler.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Account\QueryHandlers\" />
+    <Folder Include="Account\Querys\" />
+    <Folder Include="Areas\Admin\CommandHandlers\" />
+    <Folder Include="Areas\Admin\Commands\" />
+    <Folder Include="Areas\Admin\QueryHandlers\" />
+    <Folder Include="Areas\Admin\Querys\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GymLedger.Common\GymLedger.Common.csproj">
+      <Project>{E0FFAE38-AF6A-4957-B196-263D58CAB3FF}</Project>
+      <Name>GymLedger.Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\GymLedger.Data\GymLedger.Data.csproj">
+      <Project>{08F816F0-9BB4-4823-8B76-BDC5376D433A}</Project>
+      <Name>GymLedger.Data</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\GymLedger.Helpers\GymLedger.Helpers.csproj">
+      <Project>{BD7DFAED-138D-4473-9E4E-6D7467E53344}</Project>
+      <Name>GymLedger.Helpers</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\GymLedger.Models\GymLedger.Models.csproj">
+      <Project>{CDAC1BDD-D624-43EA-B436-B4DB33591B11}</Project>
+      <Name>GymLedger.Models</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\GymLedger.Views\GymLedger.Views.csproj">
+      <Project>{8A012A32-61B9-46EE-85BC-3A5D037B481B}</Project>
+      <Name>GymLedger.Views</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
+    <None Include="packages.config" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.1\build\EntityFramework.props'))" />
+    <Error Condition="!Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\EntityFramework.6.5.1\build\EntityFramework.targets'))" />
+  </Target>
+  <Import Project="..\packages\EntityFramework.6.5.1\build\EntityFramework.targets" Condition="Exists('..\packages\EntityFramework.6.5.1\build\EntityFramework.targets')" />
 </Project>
