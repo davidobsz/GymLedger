@@ -28,6 +28,13 @@ namespace GymLedger.Domains.Account
 
         public static readonly string[] Kinds = { Sessions, OneRepMaxes, Cardio };
 
+        /// <summary>Same as Build, for the user an app access token belongs to.</summary>
+        public static ExportFile BuildForToken(string token, string kind)
+        {
+            var user = GymLedger.Helpers.JwtAuth.JwtTokenHelper.GetUserFromToken(token);
+            return Build(user?.Username, kind);
+        }
+
         /// <summary>
         /// Builds one export for the user. kind is one of Kinds; anything else throws
         /// ArgumentException so callers can answer "not found".

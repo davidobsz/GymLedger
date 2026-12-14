@@ -83,8 +83,7 @@ namespace GymLedger.Api.Controllers
 
             try
             {
-                var user = GymLedger.Helpers.JwtAuth.JwtTokenHelper.GetUserFromToken(token);
-                var file = GymLedger.Domains.Account.AccountExport.Build(user?.Username, kind);
+                var file = GymLedger.Domains.Account.AccountExport.BuildForToken(token, kind);
 
                 var result = new HttpResponseMessage(HttpStatusCode.OK)
                 {
