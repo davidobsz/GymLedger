@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [ master, Dev-Trunk, InitialApplicationFunctionality ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # .NET Framework 4.8.1 web projects need Windows and MSBuild
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: microsoft/setup-msbuild@v3
+      - uses: NuGet/setup-nuget@v4
+      - name: Restore NuGet packages
+        run: nuget restore GymLedgerProject.sln
+      - name: Build
+        run: msbuild GymLedgerProject.sln /p:Configuration=Release /m /nologo /v:minimal
+
+  dependency-review:
+    # Fails a pull request that adds or upgrades to a NuGet package with a known vulnerability
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: moderate
+          comment-summary-in-pr: on-failure
