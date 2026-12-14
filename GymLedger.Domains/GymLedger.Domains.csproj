@@ -53,6 +53,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Account\AccountFactory.cs" />
+    <Compile Include="Account\AccountData.cs" />
+    <Compile Include="Account\AccountExport.cs" />
     <Compile Include="Account\AccountSecurity.cs" />
     <Compile Include="Account\LoginGuard.cs" />
     <Compile Include="Account\PasswordChangeService.cs" />

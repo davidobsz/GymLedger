@@ -14,7 +14,7 @@
 
             <div class="modal-body">
                 <div class="alert alert-danger small">
-                    Your account, exercises, sessions, sets and one rep maxes will be permanently deleted. There is no way to restore them.
+                    Your account and all of your data will be permanently deleted: exercises, sessions and sets, one rep maxes, cardio activities and their GPS routes, goals, fasts, body stats, friends and reactions. There is no way to restore them.
                 </div>
                 @using (Html.BeginForm("DeleteAccount", "Profile", FormMethod.Post, new { role = "form", id = "deleteUserForm", novalidate = "novalidate" }))
                 {
