@@ -138,6 +138,10 @@
     <Compile Include="Areas\Ledger\LedgerFactory.Friends.cs" />
     <Compile Include="Areas\Ledger\FriendStats.cs" />
     <Compile Include="Areas\Ledger\FriendFeed.cs" />
+    <Compile Include="Areas\Ledger\PersonalRecords.cs" />
+    <Compile Include="Areas\Ledger\LedgerFactory.Progress.cs" />
+    <Compile Include="Areas\Ledger\Querys\ProgressQueries.cs" />
+    <Compile Include="Areas\Ledger\QueryHandlers\ProgressQueryHandlers.cs" />
     <Compile Include="Areas\Ledger\Commands\FriendCommands.cs" />
     <Compile Include="Areas\Ledger\CommandHandlers\FriendCommandHandlers.cs" />
     <Compile Include="Areas\Ledger\Querys\FriendQueries.cs" />

@@ -133,6 +133,8 @@ namespace GymLedger.Domains.Areas.Ledger
                         {
                             var best = BestSet(sets[s.Id]);
                             bool isPr = best != null && bestSoFar > 0 && best.Estimate > bestSoFar + 0.001;
+                            // How much the PR beat the previous best by, for "est. 117 kg one rep max (+4 kg)"
+                            double gain = isPr ? best.Estimate - bestSoFar : 0;
                             if (best != null && best.Estimate > bestSoFar) bestSoFar = best.Estimate;
 
                             if (s.Day < since || s.Day > today) continue;
@@ -152,7 +154,7 @@ namespace GymLedger.Domains.Areas.Ledger
                                     SessionId = s.UniqueId,
                                     IsPr = showPr,
                                     Title = exerciseName,
-                                    Detail = SessionDetail(best, sets[s.Id].Count(), showPr, hiddenBodyweight),
+                                    Detail = SessionDetail(best, sets[s.Id].Count(), showPr, hiddenBodyweight, gain),
                                 }));
                             }
                             else if (isPr)
@@ -168,7 +170,7 @@ namespace GymLedger.Domains.Areas.Ledger
                                     Title = "New PR on " + exerciseName,
                                     Detail = hiddenBodyweight.HasValue
                                         ? SetText(best, hiddenBodyweight)
-                                        : SetText(best) + " · est. " + Kg(best.Estimate) + " one rep max",
+                                        : SetText(best) + " · est. " + Kg(best.Estimate) + " one rep max" + Gain(gain),
                                 }));
                             }
                         }
@@ -434,14 +436,20 @@ namespace GymLedger.Domains.Areas.Ledger
             return best;
         }
 
-        private static string SessionDetail(Best best, int setCount, bool isPr, int? hiddenBodyweight)
+        private static string SessionDetail(Best best, int setCount, bool isPr, int? hiddenBodyweight, double gain = 0)
         {
             var text = setCount == 1 ? "1 set" : setCount + " sets";
             if (best == null) return text;
             text += " · best " + SetText(best, hiddenBodyweight);
             // The estimate would give the bodyweight away
-            if (isPr && !hiddenBodyweight.HasValue) text += " · est. " + Kg(best.Estimate) + " one rep max";
+            if (isPr && !hiddenBodyweight.HasValue) text += " · est. " + Kg(best.Estimate) + " one rep max" + Gain(gain);
             return text;
+        }
+
+        /// <summary>" (+4 kg)": how much a PR beat the previous best estimate by.</summary>
+        private static string Gain(double gain)
+        {
+            return gain >= 0.05 ? " (+" + Kg(gain) + ")" : "";
         }
 
         /// <summary>"100 kg × 5". With a hidden bodyweight: "bodyweight + 10 kg × 8", so the bodyweight isn't shown.</summary>

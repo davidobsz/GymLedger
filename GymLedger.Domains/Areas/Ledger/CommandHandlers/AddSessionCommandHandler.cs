@@ -117,6 +117,14 @@ namespace GymLedger.Domains.Areas.Ledger.CommandHandlers
                 response.Success = true;
                 response.Message = "Session added successfully";
 
+                // Celebrate a new personal best (the toast shows the text; the feed marks it with a PR badge)
+                var record = PersonalRecords.CheckSaved(db, user.Id, exerciseId, exercise.Id, exerciseEntity.Name);
+                if (record != null)
+                {
+                    response.Message = record.Text;
+                    response.Data = record;
+                }
+
                 return response;
             }
         }
