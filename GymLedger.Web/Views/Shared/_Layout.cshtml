@@ -21,8 +21,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @Assets.Styles("~/Content/css")
     @Assets.Scripts("~/bundles/modernizr")
-    <script src="https://kit.fontawesome.com/045efef042.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    @* Third-party files are pinned to an exact version and checked with SRI: if the CDN ever serves different bytes, the browser refuses them *@
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
 </head>
 <body>
     <div class="d-flex flex-column min-vh-100">
@@ -149,7 +150,7 @@
     <div id="antiForgeryToken" class="d-none">@Html.AntiForgeryToken()</div>
 
     @Assets.Scripts("~/bundles/jquery")
-    <script>
+    <script nonce="@GymLedger.Web.MvcApplication.CspNonce">
         // Attach the anti-forgery token to every non-GET jQuery AJAX request
         $(document).ajaxSend(function (event, xhr, settings) {
             var method = (settings.type || settings.method || 'GET').toUpperCase();
