@@ -1,6 +1,6 @@
 /*
  * GymLedger UI helpers (window.GL)
- *  - GL.toast(type, message)        Bootstrap toast, top-right. type: success | error | info | warning
+ *  - GL.toast(type, message)        Bootstrap toast, top-right. type: success | error | info | warning | pr (trophy, new personal record)
  *  - GL.flash(type, message)        Toast shown after the next page load (used before reloads)
  *  - GL.confirm(options)            Bootstrap confirm dialog, returns a Promise<boolean>
  *  - GL.submitForm($form, options)  AJAX-submit a form with confirm, button spinner, toasts and reload
@@ -15,7 +15,8 @@ window.GL = (function ($) {
         success: 'fa-circle-check',
         error: 'fa-circle-exclamation',
         warning: 'fa-triangle-exclamation',
-        info: 'fa-circle-info'
+        info: 'fa-circle-info',
+        pr: 'fa-trophy'
     };
 
     function escapeHtml(text) {
@@ -43,7 +44,8 @@ window.GL = (function ($) {
             '  </div>' +
             '</div>');
         toastContainer().append($t);
-        var instance = new bootstrap.Toast($t[0], { delay: type === 'error' ? 6000 : 3500 });
+        // Errors and personal records stay up longer: one needs reading, the other deserves a moment
+        var instance = new bootstrap.Toast($t[0], { delay: type === 'error' ? 6000 : type === 'pr' ? 8000 : 3500 });
         $t.on('hidden.bs.toast', function () { $t.remove(); });
         instance.show();
     }
@@ -179,15 +181,17 @@ window.GL = (function ($) {
             }).done(function (response) {
                 if (response && response.success) {
                     var message = options.successMessage || response.responseText || 'Saved';
+                    // The server can ask for another toast style, e.g. 'pr' for a new personal record
+                    var type = response.toastType && icons[response.toastType] ? response.toastType : 'success';
                     if (options.onSuccess) {
                         setBusy($button, false);
                         options.onSuccess(response, $form);
-                        toast('success', message);
+                        toast(type, message);
                     } else if (response.redirectUrl) {
-                        flash('success', message);
+                        flash(type, message);
                         window.location.href = response.redirectUrl;
                     } else {
-                        flash('success', message);
+                        flash(type, message);
                         window.location.reload();
                     }
                 } else {

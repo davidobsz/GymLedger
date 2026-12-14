@@ -44,6 +44,9 @@
                             </div>
                         </div>
 
+                        @* Filled in when you pick an exercise: what to try after last time ("Try +2 kg") *@
+                        <div class="progress-hint mb-4 d-none" data-progress-hint data-url="@Url.Action("GetProgressHint", "Ledger")" aria-live="polite"></div>
+
                         @* Bodyweight exercises (pull-ups, dips): the set's weight becomes bodyweight + extra *@
                         <div class="bodyweight-options mb-4" data-bw-options data-bodyweight="@(bodyweightKg.HasValue ? bodyweightKg.Value.ToString() : "")" data-bw-exercises="@bodyweightExercisesJson">
                             <div class="form-check form-switch">

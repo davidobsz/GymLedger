@@ -312,6 +312,18 @@ a:hover { text-decoration: underline; }
 .gl-toast-error { background-color: #dc2626; }
 .gl-toast-warning { background-color: #b45309; }
 .gl-toast-info { background-color: var(--gl-primary); }
+/* New personal record: gold, so it stands out from the everyday "saved" toast */
+.gl-toast-pr { background: linear-gradient(135deg, #b45309, #d97706); }
+.gl-toast-pr .fa-trophy { color: #fde68a; }
+
+/* ---------- Progress hint in the log-a-session form ("Try +2 kg") ---------- */
+.progress-hint {
+    border-radius: var(--gl-radius-sm); background: var(--gl-primary-soft); color: var(--gl-primary-dark);
+    padding: .75rem 1rem; display: flex; align-items: flex-start; gap: .75rem;
+}
+.progress-hint.progress-hint-repeat { background: #fff7ed; color: #9a3412; }
+.progress-hint .progress-hint-icon { margin-top: .15rem; }
+.progress-hint .progress-hint-title { font-weight: 600; }
 .gl-confirm-icon { width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--gl-primary-rgb), .08); }
 .gl-confirm-icon.text-danger { background: rgba(220, 38, 38, .1); }
 /* Confirm dialog opened on top of another modal: keep it and its backdrop above the first one */

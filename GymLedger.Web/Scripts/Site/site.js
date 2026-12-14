@@ -374,6 +374,76 @@ $(document).on('show.bs.modal', '.modal', function () {
     if ($form.length) glSyncBodyweight($form);
 });
 
+// ---------------------------------------------------------------------------
+// Progress hint: picking an exercise shows what to try after last time ("Try +2 kg"
+// when every rep was hit, "Get every rep first" when some were missed), with a button
+// that fills in the sets for you
+// ---------------------------------------------------------------------------
+var glHintRequest = 0;
+
+$(document).on('change', '#addSessionForm select[name="ExerciseName"]', function () {
+    var $form = $(this).closest('form');
+    var $hint = $form.find('[data-progress-hint]');
+    if (!$hint.length) return;
+
+    var request = ++glHintRequest;
+    $hint.addClass('d-none').empty().removeData('hint');
+    if (!this.value) return;
+
+    $.getJSON($hint.data('url'), { exerciseName: this.value }).done(function (response) {
+        // Only the latest pick counts if you change exercise quickly
+        if (request !== glHintRequest || !response || !response.success || !response.Data || !response.Data.HasHint) return;
+        glRenderProgressHint($form, $hint, response.Data);
+    });
+});
+
+function glRenderProgressHint($form, $hint, hint) {
+    var repeat = hint.Kind === 'repeat';
+    var when = hint.LastDateIso ? glFormatDate(glIsoDate(hint.LastDateIso)) : '';
+    // Bodyweight hints need "Use my bodyweight", which needs a bodyweight in My Stats
+    var canFill = hint.Sets > 0 && (!hint.UseBodyweight || !$form.find('[data-bw-toggle]').prop('disabled'));
+
+    $hint.data('hint', hint).toggleClass('progress-hint-repeat', repeat).html(
+        '<span class="progress-hint-icon"><i class="fa-solid ' + (repeat ? 'fa-rotate-right' : 'fa-arrow-trend-up') + '"></i></span>' +
+        '<div class="flex-grow-1">' +
+        '  <div class="progress-hint-title">' + GL.escapeHtml(hint.Title) + '</div>' +
+        '  <div class="small">' + GL.escapeHtml(hint.Text) + (when ? ' <span class="opacity-75">(last session ' + GL.escapeHtml(when) + ')</span>' : '') + '</div>' +
+        (canFill ? '  <button type="button" class="btn btn-sm ' + (repeat ? 'btn-outline-secondary' : 'btn-primary') + ' mt-2" data-progress-hint-use>' +
+                   '<i class="fa-solid fa-wand-magic-sparkles me-1"></i>Fill in these sets</button>' : '') +
+        '</div>').removeClass('d-none');
+}
+
+$(document).on('click', '[data-progress-hint-use]', function () {
+    var $form = $(this).closest('form');
+    var hint = $form.find('[data-progress-hint]').data('hint');
+    if (hint) glApplyProgressHint($form, hint);
+});
+
+function glApplyProgressHint($form, hint) {
+    var $opts = $form.find('[data-bw-options]');
+    var $toggle = $opts.find('[data-bw-toggle]');
+    if ($toggle.length && !$toggle.prop('disabled')) {
+        // Set by the hint, so treat it like a choice you made (picking another exercise won't flip it)
+        $toggle.prop('checked', !!hint.UseBodyweight).attr('data-bw-auto', null);
+        $opts.find('[data-bw-extra]').prop('checked', !!hint.UseBodyweight && !!hint.AddExtraWeight);
+    }
+
+    var $container = $form.find('.sets-container').first();
+    $container.find('.set-entry').slice(1).remove();
+    var $first = $container.find('.set-entry').first();
+    $first.find('input[name$=".SetNumber"]').val(1);
+    $first.find('input[name$=".Weight"]').val(hint.Weight);
+    $first.find('input[name$=".Reps"]').val(hint.Reps);
+
+    // New rows copy the row above, so every set gets the same weight and reps
+    var template = glSetTemplate('#set-template');
+    for (var i = 1; i < hint.Sets; i++) glAddSetRow($container, template);
+
+    GL.reindexSets($container);
+    glSyncBodyweight($form);
+    GL.toast('info', 'Sets filled in. Change anything you did differently.');
+}
+
 function glAddSetRow($container, templateHtml) {
     var index = $container.find('.set-entry').length;
     var $last = $container.find('.set-entry').last();
