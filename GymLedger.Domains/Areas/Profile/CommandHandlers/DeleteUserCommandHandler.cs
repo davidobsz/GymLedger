@@ -102,6 +102,7 @@ namespace GymLedger.Domains.Areas.Profile.CommandHandlers
                 GymLedger.Domains.Account.AccountSecurity.RemoveSocialRows(db, user.Id);
                 db.Users.Remove(user);
                 db.SaveChanges();
+                Helpers.CookieAuth.AuthCookieHelper.ForgetUser(user.Username);
 
                 var response = new DataCommandResponse();
 

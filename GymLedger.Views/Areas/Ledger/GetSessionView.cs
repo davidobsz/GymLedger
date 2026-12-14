@@ -17,6 +17,9 @@ namespace GymLedger.Views.Areas.Ledger
         }
 
         public List<SessionDetailView> Sessions { get; set; }
+
+        /// <summary>Sessions matching the search, before paging.</summary>
+        public int Total { get; set; }
     }
 
     public class SessionDetailView

@@ -101,6 +101,10 @@
     </Compile>
     <Compile Include="Migrations\202612101127090_v_1.10_GoalKudos.cs" />
     <Compile Include="Migrations\202612101619468_v_1.11_Cardio.cs" />
+    <Compile Include="Migrations\202612140952000_v_1.13_QueryIndexes.cs" />
+    <Compile Include="Migrations\202612140952000_v_1.13_QueryIndexes.Designer.cs">
+      <DependentUpon>202612140952000_v_1.13_QueryIndexes.cs</DependentUpon>
+    </Compile>
     <Compile Include="Migrations\202612101754055_v_1.12_StepsAndCardioGoals.cs" />
     <Compile Include="Migrations\202612101754055_v_1.12_StepsAndCardioGoals.Designer.cs">
       <DependentUpon>202612101754055_v_1.12_StepsAndCardioGoals.cs</DependentUpon>
@@ -158,6 +162,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Migrations\202612101107405_v_1.9_BodyweightAndMyStats.resx">
       <DependentUpon>202612101107405_v_1.9_BodyweightAndMyStats.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202612140952000_v_1.13_QueryIndexes.resx">
+      <DependentUpon>202612140952000_v_1.13_QueryIndexes.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Migrations\202612101754055_v_1.12_StepsAndCardioGoals.resx">
       <DependentUpon>202612101754055_v_1.12_StepsAndCardioGoals.cs</DependentUpon>

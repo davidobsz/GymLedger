@@ -6,6 +6,7 @@ using GymLedger.Views.Areas.Ledger;
 using GymLedger.Views.Profile;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -46,8 +47,8 @@ namespace GymLedger.Domains.Areas.Profile.QueryHandlers
         { 
             using (Data.DataContext db = new Data.DataContext())
             {
-                var user = db.Users.SingleOrDefault(u => u.Username == this.Query.UserIdentity.Username);
-                var previousLogins = db.PreviousLogins.Where(u => u.UserId == user.Id).OrderByDescending(u => u.LoginDate).ToList().Take(5).ToList();
+                var user = db.Users.AsNoTracking().SingleOrDefault(u => u.Username == this.Query.UserIdentity.Username);
+                var previousLogins = db.PreviousLogins.AsNoTracking().Where(u => u.UserId == user.Id).OrderByDescending(u => u.LoginDate).Take(5).ToList();
                 MyProfileView view = new MyProfileView
                 {
                     Username = user.Username,

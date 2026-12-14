@@ -54,10 +54,10 @@ namespace GymLedger.Domains.Areas.Ledger.QueryHandlers
                     GetExercisesSetsBarchartDetailViews = new List<GetExercisesSetsBarchartDetailView>()
                 };
 
-                var user = db.Users.FirstOrDefault(u => u.Username == this.Query.UserIdentity.Username);
+                var user = db.Users.AsNoTracking().FirstOrDefault(u => u.Username == this.Query.UserIdentity.Username);
                 if (user == null) return view;
 
-                var exercise = db.Exercises.FirstOrDefault(e => e.UniqueId == this.Query.UniqueId && e.UserId == user.Id);
+                var exercise = db.Exercises.AsNoTracking().FirstOrDefault(e => e.UniqueId == this.Query.UniqueId && e.UserId == user.Id);
                 if (exercise == null) return view;
 
                 var sessions = db.Sessions

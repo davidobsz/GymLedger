@@ -68,8 +68,41 @@ namespace GymLedger.Helpers.CookieAuth
             }
         }
         private static readonly object _lock = new object();
+
+        /// <summary>
+        /// How long a checked cookie is trusted before the database is asked again. Every signed-in page and
+        /// JSON call runs this check, and a page load makes several calls. Signing out everywhere, changing
+        /// the password or deleting the account on the website clears the entry straight away; the same
+        /// change made through the app's API takes effect on the website within this time.
+        /// </summary>
+        public static readonly TimeSpan ValidationCacheDuration = TimeSpan.FromSeconds(30);
+
+        private static string ValidationCacheKey(string username)
+        {
+            return "auth-stamp:" + username;
+        }
+
+        /// <summary>Makes the next request for this user check the database again.</summary>
+        public static void ForgetUser(string username)
+        {
+            if (string.IsNullOrEmpty(username)) return;
+            HttpRuntime.Cache.Remove(ValidationCacheKey(username));
+        }
+
         public static bool ValidateUser(string username, string securityStamp)
         {
+            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(securityStamp))
+            {
+                return false;
+            }
+
+            // Only matches are cached, so a new cookie (after a password change elsewhere) still goes to the database
+            var cached = HttpRuntime.Cache.Get(ValidationCacheKey(username)) as string;
+            if (cached != null && PasswordHelper.PasswordHelper.FixedTimeEquals(cached, securityStamp))
+            {
+                return true;
+            }
+
             using (var db = new DataContext())
             {
                 var stored = db.Users
@@ -84,7 +117,14 @@ namespace GymLedger.Helpers.CookieAuth
 
                 // Changes when the password changes or the user signs out of all devices
                 var current = PasswordHelper.PasswordHelper.GetSecurityStamp(stored.Password, stored.SecurityVersion);
-                return PasswordHelper.PasswordHelper.FixedTimeEquals(current, securityStamp);
+                if (!PasswordHelper.PasswordHelper.FixedTimeEquals(current, securityStamp))
+                {
+                    return false;
+                }
+
+                HttpRuntime.Cache.Insert(ValidationCacheKey(username), current, null,
+                    DateTime.UtcNow.Add(ValidationCacheDuration), System.Web.Caching.Cache.NoSlidingExpiration);
+                return true;
             }
         }
 
